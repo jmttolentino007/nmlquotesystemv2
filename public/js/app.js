@@ -1437,9 +1437,18 @@ window.handleEmailAuthSubmit = async (event) => {
 
     try {
         if (isRegister) {
-            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-            if (name) {
-                await updateProfile(userCredential.user, { displayName: name });
+            const { data, error } = await supabase.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: {
+                        displayName: name || ''
+                    }
+                }
+            });
+            if (error) throw error;
+            if (data.user && !data.session) {
+                showAlert("Registration successful! Please check your email to verify your account before logging in.", "Verification Required");
             }
         } else {
             const persistence = rememberMe ? browserLocalPersistence : browserSessionPersistence;
