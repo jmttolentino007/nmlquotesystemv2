@@ -1570,18 +1570,19 @@ async function loadProfileSettings() {
 
 window.signInWithGoogle = async (intent = 'customer') => {
     sessionStorage.setItem('loginIntent', intent);
-    const provider = new GoogleAuthProvider();
     try {
-        await signInWithPopup(auth, provider);
+        const { data, error } = await supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+                redirectTo: window.location.origin
+            }
+        });
+        if (error) throw error;
+        // Supabase will redirect the page to Google's consent screen.
     } catch (error) {
-        console.warn("Popup sign-in failed, attempting redirect fallback...", error);
-        try {
-            await signInWithRedirect(auth, provider);
-        } catch (redirectError) {
-            console.error("Google Sign-In failed:", redirectError);
-            showAlert("Sign-in failed. If you are using an Ad Blocker, please disable it for this site and try again.", "Authentication Error");
-            sessionStorage.removeItem('loginIntent');
-        }
+        console.error("Google Sign-In failed:", error);
+        showAlert("Sign-in failed. Ensure Google Auth is enabled in the Supabase Dashboard.", "Authentication Error");
+        sessionStorage.removeItem('loginIntent');
     }
 };
 
