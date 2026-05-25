@@ -1278,27 +1278,12 @@ let calibrationDataPromise = null;
 async function loadCalibrationData() {
     console.log("Starting to load calibration data...");
     try {
-        let docRef = doc(db, "services", "calibrationServices");
-        let docSnap = await getDoc(docRef);
-
-        if (!docSnap.exists()) {
-            console.log("Data not found at services/calibrationServices.");
-            if (auth.currentUser) {
-                console.log("Trying legacy path config/calibrationServices...");
-                docRef = doc(db, "config", "calibrationServices");
-                docSnap = await getDoc(docRef);
-            }
-        }
-
-        if (docSnap.exists()) {
-            calibrationData = docSnap.data();
-            console.log("Calibration data loaded successfully:", calibrationData);
-        } else {
-            console.warn("Calibration services config document not found. Using local fallback data.");
-            calibrationData = parseServiceData(rawData);
-        }
+        // Supabase Migration: Skip DB fetch for services as it lacks a defined schema
+        // and throws 404s. We strictly use the local rawData fallback.
+        console.log("Using local calibration fallback data.");
+        calibrationData = parseServiceData(rawData);
     } catch (error) {
-        console.warn("Error loading calibration data (likely permission). Using local fallback data.");
+        console.warn("Error loading calibration data. Using local fallback data.");
         calibrationData = parseServiceData(rawData);
     } finally {
         return calibrationData; // Resolve the promise with the data
