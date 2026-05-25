@@ -1424,9 +1424,9 @@ window.toggleAuthFields = () => {
 
 window.handleEmailAuthSubmit = async (event) => {
     event.preventDefault();
-    const email = document.getElementById('auth-email').value;
+    const email = document.getElementById('auth-email').value.trim();
     const password = document.getElementById('auth-password').value;
-    const name = document.getElementById('auth-name').value;
+    const name = document.getElementById('auth-name').value.trim();
     const isRegister = document.getElementById('auth-is-register').checked;
     const rememberMe = document.getElementById('auth-remember').checked;
     const modal = document.getElementById('email-auth-modal');
