@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NML-PRIME Process & Features</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* gray-100 */
+        }
+        .blueprint-bg {
+            background-color: #ffffff;
+            background-image:
+                linear-gradient(#e5e7eb 1px, transparent 1px),
+                linear-gradient(to right, #e5e7eb 1px, #ffffff 1px);
+            background-size: 2rem 2rem;
+        }
+        .timeline {
+            position: relative;
+            max-width: 48rem;
+            margin: 0 auto;
+        }
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            background-color: #d1d5db; /* gray-300 */
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -2px;
+            z-index: 1;
+        }
+        .timeline-container {
+            padding: 10px 40px;
+            position: relative;
+            background-color: inherit;
+            width: 50%;
+        }
+        .timeline-container.left {
+            left: 0;
+        }
+        .timeline-container.right {
+            left: 50%;
+        }
+        .timeline-container::after {
+            content: '';
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            right: -12.5px;
+            background-color: #ffffff;
+            border: 4px solid #3b82f6; /* blue-500 */
+            top: 15px;
+            border-radius: 50%;
+            z-index: 2;
+        }
+        .right::after {
+            left: -12.5px;
+        }
+        .timeline-content {
+            padding: 20px 30px;
+            background-color: white;
+            position: relative;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #e5e7eb;
+        }
+        .feature-card {
+            background-color: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+            text-align: center;
+        }
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .feature-icon-wrapper {
+            height: 4rem;
+            width: 4rem;
+            border-radius: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #eef2ff; /* indigo-100 */
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="max-w-7xl mx-auto rounded-2xl shadow-lg overflow-hidden blueprint-bg">
+        <div class="bg-white/80 backdrop-blur-sm p-6 sm:p-12">
+            <!-- Header -->
+            <header class="text-center mb-16 sm:mb-20">
+                <div class="inline-flex items-center gap-4">
+                     <img src="./nml.png" alt="NML Logo" class="h-16 sm:h-20" onerror="this.onerror=null; this.src='https://placehold.co/80x80?text=NML'">
+                    <div>
+                        <h1 class="text-4xl sm:text-5xl font-extrabold text-gray-900">NML-PRIME</h1>
+                        <p class="text-base text-gray-500 mt-1 tracking-wide">SYSTEM BLUEPRINT</p>
+                    </div>
+                </div>
+                <p class="mt-6 text-xl sm:text-2xl text-gray-700 font-medium max-w-4xl mx-auto">
+                    An Official, Streamlined System for Calibration Quotation and Management
+                </p>
+            </header>
+
+            <!-- Process Flow Section -->
+            <section class="mb-20">
+                <h2 class="text-3xl font-bold text-center text-gray-800 mb-16">The NML-PRIME Quotation Process</h2>
+                
+                <div class="timeline">
+                    <!-- Step 1 -->
+                    <div class="timeline-container left">
+                        <div class="timeline-content">
+                            <h3 class="text-xl font-bold text-blue-600 mb-3">Step 1: Request Initiation</h3>
+                            <h4 class="font-semibold text-gray-800">Customer Action:</h4>
+                            <p class="text-gray-600 mt-1 mb-3">Submits a new quotation request by signing in securely and providing all necessary contact and equipment details.</p>
+                             <h4 class="font-semibold text-gray-800">System Action:</h4>
+                            <p class="text-gray-600 mt-1">Generates a unique Transaction ID and notifies both the customer and relevant NML staff via email.</p>
+                        </div>
+                    </div>
+                    <!-- Step 2 -->
+                    <div class="timeline-container right">
+                        <div class="timeline-content">
+                            <h3 class="text-xl font-bold text-blue-600 mb-3">Step 2: Review & Assignment</h3>
+                            <h4 class="font-semibold text-gray-800">NML Staff Action:</h4>
+                            <p class="text-gray-600 mt-1 mb-3">Reviews the request via the Staff Dashboard. Assigns equipment items to the appropriate laboratory section for technical assessment.</p>
+                             <h4 class="font-semibold text-gray-800">Customer Action:</h4>
+                            <p class="text-gray-600 mt-1">Can monitor the quote's status on their dedicated quote page and edit item details if corrections are needed.</p>
+                        </div>
+                    </div>
+                     <!-- Step 3 -->
+                    <div class="timeline-container left">
+                        <div class="timeline-content">
+                            <h3 class="text-xl font-bold text-blue-600 mb-3">Step 3: Pricing & Communication</h3>
+                             <h4 class="font-semibold text-gray-800">NML Staff Action:</h4>
+                            <p class="text-gray-600 mt-1 mb-3">Determines pricing, adds on-site fees if applicable, and uses the Communication Log to request any further information from the customer.</p>
+                             <h4 class="font-semibold text-gray-800">Customer Action:</h4>
+                            <p class="text-gray-600 mt-1">Responds to staff inquiries through the Communication Log, ensuring all details are accurate for final pricing.</p>
+                        </div>
+                    </div>
+                     <!-- Step 4 -->
+                    <div class="timeline-container right">
+                        <div class="timeline-content">
+                            <h3 class="text-xl font-bold text-blue-600 mb-3">Step 4: Finalization</h3>
+                             <h4 class="font-semibold text-gray-800">NML Staff Action:</h4>
+                            <p class="text-gray-600 mt-1">Marks each item as "Ready" once its details and price are finalized. After all items are ready, sets the overall quote status to "Completed".</p>
+                        </div>
+                    </div>
+                     <!-- Step 5 -->
+                    <div class="timeline-container left">
+                        <div class="timeline-content">
+                            <h3 class="text-xl font-bold text-blue-600 mb-3">Step 5: Document Generation</h3>
+                             <h4 class="font-semibold text-gray-800">System Action:</h4>
+                            <p class="text-gray-600 mt-1 mb-3">Automatically generates the official quotation document and sends a final notification email to the customer.</p>
+                            <h4 class="font-semibold text-gray-800">Customer Action:</h4>
+                            <p class="text-gray-600 mt-1">Views, prints, or downloads the completed quotation for their records.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Key Features Section -->
+            <section class="mt-20 pt-16 border-t border-gray-200">
+                <h2 class="text-3xl font-bold text-center text-gray-800 mb-4">System Core Features</h2>
+                <p class="text-center text-lg text-gray-600 mb-12">Engineered for efficiency, transparency, and control.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon-wrapper">
+                            <svg class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        </div>
+                        <h3 class="text-lg font-bold mt-6">Advanced Reporting</h3>
+                        <p class="mt-2 text-gray-600">Generate and export detailed analytics on quote volume, revenue, and turnaround times, with filters for specific date ranges and sections.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon-wrapper">
+                             <svg class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                        </div>
+                        <h3 class="text-lg font-bold mt-6">Role-Based Access Control</h3>
+                        <p class="mt-2 text-gray-600">Administrators can manage staff accounts, assign users to specific laboratories, and designate special permissions for key actions.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon-wrapper">
+                             <svg class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+                        </div>
+                        <h3 class="text-lg font-bold mt-6">Automated Notifications</h3>
+                        <p class="mt-2 text-gray-600">The system ensures timely communication by sending automated email alerts to customers for status changes and messages from staff.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon-wrapper">
+                             <svg class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                        </div>
+                        <h3 class="text-lg font-bold mt-6">On-Site Fee Calculation</h3>
+                        <p class="mt-2 text-gray-600">Accurately calculate and apply on-site service fees based on location radius and number of days, integrated directly into the total cost.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon-wrapper">
+                             <svg class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" /></svg>
+                        </div>
+                        <h3 class="text-lg font-bold mt-6">Secure Archiving</h3>
+                        <p class="mt-2 text-gray-600">Maintain a clean and efficient active dashboard by archiving completed or canceled quotes to a secure, accessible historical record.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon-wrapper">
+                           <svg class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2zM9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+                        </div>
+                        <h3 class="text-lg font-bold mt-6">Fully Responsive Interface</h3>
+                        <p class="mt-2 text-gray-600">Access the full capabilities of the NML-PRIME system on any device, ensuring seamless workflow from desktop to mobile.</p>
+                    </div>
+                </div>
+            </section>
+             <!-- Footer -->
+            <footer class="mt-20 pt-12 border-t border-gray-200 text-center text-gray-500">
+                 <img src="./nml.png" alt="NML Logo" class="h-20 mx-auto" onerror="this.onerror=null; this.src='https://placehold.co/180x80?text=NML'">
+                <p class="mt-4 text-base font-bold text-gray-800">National Metrology Laboratory of the Philippines</p>
+                <p class="mt-1 text-sm">"The country's authority on measurements, ensuring accuracy for a competitive Philippines."</p>
+            </footer>
+        </div>
+    </div>
+
+</body>
+</html>
+

@@ -1,0 +1,21 @@
+[
+  {
+    "origin": [
+      "https://nmlprime.web.app",
+      "http://localhost:5000",
+      "http://127.0.0.1:5000"
+    ],
+    "method": [
+      "GET",
+      "POST",
+      "PUT",
+      "DELETE",
+      "OPTIONS"
+    ],
+    "responseHeader": [
+      "Content-Type",
+      "Access-Control-Allow-Origin"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]

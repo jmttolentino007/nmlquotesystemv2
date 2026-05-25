@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NML-PRIME Workflow Table</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .actor-badge {
+            display: inline-flex;
+            align-items: center;
+            font-weight: 500;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+        }
+        .actor-customer { background-color: #dbeafe; color: #1e40af; } /* blue-100, blue-800 */
+        .actor-staff { background-color: #d1fae5; color: #065f46; } /* green-100, green-800 */
+        .actor-system { background-color: #e5e7eb; color: #374151; } /* gray-200, gray-700 */
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-blue-600">NML-PRIME Responsibility Matrix</h1>
+            <p class="text-lg text-gray-600 mt-2">A clear, step-by-step breakdown of the quotation process.</p>
+        </header>
+
+        <div class="bg-white p-6 rounded-lg shadow-lg">
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-max text-left">
+                    <thead class="bg-gray-50 border-b">
+                        <tr>
+                            <th class="p-4 font-semibold text-gray-600">Stage</th>
+                            <th class="p-4 font-semibold text-gray-600">Step</th>
+                            <th class="p-4 font-semibold text-gray-600">Responsible Party</th>
+                            <th class="p-4 font-semibold text-gray-600">Key Details & Requirements</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y">
+                        <!-- Stage 1 -->
+                        <tr class="align-top">
+                            <td class="p-4 row-span-2 font-semibold text-blue-600">1. Request Initiation</td>
+                            <td class="p-4"><strong>1.1</strong> Customer Submits Form</td>
+                            <td class="p-4"><span class="actor-badge actor-customer">Customer</span></td>
+                            <td class="p-4 text-gray-700">Logs in, navigates to the new quote form, and enters contact information and equipment details.<br><strong>Req:</strong> Google account & all required form fields filled.</td>
+                        </tr>
+                        <tr class="align-top">
+                             <td class="p-4"></td>
+                            <td class="p-4"><strong>1.2</strong> System Creates Quote</td>
+                            <td class="p-4"><span class="actor-badge actor-system">System</span></td>
+                            <td class="p-4 text-gray-700">Generates a Transaction ID, saves the quote, sends a confirmation email, and makes the request visible on the staff dashboard.<br><strong>Req:</strong> Successful form submission.</td>
+                        </tr>
+
+                        <!-- Stage 2 -->
+                        <tr class="align-top bg-gray-50/50">
+                            <td class="p-4 row-span-5 font-semibold text-green-600">2. Collaboration & Pricing</td>
+                            <td class="p-4"><strong>2.1</strong> Archiver Reviews Request</td>
+                            <td class="p-4"><span class="actor-badge actor-staff">Staff (Archiver)</span></td>
+                            <td class="p-4 text-gray-700">The Archiver views the new request on the dashboard and assesses the equipment listed.<br><strong>Req:</strong> Archiver permissions.</td>
+                        </tr>
+                        <tr class="align-top bg-gray-50/50">
+                            <td class="p-4"></td>
+                            <td class="p-4"><strong>2.2</strong> Archiver Assigns Items</td>
+                            <td class="p-4"><span class="actor-badge actor-staff">Staff (Archiver)</span></td>
+                            <td class="p-4 text-gray-700">For each equipment item, the Archiver uses the dropdown to assign a specific specialist from the appropriate lab section.<br><strong>Req:</strong> Archiver permissions.</td>
+                        </tr>
+                         <tr class="align-top bg-gray-50/50">
+                            <td class="p-4"></td>
+                            <td class="p-4"><strong>2.3</strong> Specialist Adds Pricing</td>
+                            <td class="p-4"><span class="actor-badge actor-staff">Staff (Specialist)</span></td>
+                            <td class="p-4 text-gray-700">The assigned specialist reviews the item, enters the price, adds technical notes, and configures on-site fees if necessary.<br><strong>Req:</strong> Item must be assigned to the specialist.</td>
+                        </tr>
+                        <tr class="align-top bg-gray-50/50">
+                            <td class="p-4"></td>
+                            <td class="p-4"><strong>2.4</strong> Specialist Marks "Ready"</td>
+                            <td class="p-4"><span class="actor-badge actor-staff">Staff (Specialist)</span></td>
+                            <td class="p-4 text-gray-700">After pricing is complete, the specialist clicks "Mark Ready" to signify their part of the quote is done. Price and notes are now locked.<br><strong>Req:</strong> Price must be greater than zero.</td>
+                        </tr>
+                        <tr class="align-top bg-gray-50/50">
+                             <td class="p-4"></td>
+                            <td class="p-4"><strong>2.5</strong> Ongoing Communication</td>
+                            <td class="p-4"><span class="actor-badge actor-customer">Customer</span> & <span class="actor-badge actor-staff">Staff</span></td>
+                            <td class="p-4 text-gray-700">At any point during this stage, both parties can use the Communication Log to ask questions or provide updates.<br><strong>Req:</strong> Quote status must be active.</td>
+                        </tr>
+
+                        <!-- Stage 3 -->
+                        <tr class="align-top">
+                            <td class="p-4 row-span-4 font-semibold text-purple-600">3. Finalization & Archival</td>
+                            <td class="p-4"><strong>3.1</strong> Archiver Completes Quote</td>
+                            <td class="p-4"><span class="actor-badge actor-staff">Staff (Archiver)</span></td>
+                            <td class="p-4 text-gray-700">An Archiver verifies all items are "Ready" and changes the overall quote status to "Completed".<br><strong>Req:</strong> All items marked as "Ready"; Archiver permissions.</td>
+                        </tr>
+                         <tr class="align-top">
+                            <td class="p-4"></td>
+                            <td class="p-4"><strong>3.2</strong> System Sends Notification</td>
+                            <td class="p-4"><span class="actor-badge actor-system">System</span></td>
+                            <td class="p-4 text-gray-700">The system automatically emails the customer to inform them their quote is complete and ready to view.<br><strong>Req:</strong> Status change to "Completed".</td>
+                        </tr>
+                        <tr class="align-top">
+                            <td class="p-4"></td>
+                            <td class="p-4"><strong>3.3</strong> Customer Views & Prints</td>
+                            <td class="p-4"><span class="actor-badge actor-customer">Customer</span></td>
+                            <td class="p-4 text-gray-700">Customer accesses the quote page to view and print the final, official documents for their records.<br><strong>Req:</strong> Quote status must be "Completed".</td>
+                        </tr>
+                        <tr class="align-top">
+                           <td class="p-4"></td>
+                            <td class="p-4"><strong>3.4</strong> Archiver Archives Record</td>
+                            <td class="p-4"><span class="actor-badge actor-staff">Staff (Archiver)</span></td>
+                            <td class="p-4 text-gray-700">An Archiver moves the quote to the archive to keep the active dashboard organized and finalize the process.<br><strong>Req:</strong> Status is "Completed" or "Canceled"; Archiver permissions.</td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
