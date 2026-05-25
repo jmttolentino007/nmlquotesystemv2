@@ -1160,28 +1160,12 @@ const router = {
 
 
                 const emailInput = document.getElementById('customerEmail');
-                const useGoogleEmailCheckbox = document.getElementById('use-google-email');
-
-                const syncEmail = () => {
-                    if (useGoogleEmailCheckbox.checked && currentUser) {
-                        emailInput.value = currentUser.email;
-                        emailInput.readOnly = true;
-                    } else {
-                        emailInput.readOnly = false;
-                    }
-                };
 
                 if (currentUser) {
                     document.getElementById('customerName').value = currentUser.displayName || '';
+                    emailInput.value = currentUser.email;
+                    emailInput.readOnly = true;
                 }
-
-                useGoogleEmailCheckbox.addEventListener('change', () => {
-                    if (!useGoogleEmailCheckbox.checked) {
-                        emailInput.value = '';
-                    }
-                    syncEmail();
-                });
-                syncEmail(); // Initial sync on load
                 break;
             case 'profile-settings-view':
                 loadProfileSettings();
@@ -1568,23 +1552,7 @@ async function loadProfileSettings() {
     if (form) form.reset();
 }
 
-window.signInWithGoogle = async (intent = 'customer') => {
-    sessionStorage.setItem('loginIntent', intent);
-    try {
-        const { data, error } = await supabase.auth.signInWithOAuth({
-            provider: 'google',
-            options: {
-                redirectTo: window.location.origin
-            }
-        });
-        if (error) throw error;
-        // Supabase will redirect the page to Google's consent screen.
-    } catch (error) {
-        console.error("Google Sign-In failed:", error);
-        showAlert("Sign-in failed. Ensure Google Auth is enabled in the Supabase Dashboard.", "Authentication Error");
-        sessionStorage.removeItem('loginIntent');
-    }
-};
+
 
 window.signOutUser = async () => {
     try {
@@ -1705,7 +1673,7 @@ onAuthStateChanged(auth, async (user) => {
 window.handleStaffPortalClick = () => {
     // This function's only job is to trigger sign-in with the 'staff' intent.
     // The onAuthStateChanged handler will perform the actual authorization check.
-    signInWithGoogle('staff');
+    window.openEmailAuthModal('staff');
 };
 
 window.handleNewQuoteRequest = async () => {
@@ -1722,7 +1690,7 @@ window.handleNewQuoteRequest = async () => {
     } else {
         // Not logged in, so sign in with customer intent.
         sessionStorage.setItem('postLoginRedirect', '#/new-quote');
-        signInWithGoogle('customer');
+        window.openEmailAuthModal('customer');
     }
 };
 
@@ -2649,7 +2617,7 @@ function resetQuoteForm() {
 document.getElementById('quote-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!currentUser) {
-        showAlert("Please sign in with Google to submit a quote.", "Authentication Required");
+        showAlert("Please sign in to submit a quote.", "Authentication Required");
         handleNewQuoteRequest();
         return;
     }
@@ -3683,9 +3651,9 @@ async function loadQuoteDetails(quoteId) {
                 </p>
                 
                 <button 
-                    onclick="signInWithGoogle('customer')" 
+                    onclick="window.openEmailAuthModal('customer')" 
                     class="mt-6 bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg shadow hover:bg-blue-700 hover:shadow-md transition">
-                    Sign in with Google
+                    Sign in with Email
                 </button>
             </div>
         `;
