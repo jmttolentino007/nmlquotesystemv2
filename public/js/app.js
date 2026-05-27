@@ -259,10 +259,7 @@ function onAuthStateChanged(authObj, cb) {
     supabase.auth.onAuthStateChange((event, session) => {
         _updateAuth(session?.user);
         if (event === 'PASSWORD_RECOVERY') {
-            alert("Password recovery successful. Please set a new password now.");
-            setTimeout(() => {
-                window.location.hash = '/profile';
-            }, 500);
+            document.getElementById('reset-password-modal').classList.remove('hidden');
         }
     });
 }
@@ -7592,3 +7589,21 @@ window.renderServiceDetails = renderServiceDetails;
 window.openStaffAssignmentModal = openStaffAssignmentModal;
 window.toggleLabGroup = toggleLabGroup;
 window.saveStaffAssignment = saveStaffAssignment;
+
+window.handleUpdatePassword = async (e) => {
+    e.preventDefault();
+    const newPassword = document.getElementById('reset-new-password').value;
+    const errorEl = document.getElementById('reset-password-error');
+    errorEl.classList.add('hidden');
+    
+    try {
+        const { error } = await supabase.auth.updateUser({ password: newPassword });
+        if (error) throw error;
+        alert("Password updated successfully! You can now log in with your new password.");
+        document.getElementById('reset-password-modal').classList.add('hidden');
+    } catch (error) {
+        console.error("Error updating password:", error);
+        errorEl.textContent = error.message;
+        errorEl.classList.remove('hidden');
+    }
+};
