@@ -104,6 +104,26 @@ function getTableName(path) {
     return path.split('/').pop();
 }
 
+// Helper: wraps ISO timestamp strings in objects with a .toDate() method
+// so existing Firebase-style code like quote.createdAt.toDate() still works.
+function wrapTimestamps(obj) {
+    if (!obj || typeof obj !== 'object') return obj;
+    if (Array.isArray(obj)) return obj.map(wrapTimestamps);
+    const result = {};
+    for (const key of Object.keys(obj)) {
+        const val = obj[key];
+        if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(val)) {
+            // It's an ISO datetime string — wrap it
+            result[key] = { _isoString: val, toDate: () => new Date(val), toString: () => val };
+        } else if (val && typeof val === 'object' && !Array.isArray(val)) {
+            result[key] = wrapTimestamps(val);
+        } else {
+            result[key] = val;
+        }
+    }
+    return result;
+}
+
 async function setDoc(docRef, data) {
     const table = getTableName(docRef.path);
     const { error } = await supabase.from(table).upsert({ id: docRef.id, ...data });
@@ -124,9 +144,10 @@ async function getDoc(docRef) {
     if (error && error.code !== 'PGRST116') { // PGRST116 is "No rows found"
         console.error('getDoc error:', error);
     }
+    const wrapped = data ? wrapTimestamps(data) : null;
     return {
-        exists: () => !!data,
-        data: () => data,
+        exists: () => !!wrapped,
+        data: () => wrapped,
         id: docRef.id
     };
 }
@@ -137,7 +158,7 @@ async function updateDoc(docRef, updates) {
     // Supabase update is shallow, but the existing codebase uses dot notation sometimes
     // For a robust implementation, we fetch, merge, and upsert
     const { data: current, error: fetchErr } = await supabase.from(table).select('*').eq('id', docRef.id).single();
-    if (fetchErr) throw fetchErr;
+    if (fetchErr && fetchErr.code !== 'PGRST116') throw fetchErr;
 
     const obj = current || {};
     for (const key in updates) {
@@ -191,10 +212,13 @@ async function getDocs(q) {
 
     return {
         empty: !data || data.length === 0,
-        docs: (data || []).map(row => ({
-            id: row.id,
-            data: () => row
-        }))
+        docs: (data || []).map(row => {
+            const wrapped = wrapTimestamps(row);
+            return {
+                id: row.id,
+                data: () => wrapped
+            };
+        })
     };
 }
 
@@ -1340,7 +1364,7 @@ async function checkStaffAuthorization(user) {
     if (!user || !user.email) return null; // Guard against null user or email
 
     try {
-        const staffConfigRef = doc(db, "config", "staff");
+        const staffConfigRef = doc(db, "config", "staff_config");
         const docSnap = await getDoc(staffConfigRef);
 
         if (docSnap.exists()) {
@@ -1646,7 +1670,7 @@ onAuthStateChanged(auth, async (user) => {
             isAdmin = authDetails.isAdmin;
 
             // Update last login timestamp
-            const staffConfigRef = doc(db, "config", "staff");
+            const staffConfigRef = doc(db, "config", "staff_config");
             const safeEmailKey = user.email.replace(/\./g, '_');
             updateDoc(staffConfigRef, {
                 [`lastLogins.${safeEmailKey}`]: serverTimestamp()
@@ -3613,7 +3637,7 @@ async function loadAdminDashboard(showArchived) {
     await ensureCalibrationDataIsLoaded();
     if (Object.keys(staffList).length === 0) {
         try {
-            const staffConfigRef = doc(db, "config", "staff");
+            const staffConfigRef = doc(db, "config", "staff_config");
             const docSnap = await getDoc(staffConfigRef);
             if (docSnap.exists()) staffList = docSnap.data().labs || {};
         } catch (e) { console.error("Error fetching staff list for dashboard:", e); }
@@ -4818,7 +4842,7 @@ async function loadStaffManagementPage() {
 
     showSpinner(true, 'Loading staff...');
 
-    const staffConfigRef = doc(db, "config", "staff");
+    const staffConfigRef = doc(db, "config", "staff_config");
 
     const populateSectionDropdown = (laboratories) => {
         const select = document.getElementById('new-staff-section');
@@ -4865,7 +4889,7 @@ async function loadStaffManagementPage() {
             const lastLoginTimestamp = lastLogins[safeEmailKey];
             let lastLoginHtml = '<p class="text-xs text-gray-400 mt-1">Last login: Never</p>';
             if (lastLoginTimestamp) {
-                lastLoginHtml = `<p class="text-xs text-gray-500 mt-1">Last login: ${lastLoginTimestamp.toDate().toLocaleString()}</p>`;
+                lastLoginHtml = `<p class="text-xs text-gray-500 mt-1">Last login: ${new Date(lastLoginTimestamp).toLocaleString()}</p>`;
             }
 
             const staffCard = document.createElement('div');
@@ -4956,7 +4980,7 @@ async function loadStaffManagementPage() {
                         throw new Error("You cannot remove your own account. Ask another admin to remove it if necessary.");
                     }
 
-                    const staffConfigRef = doc(db, "config", "staff");
+                    const staffConfigRef = doc(db, "config", "staff_config");
                     await runTransaction(db, async (transaction) => {
                         const staffDoc = await transaction.get(staffConfigRef);
                         if (!staffDoc.exists()) return;
@@ -5001,7 +5025,7 @@ async function loadLabsManagementPage() {
     }
 
     showSpinner(true, 'Loading laboratories...');
-    const staffConfigRef = doc(db, "config", "staff");
+    const staffConfigRef = doc(db, "config", "staff_config");
 
     const renderLabs = (laboratories) => {
         let html = `
