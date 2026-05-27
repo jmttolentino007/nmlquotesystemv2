@@ -3,22 +3,22 @@
 -- 1. Create the tables
 CREATE TABLE IF NOT EXISTS public.quotations (
     id TEXT PRIMARY KEY,
-    creatorId UUID NOT NULL,
+    "creatorId" UUID NOT NULL,
     salutation TEXT,
-    customerName TEXT,
-    customerPosition TEXT,
-    companyName TEXT,
-    customerAddress TEXT,
-    customerEmail TEXT,
+    "customerName" TEXT,
+    "customerPosition" TEXT,
+    "companyName" TEXT,
+    "customerAddress" TEXT,
+    "customerEmail" TEXT,
     equipment JSONB,
     status TEXT,
-    cancellationReason TEXT,
-    createdAt TIMESTAMPTZ DEFAULT now(),
-    updatedAt TIMESTAMPTZ DEFAULT now(),
-    isArchived BOOLEAN DEFAULT false,
+    "cancellationReason" TEXT,
+    "createdAt" TIMESTAMPTZ DEFAULT now(),
+    "updatedAt" TIMESTAMPTZ DEFAULT now(),
+    "isArchived" BOOLEAN DEFAULT false,
     logs JSONB,
     messages JSONB,
-    totalPrice NUMERIC
+    "totalPrice" NUMERIC
 );
 
 CREATE TABLE IF NOT EXISTS public.daily_counters (
@@ -31,11 +31,11 @@ CREATE TABLE IF NOT EXISTS public.staff_config (
     labs JSONB,
     archivers JSONB,
     admins JSONB,
-    lastLogins JSONB
+    "lastLogins" JSONB
 );
 
 -- Initial staff config (Example)
-INSERT INTO public.staff_config (id, labs, archivers, admins, lastLogins)
+INSERT INTO public.staff_config (id, labs, archivers, admins, "lastLogins")
 VALUES (
     'staff_config',
     '{"admin@itdi.dost.gov.ph": "Administration"}',
@@ -56,15 +56,15 @@ ALTER TABLE public.staff_config ENABLE ROW LEVEL SECURITY;
 -- QUOTATIONS POLICIES
 -- Customers can insert their own quotes
 CREATE POLICY "Customers can insert their own quotes" ON public.quotations
-    FOR INSERT WITH CHECK (auth.uid() = creatorId);
+    FOR INSERT WITH CHECK (auth.uid() = "creatorId");
 
 -- Customers can select their own quotes
 CREATE POLICY "Customers can view their own quotes" ON public.quotations
-    FOR SELECT USING (auth.uid() = creatorId);
+    FOR SELECT USING (auth.uid() = "creatorId");
 
 -- Customers can update their own quotes (for adding messages, etc.)
 CREATE POLICY "Customers can update their own quotes" ON public.quotations
-    FOR UPDATE USING (auth.uid() = creatorId);
+    FOR UPDATE USING (auth.uid() = "creatorId");
 
 -- Staff (any authenticated user for simplicity, but ideally checked against staff_config) can select all quotes
 CREATE POLICY "Staff can view all quotes" ON public.quotations
