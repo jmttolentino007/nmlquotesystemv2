@@ -99,7 +99,7 @@ function collection(db, path) {
 function getTableName(path) {
     if (path.includes('quotations')) return 'quotations';
     if (path.includes('counters')) return 'daily_counters';
-    if (path.includes('staff')) return 'staff_config';
+    if (path.includes('staff') || path === 'config') return 'staff_config';
     if (path.includes('calibrationServices')) return 'calibration_services';
     return path.split('/').pop();
 }
