@@ -281,10 +281,12 @@ function onAuthStateChanged(authObj, cb) {
 
     // Listen for changes
     supabase.auth.onAuthStateChange((event, session) => {
-        _updateAuth(session?.user);
         if (event === 'PASSWORD_RECOVERY') {
-            document.getElementById('reset-password-modal').classList.remove('hidden');
+            // Set flag BEFORE _updateAuth so the main auth callback can detect
+            // this mode and skip navigation / staff checks.
+            window._isPasswordRecovery = true;
         }
+        _updateAuth(session?.user);
     });
 }
 
@@ -1635,6 +1637,28 @@ onAuthStateChanged(auth, async (user) => {
     }
 
     console.log("DEBUG: onAuthStateChanged triggered for user:", user ? user.email : 'null');
+
+    // --- PASSWORD RECOVERY GUARD ---
+    // When a user clicks a password reset link, Supabase fires PASSWORD_RECOVERY.
+    // We must NOT run the normal auth/navigation flow in this case.
+    // Instead, just show the reset modal and stop.
+    if (window._isPasswordRecovery) {
+        currentUser = user;
+        updateNavUI(); // keep nav consistent
+        if (!authInitialized) { authInitialized = true; router.handleLocation(); }
+        // Wait for DOM to be ready, then show the modal
+        const modal = document.getElementById('reset-password-modal');
+        if (modal) {
+            modal.classList.remove('hidden');
+        } else {
+            // DOM might not be ready yet; try once more after a tick
+            setTimeout(() => {
+                const m = document.getElementById('reset-password-modal');
+                if (m) m.classList.remove('hidden');
+            }, 300);
+        }
+        return; // *** Skip normal auth/navigation flow ***
+    }
 
     currentUser = user;
     // Reset all role flags to ensure a clean state on every auth change
@@ -7623,8 +7647,12 @@ window.handleUpdatePassword = async (e) => {
     try {
         const { error } = await supabase.auth.updateUser({ password: newPassword });
         if (error) throw error;
-        alert("Password updated successfully! You can now log in with your new password.");
+        // Clear the recovery flag and sign out so user logs in with new password
+        window._isPasswordRecovery = false;
         document.getElementById('reset-password-modal').classList.add('hidden');
+        await supabase.auth.signOut();
+        alert("Password updated successfully! Please log in with your new password.");
+        router.navigate('/');
     } catch (error) {
         console.error("Error updating password:", error);
         errorEl.textContent = error.message;
