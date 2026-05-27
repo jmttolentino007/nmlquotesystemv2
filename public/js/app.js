@@ -258,6 +258,12 @@ function onAuthStateChanged(authObj, cb) {
     // Listen for changes
     supabase.auth.onAuthStateChange((event, session) => {
         _updateAuth(session?.user);
+        if (event === 'PASSWORD_RECOVERY') {
+            alert("Password recovery successful. Please set a new password now.");
+            setTimeout(() => {
+                window.location.hash = '/profile';
+            }, 500);
+        }
     });
 }
 
