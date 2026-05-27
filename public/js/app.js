@@ -286,8 +286,12 @@ async function signOut(authObj) {
     if (error) throw error;
 }
 
-async function sendPasswordResetEmail(authObj, email) {
-    const { error } = await supabase.auth.resetPasswordForEmail(email);
+async function sendPasswordResetEmail(authObj, email, actionCodeSettings) {
+    const options = {};
+    if (actionCodeSettings && actionCodeSettings.url) {
+        options.redirectTo = actionCodeSettings.url;
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(email, options);
     if (error) throw error;
 }
 
