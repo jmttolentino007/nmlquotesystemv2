@@ -38,9 +38,9 @@ CREATE TABLE IF NOT EXISTS public.staff_config (
 INSERT INTO public.staff_config (id, labs, archivers, admins, "lastLogins")
 VALUES (
     'staff_config',
-    '{"admin@itdi.dost.gov.ph": "Administration"}',
+    '{"admin@itdi.dost.gov.ph": "Administration", "jmttolentino@itdi.dost.gov.ph": "Administration"}',
     '[]',
-    '["admin@itdi.dost.gov.ph"]',
+    '["admin@itdi.dost.gov.ph", "jmttolentino@itdi.dost.gov.ph"]',
     '{}'
 ) ON CONFLICT (id) DO NOTHING;
 
