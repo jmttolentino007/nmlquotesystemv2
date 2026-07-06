@@ -15,6 +15,8 @@ body {
     body {
         font-family: 'Times New Roman', Times, serif;
         font-size: 11pt;
+        margin: 0;
+        padding: 0;
     }
     body * {
         visibility: hidden;
@@ -22,17 +24,37 @@ body {
     .print-container, .print-container * {
         visibility: visible;
     }
+    @page {
+        size: A4;
+        margin: 25mm 20mm 25mm 20mm;
+    }
     .print-container {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        min-height: 98vh; /* Approximate page height */
+        display: block;
+    }
+    .print-only {
+        padding: 25mm 20mm 25mm 20mm; /* Full A4 page margins on all sides */
     }
     .print-content-area {
-        flex-grow: 1; /* Allow content to grow and push footer */
+        padding-bottom: 1rem;
+        padding-top: 0;
+    }
+    #print-header-container {
+        margin-bottom: 10mm;
     }
     #print-footer-container {
-        flex-shrink: 0; /* Prevent footer from shrinking */
+        page-break-inside: avoid;
+        page-break-before: always;
+        margin-top: 40mm; /* Push footer to bottom of last page */
+    }
+    .print-only > div[id$="-container"] {
+        page-break-inside: avoid;
+    }
+    .print-table-wrapper {
+        page-break-inside: auto;
+        margin: 0;
+    }
+    .print-table-wrapper table {
+        page-break-inside: avoid;
     }
     .no-print {
         display: none !important;
@@ -45,10 +67,14 @@ body {
         width: 100%;
     }
     #print-header-container img, #print-footer-container img {
-            width: 100%;
+        width: 100%;
     }
     tr, .signature-block {
         page-break-inside: avoid;
+    }
+    /* Ensure content doesn't touch page edges */
+    .print-content-area > div {
+        margin: 0;
     }
 }
 

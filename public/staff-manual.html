@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NMLPhil Online Quotation System — Staff Manual</title>
+<style>
+  /* ─── Base ─── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.55;
+    color: #1a1a2e;
+    background: #f0f4f8;
+  }
+
+  /* ─── Page shell ─── */
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto 12mm;
+    padding: 18mm 18mm 20mm;
+    background: #fff;
+    page-break-after: always;
+    box-shadow: 0 2px 12px rgba(0,0,0,.12);
+  }
+
+  /* ─── Cover page ─── */
+  .cover {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 257mm;
+  }
+  .cover-badge {
+    background: #1e3a8a;
+    color: #fff;
+    border-radius: 50%;
+    width: 90px; height: 90px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36pt; margin-bottom: 14mm;
+  }
+  .cover h1 { font-size: 22pt; color: #1e3a8a; font-weight: 800; line-height: 1.25; margin-bottom: 4mm; }
+  .cover .subtitle { font-size: 12pt; color: #4b5563; margin-bottom: 8mm; }
+  .cover .edition-line { font-size: 9pt; color: #9ca3af; margin-bottom: 14mm; letter-spacing: .04em; }
+  .cover hr { width: 60mm; border: none; border-top: 3px solid #1e3a8a; margin: 0 auto 10mm; }
+  .cover .agency { font-size: 10pt; color: #374151; line-height: 1.7; }
+  .cover .agency strong { color: #1e3a8a; }
+
+  /* ─── ToC ─── */
+  .toc-entry { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px dotted #d1d5db; font-size: 10pt; }
+  .toc-entry .toc-num { color: #1e3a8a; font-weight: 700; margin-right: 4px; }
+  .toc-sub { padding-left: 12mm; }
+  .toc-sub .toc-entry { font-size: 9.5pt; color: #374151; }
+
+  /* ─── Section headers ─── */
+  .section-header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+    color: #fff;
+    padding: 5mm 7mm;
+    border-radius: 6px;
+    margin-bottom: 6mm;
+    margin-top: 2mm;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .section-header .sec-num { font-size: 11pt; opacity: .7; }
+  .section-header h2 { font-size: 14pt; font-weight: 800; }
+
+  h3 { font-size: 11pt; color: #1e3a8a; margin: 5mm 0 2mm; font-weight: 700; border-left: 4px solid #1d4ed8; padding-left: 6px; }
+  h4 { font-size: 10pt; color: #374151; margin: 3mm 0 1.5mm; font-weight: 700; }
+
+  p { margin-bottom: 2.5mm; }
+  ul, ol { padding-left: 6mm; margin-bottom: 2.5mm; }
+  li { margin-bottom: 1mm; }
+
+  /* ─── Tables ─── */
+  table { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; font-size: 9.5pt; }
+  th { background: #1e3a8a; color: #fff; padding: 3mm 4mm; text-align: left; font-weight: 700; }
+  td { padding: 2.5mm 4mm; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  /* ─── Callouts ─── */
+  .callout { border-radius: 6px; padding: 3.5mm 5mm; margin: 3mm 0 4mm; display: flex; gap: 4mm; align-items: flex-start; font-size: 9.5pt; }
+  .callout-icon { font-size: 14pt; flex-shrink: 0; line-height: 1; }
+  .callout.info    { background: #eff6ff; border-left: 4px solid #3b82f6; }
+  .callout.warn    { background: #fffbeb; border-left: 4px solid #f59e0b; }
+  .callout.danger  { background: #fef2f2; border-left: 4px solid #ef4444; }
+  .callout.success { background: #f0fdf4; border-left: 4px solid #22c55e; }
+  .callout.tip     { background: #faf5ff; border-left: 4px solid #a855f7; }
+
+  /* ─── Badge chips ─── */
+  .badge { display: inline-block; border-radius: 9999px; font-size: 8pt; font-weight: 700; padding: 1px 6px; margin: 0 2px; }
+  .badge-blue   { background: #dbeafe; color: #1e40af; }
+  .badge-green  { background: #dcfce7; color: #166534; }
+  .badge-yellow { background: #fef9c3; color: #854d0e; }
+  .badge-red    { background: #fee2e2; color: #991b1b; }
+  .badge-indigo  { background: #e0e7ff; color: #3730a3; }
+  .badge-orange  { background: #ffedd5; color: #9a3412; }
+  .badge-gray    { background: #f3f4f6; color: #374151; }
+
+  /* ─── Step flow ─── */
+  .step-flow { counter-reset: steps; }
+  .step { display: flex; gap: 4mm; margin-bottom: 4mm; }
+  .step-num {
+    counter-increment: steps;
+    width: 8mm; height: 8mm; border-radius: 50%;
+    background: #1e3a8a; color: #fff;
+    font-weight: 800; font-size: 9pt;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: .5mm;
+  }
+  .step-body { flex: 1; }
+  .step-body strong { color: #1e3a8a; }
+
+  /* ─── Role card grid ─── */
+  .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin: 3mm 0 5mm; }
+  .role-card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 4mm; }
+  .role-card .role-title { font-weight: 800; color: #1e3a8a; font-size: 10.5pt; margin-bottom: 1.5mm; }
+  .role-card .role-badge { display: inline-block; border-radius: 9999px; font-size: 8pt; font-weight: 700; padding: 1px 8px; margin-bottom: 2mm; }
+
+  /* ─── Status flow ─── */
+  .status-flow { display: flex; align-items: center; flex-wrap: wrap; gap: 2mm; margin: 3mm 0; }
+  .status-box { border-radius: 6px; padding: 2mm 4mm; font-size: 9pt; font-weight: 700; white-space: nowrap; }
+  .status-arrow { color: #6b7280; font-size: 10pt; }
+
+  /* ─── Footer ─── */
+  .page-footer { position: relative; margin-top: 8mm; padding-top: 3mm; border-top: 1px solid #e5e7eb; font-size: 8pt; color: #9ca3af; display: flex; justify-content: space-between; }
+
+  /* ─── Print ─── */
+  @media print {
+    body { background: #fff; }
+    .page { box-shadow: none; margin: 0; }
+    .section-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .callout { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .step-num { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .role-card .role-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .status-box { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .cover-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    h1, h2, h3, h4 { page-break-after: avoid; }
+    table { page-break-inside: avoid; }
+    .callout { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     COVER PAGE
+     ══════════════════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="cover">
+    <div class="cover-badge">🔬</div>
+    <h1>NMLPhil Online Quotation System</h1>
+    <div class="subtitle">Comprehensive Staff Manual</div>
+    <div class="edition-line">EDITION: JULY 2026 &nbsp;|&nbsp; v2.1 &nbsp;|&nbsp; FOR INTERNAL USE ONLY</div>
+    <hr>
+    <div class="agency">
+      <strong>National Metrology Laboratory (NML)</strong><br>
+      Industrial Technology Development Institute (ITDI)<br>
+      Department of Science and Technology (DOST)<br>
+      DOST Compound, General Santos Avenue, Bicutan, Taguig City<br><br>
+      <strong>Contact:</strong> metrology@itdi.dost.gov.ph &nbsp;|&nbsp; (02) 8683-7750 to 69 local 2272
+    </div>
+  </div>
+  <div class="page-footer"><span>NMLPhil Quotation System — Staff Manual</span><span>Cover</span></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     TABLE OF CONTENTS
+     ══════════════════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="section-header"><span class="sec-num">—</span><h2>Table of Contents</h2></div>
+
+  <div style="margin-top:4mm;">
+    <div class="toc-entry"><span><span class="toc-num">1.</span> System Overview</span><span>3</span></div>
+    <div class="toc-entry"><span><span class="toc-num">2.</span> Staff Roles &amp; Permissions</span><span>3</span></div>
+    <div class="toc-entry"><span><span class="toc-num">3.</span> Accessing the Staff Portal</span><span>4</span></div>
+    <div class="toc-sub">
+      <div class="toc-entry"><span>3.1 First-Time Login</span><span>4</span></div>
+      <div class="toc-entry"><span>3.2 Changing Your Temporary Password</span><span>4</span></div>
+      <div class="toc-entry"><span>3.3 Session &amp; Inactivity Timeout</span><span>4</span></div>
+    </div>
+    <div class="toc-entry"><span><span class="toc-num">4.</span> Staff Portal Navigation</span><span>5</span></div>
+    <div class="toc-entry"><span><span class="toc-num">5.</span> Quote Lifecycle &amp; Status Workflow</span><span>5</span></div>
+    <div class="toc-entry"><span><span class="toc-num">6.</span> Active Quotes &amp; Dashboard Overview</span><span>6</span></div>
+    <div class="toc-sub">
+      <div class="toc-entry"><span>6.0 Dashboard (Insights Page)</span><span>6</span></div>
+      <div class="toc-entry"><span>6.1 Viewing &amp; Searching Quotes</span><span>6</span></div>
+      <div class="toc-entry"><span>6.2 Active Quotes Indicators</span><span>6</span></div>
+      <div class="toc-entry"><span>6.3 Archived Quotes</span><span>7</span></div>
+    </div>
+    <div class="toc-entry"><span><span class="toc-num">7.</span> Quote Details Page</span><span>7</span></div>
+    <div class="toc-sub">
+      <div class="toc-entry"><span>7.1 Assigning Staff to Items</span><span>7</span></div>
+      <div class="toc-entry"><span>7.2 Pricing Services</span><span>8</span></div>
+      <div class="toc-entry"><span>7.3 On-Site Fees</span><span>8</span></div>
+      <div class="toc-entry"><span>7.4 Marking Items Ready</span><span>8</span></div>
+      <div class="toc-entry"><span>7.5 Updating Quote Status</span><span>9</span></div>
+      <div class="toc-entry"><span>7.6 Messaging Customers &amp; Chat Reminder</span><span>9</span></div>
+      <div class="toc-entry"><span>7.7 Item-Level Chat &amp; Item Badge</span><span>9</span></div>
+      <div class="toc-entry"><span>7.8 Sending the Completion Email &amp; PDF</span><span>10</span></div>
+      <div class="toc-entry"><span>7.9 Archiving a Quote</span><span>10</span></div>
+      <div class="toc-entry"><span>7.10 Multi-Lab Items &amp; Lab Dividers</span><span>10</span></div>
+      <div class="toc-entry"><span>7.11 Staff Alert Banners Summary</span><span>10</span></div>
+    </div>
+    <div class="toc-entry"><span><span class="toc-num">8.</span> Manage Staff</span><span>10</span></div>
+    <div class="toc-entry"><span><span class="toc-num">9.</span> Manage Laboratories</span><span>11</span></div>
+    <div class="toc-entry"><span><span class="toc-num">10.</span> Manage Services</span><span>11</span></div>
+    <div class="toc-entry"><span><span class="toc-num">11.</span> Reports</span><span>12</span></div>
+    <div class="toc-entry"><span><span class="toc-num">12.</span> Backup &amp; Export</span><span>12</span></div>
+    <div class="toc-entry"><span><span class="toc-num">13.</span> User Feedback</span><span>13</span></div>
+    <div class="toc-entry"><span><span class="toc-num">14.</span> Activity Log</span><span>13</span></div>
+    <div class="toc-entry"><span><span class="toc-num">15.</span> Profile &amp; Password Management</span><span>14</span></div>
+    <div class="toc-entry"><span><span class="toc-num">16.</span> Troubleshooting</span><span>14</span></div>
+    <div class="toc-entry"><span><span class="toc-num">17.</span> Quick Reference Card</span><span>16</span></div>
+  </div>
+
+  <div class="page-footer"><span>NMLPhil Quotation System — Staff Manual</span><span>2</span></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     SECTIONS 1–3
+     ══════════════════════════════════════════════════════════════════════ -->
+<div class="page">
+
+  <!-- 1. Overview -->
+  <div class="section-header"><span class="sec-num">1</span><h2>System Overview</h2></div>
+  <p>The <strong>NMLPhil Online Quotation System</strong> is a web-based platform that allows customers of the National Metrology Laboratory (NML) to request calibration service quotations online, and allows NML staff to manage, price, and deliver those quotations — all without paper forms or manual email threads.</p>
+  <p>The system is accessible at any time from any modern browser. No installation is required. Data is stored securely in a cloud database (Supabase/Firestore) with row-level access controls.</p>
+
+  <h3>What the System Covers</h3>
+  <ul>
+    <li>Customer self-service quote requests (equipment, services, contact details)</li>
+    <li>Staff workflow: assign, price, mark ready, update status, send email</li>
+    <li>Automated new-quote notification to the NML metrology inbox (<strong>metrology@itdi.dost.gov.ph</strong>)</li>
+    <li>Automated completion email with PDF quotation attached (customer name printed in capitals)</li>
+    <li>Internal messaging between staff and customers per quote, with manual reminder tools</li>
+    <li>Per-item chat with image attachments; unread indicators on dashboards</li>
+    <li>Reports, backups, feedback, and audit trail</li>
+  </ul>
+
+  <!-- 2. Roles -->
+  <div class="section-header" style="margin-top:6mm;"><span class="sec-num">2</span><h2>Staff Roles &amp; Permissions</h2></div>
+  <p>Every staff account belongs to one or more roles. Roles are assigned by an Administrator and stored in the system configuration.</p>
+
+  <div class="role-grid">
+    <div class="role-card">
+      <div class="role-title">Regular Staff</div>
+      <div class="role-badge badge-blue">All Staff</div>
+      <ul>
+        <li>View all active quotes</li>
+        <li>Assign self/others to equipment items</li>
+        <li>Set service prices and quantities</li>
+        <li>Mark items Ready / Not Ready</li>
+        <li>Add/delete services on items</li>
+        <li>Add internal staff notes</li>
+        <li>Message customers</li>
+        <li>Use per-item chat</li>
+        <li>Update status (except Completed &amp; Canceled)</li>
+      </ul>
+    </div>
+    <div class="role-card">
+      <div class="role-title">Archiver</div>
+      <div class="role-badge badge-indigo">Archiver</div>
+      <p style="font-size:9pt;color:#374151;margin-bottom:2mm;">All Regular Staff permissions <strong>plus</strong>:</p>
+      <ul>
+        <li>Set status to <strong>Completed</strong></li>
+        <li>Set status to <strong>Canceled</strong> (with reason)</li>
+        <li>Archive / Unarchive quotes</li>
+        <li>Generate PDF backup reports</li>
+      </ul>
+    </div>
+    <div class="role-card">
+      <div class="role-title">Administrator</div>
+      <div class="role-badge badge-red">Admin</div>
+      <p style="font-size:9pt;color:#374151;margin-bottom:2mm;">All Archiver permissions <strong>plus</strong>:</p>
+      <ul>
+        <li>Add / Remove staff accounts</li>
+        <li>Assign Archiver / Admin roles</li>
+        <li>Manage Laboratories (add, rename, remove)</li>
+        <li>Delete equipment items from quotes</li>
+        <li>Edit staff configuration</li>
+      </ul>
+    </div>
+    <div class="role-card">
+      <div class="role-title">Staff-Capable Customer</div>
+      <div class="role-badge badge-gray">Dual Account</div>
+      <p style="font-size:9pt;color:#374151;margin-bottom:2mm;">Staff email addresses can also act as <em>customers</em> to submit personal quote requests. On login, a role-choice dialog appears.</p>
+      <ul>
+        <li>Choose "Staff Portal" → full staff access</li>
+        <li>Choose "Customer" → customer dashboard only</li>
+        <li>Can switch to Staff Portal later via top-right menu</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>Important:</strong> You cannot remove your own account. If your account needs to be removed, ask another Administrator. The system will always prevent deletion of the last remaining Administrator.</div>
+  </div>
+
+  <!-- 3. Accessing the Portal -->
+  <div class="section-header" style="margin-top:6mm;"><span class="sec-num">3</span><h2>Accessing the Staff Portal</h2></div>
+
+  <h3>3.1 First-Time Login</h3>
+  <div class="step-flow">
+    <div class="step"><div class="step-num">1</div><div class="step-body">Open the system URL in your browser (Chrome or Edge recommended).</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-body">Click the <strong>Staff Portal</strong> button on the home page, or navigate directly to <code>#/admin-login</code>.</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-body">Enter your assigned staff email address and the <strong>temporary password</strong> provided by your Administrator.</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-body">The system detects that a password change is pending — you will be prompted to set a new password immediately.</div></div>
+    <div class="step"><div class="step-num">5</div><div class="step-body">After setting your password, you are redirected to the Staff Dashboard automatically.</div></div>
+  </div>
+
+  <h3>3.2 Changing Your Temporary Password</h3>
+  <p>After first login, go to <strong>Profile</strong> (top-right avatar menu) → <strong>Change Password</strong>. Enter your current password, then your new password twice. Passwords must be at least 6 characters.</p>
+
+  <div class="callout tip">
+    <span class="callout-icon">💡</span>
+    <div><strong>Tip:</strong> Use a strong password of at least 12 characters combining letters, numbers, and symbols. Never share your credentials with colleagues — each person must have their own account.</div>
+  </div>
+
+  <h3>3.3 Session &amp; Inactivity Timeout</h3>
+  <p>The system monitors mouse movement and key presses. If your browser tab is idle (no activity) for an extended period, you will be automatically signed out to protect sensitive data. Simply log in again to resume work. Activity in a hidden/minimised tab does not count toward the timer.</p>
+
+  <div class="page-footer"><span>NMLPhil Quotation System — Staff Manual</span><span>3</span></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     SECTIONS 4–5
+     ══════════════════════════════════════════════════════════════════════ -->
+<div class="page">
+
+  <!-- 4. Navigation -->
+  <div class="section-header"><span class="sec-num">4</span><h2>Staff Portal Navigation</h2></div>
+  <p>Once logged in, the <strong>left sidebar</strong> provides access to all staff sections. The current section is highlighted in blue.</p>
+
+  <table>
+    <tr><th>Sidebar Item</th><th>URL</th><th>Description</th><th>Who Can Access</th></tr>
+    <tr><td><strong>Dashboard</strong></td><td>#/admin-dashboard</td><td>Insights overview: stat cards, status distribution bar, lab workload chart, recently updated quotes</td><td>All Staff</td></tr>
+    <tr><td><strong>Active Quotes</strong></td><td>#/admin</td><td>Paginated table of all non-archived quotes with search, filter, and sort</td><td>All Staff</td></tr>
+    <tr><td><strong>Archived Quotes</strong></td><td>#/admin-archived</td><td>Quotes that have been archived</td><td>All Staff</td></tr>
+    <tr><td><strong>Reports</strong></td><td>#/reports</td><td>Charts, stats, and CSV export</td><td>All Staff</td></tr>
+    <tr><td><strong>Not Offered Items</strong></td><td>#/admin-not-offered</td><td>Items marked as "Not Offered" across all quotes</td><td>All Staff</td></tr>
+    <tr><td><strong>Backup</strong></td><td>#/admin-backup</td><td>PDF backup of quotes by date range</td><td>Archiver / Admin</td></tr>
+    <tr><td><strong>User Feedback</strong></td><td>#/admin-feedback</td><td>Feedback submitted through the app</td><td>All Staff</td></tr>
+    <tr><td><strong>Activity Log</strong></td><td>#/admin-activity-log</td><td>Staff login history &amp; quote edit log</td><td>All Staff</td></tr>
+    <tr><td><strong>Manage Staff</strong></td><td>#/manage-staff</td><td>Add/remove staff, assign roles</td><td>Admin only</td></tr>
+    <tr><td><strong>Manage Laboratories</strong></td><td>#/manage-labs</td><td>Add/rename/remove laboratory sections</td><td>Admin only</td></tr>
+    <tr><td><strong>Manage Services</strong></td><td>#/manage-services</td><td>View calibration service catalogue</td><td>Admin only</td></tr>
+  </table>
+
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div>The <strong>Manage</strong> section (Staff, Laboratories, Services) is only visible in the sidebar when you are logged in as an Administrator. Regular staff and Archivers will not see these options.</div>
+  </div>
+
+  <!-- 5. Quote Lifecycle -->
+  <div class="section-header" style="margin-top:6mm;"><span class="sec-num">5</span><h2>Quote Lifecycle &amp; Status Workflow</h2></div>
+  <p>Every quote moves through a defined set of statuses. Understanding the flow is essential to using the system correctly.</p>
+
+  <div class="status-flow">
+    <div class="status-box" style="background:#dbeafe;color:#1e40af;">New Request</div>
+    <span class="status-arrow">→</span>
+    <div class="status-box" style="background:#fef9c3;color:#854d0e;">Pending Customer Info</div>
+    <span class="status-arrow">→</span>
+    <div class="status-box" style="background:#fef9c3;color:#854d0e;">Pending Pricing</div>
+    <span class="status-arrow">→</span>
+    <div class="status-box" style="background:#e0e7ff;color:#3730a3;">Quote Ready</div>
+    <span class="status-arrow">→</span>
+    <div class="status-box" style="background:#dcfce7;color:#166534;">Completed</div>
+  </div>
+  <p style="font-size:9pt;color:#6b7280;margin-bottom:4mm;">Any stage can also be set to <span class="badge badge-red">Canceled</span> by an Archiver or Admin.</p>
+
+  <table>
+    <tr><th>Status</th><th>Meaning</th><th>Who Sets It</th><th>Notes</th></tr>
+    <tr>
+      <td><span class="badge badge-blue">New Request</span></td>
+      <td>Customer submitted the form. Awaiting staff review.</td>
+      <td>System (automatic on submission)</td>
+      <td>Default status on creation.</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-yellow">Pending Customer Info</span></td>
+      <td>Staff need more details from customer before pricing.</td>
+      <td>Any Staff</td>
+      <td>Use when information is incomplete.</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-yellow">Pending Pricing</span></td>
+      <td>Pricing is being calculated. Customer info is complete.</td>
+      <td>Any Staff</td>
+      <td>Common intermediate state.</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-indigo">Quote Ready</span></td>
+      <td>All items marked Ready. Waiting for final review before Completed.</td>
+      <td>System (auto when all items ready) or Any Staff</td>
+      <td>Triggered automatically when last item is marked Ready.</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-green">Completed</span></td>
+      <td>Quote finalised. Email with PDF can now be sent.</td>
+      <td>Archiver / Admin only</td>
+      <td>All items must be Ready first. Pricing becomes visible to customer.</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-red">Canceled</span></td>
+      <td>Quote will not proceed. A reason is required.</td>
+      <td>Archiver / Admin only</td>
+      <td>Cancellation reason is logged and displayed.</td>
+    </tr>
+  </table>
+
+  <div class="callout warn">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>Overdue Alert:</strong> If a quote remains in a pending status (New Request, Pending Customer Info, Pending Pricing) for more than <strong>2 days</strong>, a red warning triangle appears next to the date on the dashboard. These quotes are also sorted to the top of the list.</div>
+  </div>
+
+  <div class="callout success">
+    <span class="callout-icon">✅</span>
+    <div><strong>Pricing Visibility:</strong> Customers can only see item pricing once the quote reaches <strong>Completed</strong> status. Before that, they see "Pricing available upon completion."</div>
+  </div>
+
+  <div class="page-footer"><span>NMLPhil Quotation System — Staff Manual</span><span>4</span></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     SECTION 6 — Dashboard
+     ══════════════════════════════════════════════════════════════════════ -->
+<div class="page">
+
+  <div class="section-header"><span class="sec-num">6</span><h2>Active Quotes &amp; Dashboard Overview</h2></div>
+
+  <h3>6.0 Dashboard (Insights Page)</h3>
+  <p>The <strong>Dashboard</strong> sidebar item (first in the menu, route <code>#/admin-dashboard</code>) gives a high-level snapshot of all active quotes. It is separate from the Active Quotes table. The page shows:</p>
+  <table>
+    <tr><th>Widget</th><th>What It Shows</th></tr>
+    <tr><td><strong>Stat Cards (5)</strong></td><td>Total Active, New Requests, In Progress, Quote Ready, Overdue — each as a large-number card with a colour-coded icon. Overdue card turns red when count &gt; 0.</td></tr>
+    <tr><td><strong>Status Breakdown</strong></td><td>Horizontal stacked bar showing the proportion of each status across all active quotes. Each segment is colour-coded; a legend below lists count and percentage per status.</td></tr>
+    <tr><td><strong>Items by Lab</strong></td><td>Horizontal bar chart of active equipment items grouped by laboratory section, sorted by volume. Useful for monitoring lab workload.</td></tr>
+    <tr><td><strong>Recently Updated Quotes</strong></td><td>Last 6 quotes sorted by most recently updated. Shows Quote ID (clickable link), customer/company, status badge, item progress, and timestamp. A "View all" link navigates to Active Quotes.</td></tr>
+  </table>
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div>The Dashboard fetches a fresh snapshot every time you navigate to it. Use the <strong>Refresh</strong> link at the top-right to reload without leaving the page.</div>
+  </div>
+
+  <h3>6.1 Viewing &amp; Searching Quotes</h3>
+  <p>The <strong>Active Quotes</strong> page (sidebar → Active Quotes, route <code>#/admin</code>) loads all non-archived quotes in a paginated table. The table shows:</p>
+  <table>
+    <tr><th>Column</th><th>What It Shows</th></tr>
+    <tr><td><strong>Quote ID</strong></td><td>Unique identifier (e.g. NML-20260101-001). Click the eye icon to open full details.</td></tr>
+    <tr><td><strong>Customer Name</strong></td><td>Full name of the person who submitted the request.</td></tr>
+    <tr><td><strong>Company</strong></td><td>Organisation or agency. Long names are truncated — hover to see the full name.</td></tr>
+    <tr><td><strong>Analyst(s)</strong></td><td>Staff assigned to any item in the quote (shown as username portion of email).</td></tr>
+    <tr><td><strong>Progress</strong></td><td>A circular ring showing % of items marked Ready (see §6.2).</td></tr>
+    <tr><td><strong>Status</strong></td><td>Colour-coded badge reflecting the current workflow stage.</td></tr>
+    <tr><td><strong>Date</strong></td><td>Date submitted. Red triangle = overdue (&gt;2 days in a pending status).</td></tr>
+    <tr><td><strong>Actions</strong></td><td>View button; archive/unarchive button (Archiver/Admin only).</td></tr>
+  </table>
+
+  <h4>Filtering &amp; Search</h4>
+  <ul>
+    <li><strong>Search bar</strong> — type any part of the Quote ID, customer name, or company name for instant filtering.</li>
+    <li><strong>Laboratory filter</strong> — dropdown to show only quotes that have items assigned to a specific laboratory section.</li>
+    <li><strong>Date filter</strong> — filter quotes by their submission date.</li>
+    <li><strong>Assigned to Me</strong> — checkbox to show only quotes where at least one item is assigned to your account.</li>
+    <li><strong>Items per page</strong> — choose 10, 25, or 50 rows per page.</li>
+    <li><strong>Pagination</strong> — Previous / Next buttons with a counter showing "X–Y of Z".</li>
+  </ul>
+
+  <h3>6.2 Active Quotes Indicators</h3>
+  <p>The Active Quotes table uses several visual cues to help prioritise work at a glance:</p>
+
+  <table>
+    <tr><th>Indicator</th><th>Meaning</th></tr>
+    <tr>
+      <td>🔴 Animated red dot next to Quote ID</td>
+      <td>You have an unfinished item assigned to you in this quote.</td>
+    </tr>
+    <tr>
+      <td>🔴 Red dot (pulse) next to Quote ID</td>
+      <td>There is a new unread message from the customer in the main chat.</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-orange">💬 Item</span> pill next to Quote ID</td>
+      <td>There is an unread message from the customer in one of the item-level chats. Disappears automatically when you open the quote and view the item chat.</td>
+    </tr>
+    <tr>
+      <td>⚠️ Red triangle next to date</td>
+      <td>Quote has been pending for more than 2 days. Needs attention.</td>
+    </tr>
+    <tr>
+      <td>Progress ring (grey, 0%)</td>
+      <td>No items have been marked Ready yet.</td>
+    </tr>
+    <tr>
+      <td>Progress ring (blue, 1–99%)</td>
+      <td>Some items are Ready. X/Y shows count out of total.</td>
+    </tr>
+    <tr>
+      <td>Progress ring (green, 100%)</td>
+      <td>All items are Ready. The quote can now be Completed.</td>
+    </tr>
+  </table>
+
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div><strong>Sort Order:</strong> The dashboard automatically sorts overdue quotes to the top, then quotes with items assigned to you (and not yet ready), then by date (newest first).</div>
+  </div>
+
+  <h3>6.3 Archived Quotes</h3>
+  <p>The <strong>Archived Quotes</strong> section (sidebar → Archived Quotes) shows quotes that have been archived by an Archiver or Admin. These are Completed or Canceled quotes that are no longer active. You can search and view them as normal, but their data cannot be edited. Archivers and Admins can <strong>Unarchive</strong> a quote if needed (the unarchive button appears in place of the archive button for archived quotes).</p>
+
+  <div class="callout warn">
+    <span class="callout-icon">⚠️</span>
+    <div>Only quotes with status <strong>Completed</strong> or <strong>Canceled</strong> can be archived. Active quotes cannot be archived until they reach a terminal status.</div>
+  </div>
+
+  <div class="page-footer"><span>NMLPhil Quotation System — Staff Manual</span><span>5</span></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     SECTION 7 — Quote Details
+     ══════════════════════════════════════════════════════════════════════ -->
+<div class="page">
+
+  <div class="section-header"><span class="sec-num">7</span><h2>Quote Details Page</h2></div>
+  <p>Click the <strong>View</strong> (eye) button on any dashboard row, or navigate directly to <code>#/quote/QUOTE-ID</code>, to open the Quote Details page. This is where all staff work on a quote happens.</p>
+
+  <p>The page is divided into these sections, top to bottom:</p>
+  <ol>
+    <li><strong>Header</strong> — Quote ID, submission date, current status badge, and Back button.</li>
+    <li><strong>Staff Alert Banners</strong> — context-sensitive banners that appear only when action is needed (see §7.11 for the full list). Examples: "All items are ready!", "Completion email not yet sent", "Notify Analysts", and "Send Reminder".</li>
+    <li><strong>Customer Information</strong> — Name, position, company, address, email.</li>
+    <li><strong>Update Status</strong> (staff only) — Status dropdown + Save button.</li>
+    <li><strong>Equipment Items</strong> — All items with progress bar, ready breakdown, and per-item controls. Each item header shows <strong>one coloured lab badge per responsible laboratory section</strong>. Item cards also display <strong>Cal. Points / Denomination</strong> and <strong>Remarks</strong> if the customer provided them.</li>
+    <li><strong>Messages</strong> — Full conversation thread between staff and customer.</li>
+    <li><strong>Activity Log</strong> — Immutable audit trail of all changes made to the quote.</li>
+    <li><strong>Action Buttons</strong> — "Email Completed Quote" and "Download PDF" (active only when Completed).</li>
+  </ol>
+
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div>The Quote Details page updates in <strong>real time</strong>. If another staff member makes a change while you have the page open, your view will refresh automatically without needing to reload.</div>
+  </div>
+
+  <h3>7.1 Assigning Staff to Items</h3>
+  <p>Each equipment item can be assigned to one or more staff members. Assignment is how the system tracks which analyst is responsible for which piece of equipment.</p>
+  <div class="step-flow">
+    <div class="step"><div class="step-num">1</div><div class="step-body">Open the Quote Details page.</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-body">Locate the equipment item to assign. Click the <strong>Assign Staff</strong> dropdown under the item.</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-body">Select the staff member's name from the list. The assignment is saved immediately and the analyst appears as a <strong>blue chip</strong> below the dropdown.</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-body">The analyst's name appears in the dashboard's "Analyst" column. An <strong>indigo "Notify Analysts" banner</strong> appears at the top of the quote, listing all currently assigned analysts.</div></div>
+  </div>
+  <p>A single item can be assigned to multiple staff. Re-selecting a name who is already assigned has no effect (no duplicates).</p>
+
+  <h4>Removing an Assignment</h4>
+  <p>Each assigned analyst appears as a <strong>blue pill chip</strong> below the dropdown. Click the <strong>&times;</strong> on any chip to immediately remove that person from the item. The removal is saved and recorded in the Activity Log.</p>
+
+  <div class="callout warn">
+    <span class="callout-icon">⚠️</span>
+    <div>Removing an assignment does <strong>not</strong> notify the analyst by email. If the analyst has already started work on the item, inform them directly before removing.</div>
+  </div>
+
+  <h4>Notifying All Assigned Analysts at Once</h4>
+  <p>When a quote has multiple items with different analysts assigned, use the <strong>Notify Analysts</strong> button in the indigo banner at the top of the page instead of relying on per-item emails. This sends <strong>one grouped email per analyst</strong> listing only their assigned items — so an analyst on 3 items receives one email summarising all three, not three separate emails.</p>
+
+  <div class="callout tip">
+    <span class="callout-icon">💡</span>
+    <div>If an item is assigned to you and not yet marked Ready, the dashboard shows a pulsing red dot next to the Quote ID and your quote will be promoted toward the top of the list.</div>
+  </div>
+
+  <h3>7.2 Pricing Services</h3>
+  <p>Services are the individual calibration tasks within an equipment item. Staff are responsible for confirming or overriding the listed fee and quantity.</p>
+
+  <table>
+    <tr><th>Control</th><th>Action</th></tr>
+    <tr><td><strong>Quantity field</strong></td><td>Number of units to be calibrated. Change and press Tab/Enter — saves automatically.</td></tr>
+    <tr><td><strong>Price field</strong></td><td>Unit fee in Philippine Peso. Override the default catalogue price if needed.</td></tr>
+    <tr><td><strong>Edit button</strong></td><td>Opens a modal to edit the service name, range, method, and fee in one place.</td></tr>
+    <tr><td><strong>Delete button</strong></td><td>Removes this service line from the item permanently (confirmation required).</td></tr>
+    <tr><td><strong>Not Offered checkbox</strong></td><td>Marks the service as not provided. Line is struck through; price excluded from total.</td></tr>
+    <tr><td><strong>+ Add Service button</strong></td><td>Adds a new service line from the calibration catalogue or as a custom entry. The laboratory section of the selected calibration type is stored with the service automatically.</td></tr>
+    <tr><td><strong>Lab Section Divider</strong></td><td>When an item has services from <em>more than one</em> lab, services are automatically grouped under a coloured header bar labelled with the laboratory name. See §7.10 for details.</td></tr>
+  </table>
+
+  <div class="callout warn">
+    <span class="callout-icon">⚠️</span>
+    <div>Pricing controls are disabled once an item is marked <strong>Ready</strong>. To revise pricing, first unmark the item as Not Ready, make changes, then mark Ready again.</div>
+  </div>
+
+  <div class="page-footer"><span>NMLPhil Quotation System — Staff Manual</span><span>6</span></div>
+</div>
+
+<div class="page">
+
+  <h3>7.3 On-Site Fees</h3>
+  <p>If a service will be performed at the customer's location (on-site), an additional mobilisation fee applies.</p>
+  <div class="step-flow">
+    <div class="step"><div class="step-num">1</div><div class="step-body">Locate the service line. Check the <strong>On-site</strong> checkbox.</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-body">A modal appears asking for the <strong>number of days</strong> and whether the location is <strong>within or beyond 50 km</strong> from Bicutan.</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-body">The system calculates the on-site fee based on the ITDI rate schedule. Confirm and save.</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-body">An "On-site Fee" line is added below the service. Both the fee and the service fee are included in the total.</div></div>
+  </div>
+  <p>To remove an on-site fee, uncheck the <strong>On-site</strong> checkbox. All on-site data is cleared immediately.</p>
+
+  <h3>7.4 Marking Items Ready</h3>
+  <p>When an analyst has finished reviewing and pricing all services for an equipment item, they mark it <strong>Ready</strong>.</p>
+  <div class="step-flow">
+    <div class="step"><div class="step-num">1</div><div class="step-body">Ensure at least one service has been added to the item (or the item is marked "Not Offered").</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-body">Click the <strong>Mark Ready</strong> button. The item card turns green and shows "Ready".</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-body">When the <em>last</em> item in the quote is marked Ready, the system automatically changes the status to <strong>Quote Ready</strong>.</div></div>
+  </div>
+  <p>To unmark an item, click the same button (which now reads "✓ Mark Not Ready"). The item reverts to an editable state and the status may drop back from "Quote Ready" to its previous state.</p>
+
+  <div class="callout warn">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>Note:</strong> An item cannot be marked Ready if it has no services and is not flagged as "Not Offered". The button is disabled in this case.</div>
+  </div>
+
+  <h4>Item States</h4>
+  <table>
+    <tr><th>State</th><th>Visual Cue</th><th>Description</th></tr>
+    <tr><td>Unreviewed</td><td>White card</td><td>Newly added item. No services priced yet.</td></tr>
+    <tr><td>In Progress</td><td>White card with services</td><td>Services have been added but item not yet marked Ready.</td></tr>
+    <tr><td>Ready</td><td>Green card, green "Ready" badge</td><td>Analyst confirmed pricing. Counts toward progress ring.</td></tr>
+    <tr><td>Not Offered</td><td>Counts as Ready</td><td>Service cannot be provided. Item is excluded from total.</td></tr>
+  </table>
+
+  <h3>7.5 Updating Quote Status</h3>
+  <p>Use the <strong>Update Status</strong> panel (just below Customer Information) to change the workflow stage:</p>
+  <ol>
+    <li>Select the new status from the dropdown.</li>
+    <li>Click <strong>Save Status</strong>.</li>
+    <li>For <strong>Canceled</strong>: a prompt appears asking for a cancellation reason. This reason is saved and displayed permanently on the quote.</li>
+    <li>For <strong>Completed</strong>: only available if all items are Ready. Only Archiver or Admin can set this.</li>
+  </ol>
+  <p>Every status change is recorded in the Activity Log with your name and a timestamp.</p>
+
+  <h3>7.6 Messaging Customers &amp; Chat Reminder</h3>
+  <p>Use the <strong>Messages</strong> section at the bottom of the Quote Details page to communicate with the customer about the overall quote.</p>
+  <ul>
+    <li>Type your message in the text area and click <strong>Send</strong>.</li>
+    <li>Customers receive an email notification when staff send a message.</li>
+    <li>Staff also receive an email when a customer replies.</li>
+    <li>Messages are timestamped and show the sender's name.</li>
+    <li>Messaging is <strong>disabled</strong> for Completed and Canceled quotes.</li>
+  </ul>
+
+  <h4>Send Reminder (Unseen Chat)</h4>
+  <p>If a customer has not replied and the last message in the chat is still from staff, an <strong>orange banner</strong> appears at the top of the quote page. Click <strong>Send Reminder</strong> to send the customer a follow-up email prompting them to log in and read their messages. The banner disappears automatically once the customer replies.</p>
+
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div>The "Send Reminder" banner appears for both the main message thread and the item-level chats. If the last message in <em>any</em> chat is from staff (with no customer reply), the banner is shown.</div>
+  </div>
+
+  <h3>7.7 Item-Level Chat &amp; Item Badge</h3>
+  <p>Each equipment item has its own <strong>Item Chat</strong> panel on the right side. This is for internal or item-specific communication and is separate from the main message thread.</p>
+  <ul>
+    <li>Both staff and customers can send messages in the item chat.</li>
+    <li>The chat panel has a <strong>fixed scrollable height</strong> — it does not expand as messages are added. Scroll up to read older messages. The view auto-scrolls to the latest message after you send.</li>
+    <li>Images can be attached (click the paperclip icon). Images are uploaded to cloud storage (Cloudinary) automatically and the URL is stored with the message.</li>
+    <li>Item chats display the sender's name and laboratory section.</li>
+    <li>No automatic email notification is sent for item chat messages — use the orange <strong>Send Reminder</strong> banner (§7.6) to alert the customer manually.</li>
+    <li>Item chat is disabled when the quote is Completed or Canceled.</li>
+  </ul>
+
+  <h4>Item Badge on the Dashboard</h4>
+  <p>When a customer sends an item chat message that staff have not yet viewed, an <strong>orange <span class="badge badge-orange">💬 Item</span> pill</strong> appears next to the Quote ID in the Active Quotes table (staff view) and in the customer's own quote list. The badge disappears automatically the next time either party opens the quote details page.</p>
+  <p>On the <strong>customer dashboard</strong>, the same badge appears if staff have sent an item chat message that the customer has not yet read.</p>
+
+  <div class="callout tip">
+    <span class="callout-icon">💡</span>
+    <div>Use the <strong>Item Chat</strong> to ask the customer for more details about a specific piece of equipment (e.g. serial number, range, current readings) without cluttering the main message thread.</div>
+  </div>
+
+  <div class="page-footer"><span>NMLPhil Quotation System — Staff Manual</span><span>7</span></div>
+</div>
+
+<div class="page">
+
+  <h3>7.8 Sending the Completion Email &amp; PDF</h3>
+  <p>When a quote is set to <strong>Completed</strong>, you can send the official quotation to the customer by email, with a PDF attached.</p>
+
+  <div class="step-flow">
+    <div class="step"><div class="step-num">1</div><div class="step-body">Ensure all items are marked Ready and the status is <strong>Completed</strong>.</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-body">Click the green <strong>Email Completed Quote</strong> button at the bottom of the page.</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-body">The system generates a PDF and sends it to the customer's registered email address via Google Apps Script.</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-body">The Activity Log records "Email sent to customer successfully." The yellow warning banner disappears.</div></div>
+  </div>
+
+  <div class="callout warn">
+    <span class="callout-icon">⚠️</span>
+    <div>The <strong>Email Completed Quote</strong> button is <em>greyed out</em> until the status is Completed. If you see the yellow "email not yet sent" banner after completing a quote, click the button promptly so the customer is notified.</div>
+  </div>
+
+  <h4>Downloading the PDF Manually</h4>
+  <p>Click <strong>Download PDF</strong> (available only when the quote is Completed) to save a local copy of the official quotation document. The PDF includes the NML letterhead, customer address block, equipment table with fees, payment instructions, and a QR code linking back to the quote.</p>
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div>The customer's name is printed in <strong>ALL CAPITALS</strong> in both the address block and the greeting line of the PDF (e.g. "Dear MR. JUAN DELA CRUZ,"). This is by design for formal correspondence — the on-screen display uses the name as entered.</div>
+  </div>
+
+  <h3>7.9 Archiving a Quote</h3>
+  <p>Archiving moves a Completed or Canceled quote out of the active dashboard into the Archive view. This keeps the active dashboard clean without permanently deleting data.</p>
+  <ul>
+    <li>Click the <strong>Archive Quote</strong> button (visible to Archiver/Admin on Completed and Canceled quotes).</li>
+    <li>Confirm the action. The quote disappears from the Active Quotes list and appears in Archived Quotes.</li>
+    <li>To reverse: go to Archived Quotes, open the quote, and click <strong>Unarchive Quote</strong>.</li>
+  </ul>
+
+  <div class="callout danger">
+    <span class="callout-icon">🚨</span>
+    <div>Archiving is <strong>not</strong> deletion. All data is preserved. If you need to permanently delete a quote, contact your system administrator — there is no delete function in the regular interface.</div>
+  </div>
+
+  <h3>7.10 Multi-Lab Items &amp; Lab Dividers</h3>
+  <p>An equipment item may require calibration from <strong>more than one laboratory section</strong> — for example, a device that needs both Mass and Temperature calibration. The system tracks this automatically and provides visual cues so each analyst works only on their relevant services.</p>
+
+  <h4>Lab Badges on the Item Header</h4>
+  <p>The item card header displays a <strong>coloured badge for each laboratory section responsible for that item</strong>:</p>
+  <ul>
+    <li>A single-lab item shows one badge (e.g. <span class="badge badge-blue">Mass &amp; Density</span>).</li>
+    <li>A multi-lab item shows all responsible labs side by side (e.g. <span class="badge badge-blue">Mass &amp; Density</span> <span class="badge badge-indigo">Temperature</span>).</li>
+    <li>The badge set updates automatically as services are added or deleted.</li>
+  </ul>
+
+  <h4>Lab Section Dividers Inside the Service List</h4>
+  <p>When two or more laboratory sections are represented in a single item's services, the service list is <strong>split into labelled sections</strong> — one coloured header bar per lab, with its services listed beneath it:</p>
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div>
+      <strong>Example layout for a multi-lab item:</strong><br>
+      <span style="display:inline-block;background:#dbeafe;color:#1e40af;padding:1px 8px;border-radius:4px;font-size:9pt;font-weight:700;margin:2px 0;">🏢 Mass &amp; Density</span><br>
+      &nbsp;&nbsp;• Platform Scale · 0–30 kg · ₱ 1,200.00<br>
+      &nbsp;&nbsp;• Analytical Balance · 0–200 g · ₱ 800.00<br>
+      <span style="display:inline-block;background:#e0e7ff;color:#3730a3;padding:1px 8px;border-radius:4px;font-size:9pt;font-weight:700;margin:4px 0 2px;">🏢 Temperature</span><br>
+      &nbsp;&nbsp;• Thermometer · –10 to 110 °C · ₱ 950.00
+    </div>
+  </div>
+  <p>Services added manually (using the "Manual Entry" toggle in the Add Service modal) are not automatically assigned a lab section. They will appear in the section labelled with the item's primary laboratory.</p>
+
+  <h4>How Lab Tracking Works</h4>
+  <ul>
+    <li>When a service is added via <strong>+ Add Service</strong> using the dropdown (Calibration Type → Sample Type → Sample Name), the system records the selected <strong>Calibration Type as the lab</strong> for that service.</li>
+    <li>The item header badges are computed from: the item's <em>primary lab</em> (set when the item was first created) plus the <em>lab of each service</em> added afterwards.</li>
+    <li>Deleting all services from a particular lab removes that lab's divider and badge automatically.</li>
+  </ul>
+
+  <h4>Lab Filter Tabs</h4>
+  <p>At the top of the Equipment Items panel, when a quote has items from multiple labs, <strong>lab filter tabs</strong> appear (All, Mass &amp; Density, Temperature, etc.). A multi-lab item appears under <strong>every tab</strong> that matches one of its labs — not just the primary one.</p>
+
+  <div class="callout tip">
+    <span class="callout-icon">💡</span>
+    <div><strong>Analyst tip:</strong> Use the lab filter tabs to see only items relevant to your section. Multi-lab items will appear in your tab too, and the lab divider inside the service list makes it easy to find exactly which services are yours to price.</div>
+  </div>
+
+  <h3>7.11 Staff Alert Banners Summary</h3>
+  <p>The following banners appear at the top of the Quote Details page (staff view only) when the associated condition is met. They disappear automatically when the condition is resolved.</p>
+  <table>
+    <tr><th>Banner Colour</th><th>Title</th><th>Condition</th><th>Action</th></tr>
+    <tr><td><span class="badge badge-blue">Blue</span></td><td>All items are ready!</td><td>All equipment items are marked Ready but status is not yet Completed.</td><td>Change status to Completed.</td></tr>
+    <tr><td><span class="badge badge-yellow">Yellow</span></td><td>Completion email not yet sent</td><td>Status is Completed but the official email has not been sent.</td><td>Click "Email Completed Quote".</td></tr>
+    <tr><td><span class="badge badge-indigo">Indigo</span></td><td>Notify Analysts</td><td>One or more items have an analyst assigned.</td><td>Click "Notify Analysts" to send one grouped email per analyst listing their items.</td></tr>
+    <tr><td><span class="badge badge-orange">Orange</span></td><td>Send Reminder</td><td>The last message in the main chat or any item chat is from staff (customer has not replied).</td><td>Click "Send Reminder" to email the customer a prompt to check their messages.</td></tr>
+  </table>
+
+  <!-- 8. Manage Staff -->
+  <div class="section-header" style="margin-top:6mm;"><span class="sec-num">8</span><h2>Manage Staff</h2></div>
+  <p><em>Available to Administrators only.</em> Access via sidebar → Manage → Staff.</p>
+
+  <h3>Adding a New Staff Member</h3>
+  <div class="step-flow">
+    <div class="step"><div class="step-num">1</div><div class="step-body">Enter the new staff member's <strong>email address</strong> (must be the same email they will use to sign in).</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-body">Select their <strong>Laboratory Section</strong> from the dropdown (managed separately under Manage Laboratories).</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-body">Optionally check <strong>Archiver</strong> or <strong>Admin</strong> to grant elevated permissions.</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-body">Click <strong>Add Staff</strong>. The account is registered and flagged as requiring a password change on first login.</div></div>
+    <div class="step"><div class="step-num">5</div><div class="step-body">Notify the new staff member of their <strong>temporary password</strong> via a secure channel (e.g. direct conversation). The temporary password must be set by the administrator who creates the account.</div></div>
+  </div>
+
+  <h3>Removing a Staff Member</h3>
+  <ul>
+    <li>Find the staff card in the list and click <strong>Remove</strong>.</li>
+    <li>Confirm the action. The account is removed from the staff list immediately.</li>
+    <li><strong>You cannot remove your own account.</strong></li>
+    <li>The last Administrator cannot be removed (the system blocks this).</li>
+    <li>Removing a staff member does not delete their Supabase/auth account — only their portal access is revoked.</li>
+  </ul>
+
+  <h3>Staff Card Information</h3>
+  <p>Each card shows: email, laboratory section, last login date/time, and any role badges (Admin, Archiver, Temp Password).</p>
+  <p>The <span class="badge badge-yellow">Temp Password</span> badge indicates the account has not yet changed their temporary password. Remind new staff to do this promptly.</p>
+
+  <div class="page-footer"><span>NMLPhil Quotation System — Staff Manual</span><span>8</span></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     SECTIONS 9–12
+     ══════════════════════════════════════════════════════════════════════ -->
+<div class="page">
+
+  <!-- 9. Manage Labs -->
+  <div class="section-header"><span class="sec-num">9</span><h2>Manage Laboratories</h2></div>
+  <p><em>Available to Administrators only.</em> Access via sidebar → Manage → Laboratories.</p>
+
+  <p>Laboratories are the organisational units (sections) to which staff are assigned. They are used to filter the dashboard and group equipment items within a quote. Examples: <em>Mass &amp; Density</em>, <em>Temperature</em>, <em>Pressure</em>, <em>Electrical</em>, <em>Length</em>, <em>Volume</em>.</p>
+
+  <h4>Adding a Laboratory</h4>
+  <ol>
+    <li>Type the laboratory name in the text field.</li>
+    <li>Click <strong>Add Lab</strong>. The lab appears in the list immediately.</li>
+  </ol>
+
+  <h4>Renaming a Laboratory</h4>
+  <ol>
+    <li>Click <strong>Edit</strong> next to the lab name.</li>
+    <li>Enter the new name in the prompt. The name is updated in the laboratory list <em>and</em> in all staff assignments simultaneously.</li>
+  </ol>
+
+  <h4>Removing a Laboratory</h4>
+  <ol>
+    <li>Click <strong>Remove</strong> next to the lab name.</li>
+    <li>The system checks whether any staff are currently assigned to that laboratory. If yes, removal is blocked — you must re-assign those staff first.</li>
+  </ol>
+
+  <h4>Populating from Services</h4>
+  <p>If the laboratory list is empty, a link appears: <em>"Populate from Calibration Services."</em> Clicking it reads the top-level categories from the calibration service catalogue and adds them as laboratories automatically.</p>
+
+  <!-- 10. Manage Services -->
+  <div class="section-header" style="margin-top:6mm;"><span class="sec-num">10</span><h2>Manage Services</h2></div>
+  <p><em>Available to Administrators only.</em> Access via sidebar → Manage → Services.</p>
+
+  <p>The <strong>Services Management</strong> page displays the full calibration service catalogue in a read-only grouped view, organised by:</p>
+  <ul>
+    <li><strong>Calibration Type</strong> (top-level, blue header — e.g. Mass, Temperature)</li>
+    <li><strong>Sample Type</strong> (sub-group — e.g. Weights, Thermometers)</li>
+    <li><strong>Service Name</strong> with minimum fee displayed</li>
+  </ul>
+
+  <p>The catalogue is loaded from the Supabase <code>calibration_services</code> database table. To add, edit, or delete services from the catalogue, direct database access is required (Supabase Dashboard → Table Editor). Future updates may add a full CRUD UI.</p>
+
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div>Staff can still add custom service lines to individual quote items (using "+ Add Service" on the item) even if a service is not in the catalogue. The catalogue is used for suggestions and pre-filling the fee field.</div>
+  </div>
+
+  <!-- 11. Reports -->
+  <div class="section-header" style="margin-top:6mm;"><span class="sec-num">11</span><h2>Reports</h2></div>
+  <p>Access via sidebar → Reports. The reports page provides an overview of quotation activity across all time or for a selected period.</p>
+
+  <h3>Filters</h3>
+  <ul>
+    <li><strong>Month Filter</strong> — Select a specific month/year or "All Time". Defaults to the current month.</li>
+    <li><strong>Section Filter</strong> — Show only quotes that have items assigned to a specific laboratory section.</li>
+  </ul>
+
+  <h3>What the Page Shows</h3>
+  <table>
+    <tr><th>Report Element</th><th>Description</th></tr>
+    <tr><td><strong>Status Summary Cards</strong></td><td>Count of quotes per status (New Request, Pending, Quote Ready, Completed, Canceled) within the selected filter.</td></tr>
+    <tr><td><strong>Monthly Trend Chart</strong></td><td>A line chart showing number of quotes created per month over all time (not filtered by month).</td></tr>
+    <tr><td><strong>Top 10 Items</strong></td><td>Most frequently requested equipment types (by name) ranked by frequency.</td></tr>
+  </table>
+
+  <h3>Exporting to CSV</h3>
+  <p>Click <strong>Export CSV</strong> to download a spreadsheet of all quotes (filtered by the current selection). The CSV contains: Quote ID, Status, Customer Name, Company, Item Name, Item Fee, Assigned Staff, Total Price, and Date Created.</p>
+  <p>CSV files open in Microsoft Excel or Google Sheets. Use them for further analysis, pivot tables, or reporting to management.</p>
+
+  <!-- 12. Backup -->
+  <div class="section-header" style="margin-top:6mm;"><span class="sec-num">12</span><h2>Backup &amp; Export</h2></div>
+  <p><em>Available to Archiver and Admin roles.</em> Access via sidebar → Backup.</p>
+
+  <p>The Backup page allows you to generate a <strong>PDF summary report</strong> of all quotes within a chosen date range — useful for monthly filing, audits, or management reports.</p>
+
+  <div class="step-flow">
+    <div class="step"><div class="step-num">1</div><div class="step-body">Set the <strong>Start Date</strong> and <strong>End Date</strong> using the date pickers. Default range is the first of the current month to today.</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-body">Click <strong>Download PDF Backup</strong>.</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-body">The system fetches all quotes in the date range, generates a landscape A4 PDF table, and triggers a browser download automatically.</div></div>
+  </div>
+
+  <p>The PDF includes columns: #, Quote ID, Customer, Company, Status, Items Count, Total (PHP), Date. Rows are sorted by date ascending. The filename includes the date range: e.g. <code>NMLPhil_Backup_2026-06-01_to_2026-06-30.pdf</code>.</p>
+
+  <div class="callout tip">
+    <span class="callout-icon">💡</span>
+    <div>Run a monthly backup on the last working day of each month and file the PDF in your section's designated folder (network share or local archive) for record-keeping purposes.</div>
+  </div>
+
+  <div class="page-footer"><span>NMLPhil Quotation System — Staff Manual</span><span>9</span></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     SECTIONS 13–15
+     ══════════════════════════════════════════════════════════════════════ -->
+<div class="page">
+
+  <!-- 13. Feedback -->
+  <div class="section-header"><span class="sec-num">13</span><h2>User Feedback</h2></div>
+  <p>Access via sidebar → User Feedback. This page aggregates all feedback submitted by customers and visitors through the in-app feedback modal (the floating "Feedback" button available to all users).</p>
+
+  <h3>Filters</h3>
+  <ul>
+    <li><strong>From / To dates</strong> — Filter feedback by submission date. Default range is the last 30 days.</li>
+    <li><strong>Category</strong> — Filter by type: General, Bug/Issue, Feature Suggestion, Design/UI, Performance, Other.</li>
+    <li>Click <strong>Filter</strong> to apply.</li>
+  </ul>
+
+  <h3>What the Table Shows</h3>
+  <table>
+    <tr><th>Column</th><th>Description</th></tr>
+    <tr><td><strong>Date</strong></td><td>Submission date and time (Philippine Time).</td></tr>
+    <tr><td><strong>Category</strong></td><td>Type of feedback selected by the user.</td></tr>
+    <tr><td><strong>Rating</strong></td><td>Star rating (1–5 ⭐) if provided.</td></tr>
+    <tr><td><strong>Message</strong></td><td>Full text of the feedback.</td></tr>
+    <tr><td><strong>Submitted By</strong></td><td>Name and email (if not anonymous). Anonymous submissions show "Anonymous".</td></tr>
+  </table>
+
+  <h3>Exporting Feedback</h3>
+  <p>Click <strong>Export CSV</strong> to download all currently loaded feedback rows as a spreadsheet. Useful for sharing with developers or management for action.</p>
+
+  <!-- 14. Activity Log -->
+  <div class="section-header" style="margin-top:6mm;"><span class="sec-num">14</span><h2>Activity Log</h2></div>
+  <p>Access via sidebar → Activity Log (route <code>#/admin-activity-log</code>). The log is rendered as a <strong>terminal-style view</strong> — dark background, monospace font, colour-coded lines — giving a chronological audit trail of all system activity. Events are drawn from two sources:</p>
+
+  <table>
+    <tr><th>Event Type</th><th>Colour</th><th>Source</th><th>What It Records</th></tr>
+    <tr>
+      <td><strong>LOGIN</strong></td>
+      <td>🟢 Green text</td>
+      <td><code>admin_activity_log</code> table (Supabase)</td>
+      <td>Who logged in to the staff portal and when.</td>
+    </tr>
+    <tr>
+      <td><strong>QUOTE</strong></td>
+      <td>🟡 Amber text</td>
+      <td>Per-quote <code>logs</code> array (Firestore)</td>
+      <td>Status changes, assignments, items marked ready, services added, emails sent, archiving actions.</td>
+    </tr>
+  </table>
+
+  <h3>Reading the Terminal</h3>
+  <p>Each line in the terminal follows this format:</p>
+  <div style="background:#111827;color:#d1fae5;font-family:monospace;font-size:9pt;padding:4mm 5mm;border-radius:6px;margin:3mm 0 4mm;">
+    [2026-07-01 09:15:42] &nbsp;<span style="color:#4ade80;font-weight:700;">LOGIN</span> &nbsp;<span style="color:#67e8f9;">staff@nml.gov.ph</span> &nbsp;"Logged in to staff portal"<br>
+    [2026-07-01 09:22:11] &nbsp;<span style="color:#fbbf24;font-weight:700;">QUOTE</span> &nbsp;<span style="color:#67e8f9;">analyst@nml.gov.ph</span> &nbsp;"Item marked Ready" &nbsp;<span style="color:#93c5fd;">#NML-20260701-003</span>
+  </div>
+  <ul>
+    <li><strong>[timestamp]</strong> — Date and time (24-hour, Philippine Time).</li>
+    <li><strong>LOGIN / QUOTE</strong> — Event type, colour-coded.</li>
+    <li><strong>Actor</strong> — Staff email or display name (cyan).</li>
+    <li><strong>"Action"</strong> — What happened (quoted).</li>
+    <li><strong>#QuoteID</strong> — Clickable blue link; navigates to the quote detail page (QUOTE events only).</li>
+  </ul>
+
+  <h3>Pagination</h3>
+  <p>Events are paginated at <strong>50 per page</strong>. Use the <strong>◀ Prev</strong> and <strong>Next ▶</strong> buttons in the dark footer bar below the terminal. The page counter shows <em>Page X / Y — N–M of total</em>.</p>
+
+  <h3>Filtering</h3>
+  <p>Use the dropdown in the header to filter by event type:</p>
+  <ul>
+    <li><strong>All Events</strong> — Shows both logins and quote changes.</li>
+    <li><strong>Logins Only</strong> — Shows only staff portal login events.</li>
+    <li><strong>Quote Changes Only</strong> — Shows only quote-related actions.</li>
+  </ul>
+  <p>The filter applies immediately and resets the page to 1.</p>
+
+  <h3>Exporting the Log</h3>
+  <p>Click the <strong>Export CSV</strong> button (dark pill, top-right) to download all currently filtered events as a <code>.csv</code> file named <code>nml-activity-log-YYYY-MM-DD.csv</code>. The export includes five columns: Timestamp (ISO 8601), Type, Actor, Action, and Quote ID.</p>
+
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div>Login records are stored in Supabase (up to 500 most recent). Quote change logs are embedded in each quote's Firestore document. Both sources are read-only — they cannot be edited or deleted through the interface.</div>
+  </div>
+
+  <!-- 15. Profile -->
+  <div class="section-header" style="margin-top:6mm;"><span class="sec-num">15</span><h2>Profile &amp; Password Management</h2></div>
+  <p>Access via the avatar / name at the top-right of any page → <strong>Profile Settings</strong> (or navigate to <code>#/profile</code>).</p>
+
+  <h3>What You Can Do</h3>
+  <ul>
+    <li><strong>Change Password</strong> — Enter current password → new password → confirm new password → click Save. Passwords must be at least 6 characters.</li>
+    <li><strong>View Account Info</strong> — See your email address and the date your account was created.</li>
+    <li><strong>Sign Out</strong> — Use the Sign Out button in the top navigation or the sidebar to end your session securely.</li>
+  </ul>
+
+  <div class="callout danger">
+    <span class="callout-icon">🚨</span>
+    <div><strong>Forgot your password?</strong> On the login page, click <strong>Forgot Password</strong> and enter your staff email. An email with a reset link will be sent to you. The link expires after a short period — use it promptly.</div>
+  </div>
+
+  <div class="page-footer"><span>NMLPhil Quotation System — Staff Manual</span><span>10</span></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     SECTION 16 — TROUBLESHOOTING
+     ══════════════════════════════════════════════════════════════════════ -->
+<div class="page">
+
+  <div class="section-header"><span class="sec-num">16</span><h2>Troubleshooting</h2></div>
+
+  <h3>Login &amp; Access Problems</h3>
+
+  <h4>Problem: "Access Denied. You are not registered as a staff member."</h4>
+  <div class="callout danger">
+    <span class="callout-icon">🚨</span>
+    <div><strong>Cause:</strong> Your email address is not in the staff configuration, or you clicked the wrong login path (staff vs. customer).<br><strong>Fix:</strong> Ask your Administrator to confirm that your email is registered under Manage → Staff. Ensure you are logging in via the <em>Staff Portal</em> button, not the customer login.</div>
+  </div>
+
+  <h4>Problem: Incorrect password / login fails.</h4>
+  <div class="callout warn">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>Fix:</strong> Click <strong>Forgot Password</strong> on the login page to receive a reset link. If you never set a personal password, use the temporary password provided by the Administrator. After logging in with the temporary password, change it immediately.</div>
+  </div>
+
+  <h4>Problem: After login, I am redirected to "New Quote Request" instead of the dashboard.</h4>
+  <div class="callout warn">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>Cause:</strong> A leftover redirect from a previous browser session where someone clicked "Request a Quote."<br><strong>Fix:</strong> This has been patched. Staff are always redirected to <code>#/admin</code> after login. If you see this, clear your browser's sessionStorage and log in again.</div>
+  </div>
+
+  <h4>Problem: I see the Search Bar pre-filled with my email address after login.</h4>
+  <div class="callout warn">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>Cause:</strong> Browser autofill filling in the search bar using your saved credentials.<br><strong>Fix:</strong> This has been patched. The search bar now has autocomplete disabled. Clear the field manually if it appears. Consider disabling "Offer to save passwords" for this site in your browser settings.</div>
+  </div>
+
+  <h3>Quote &amp; Workflow Problems</h3>
+
+  <h4>Problem: The "Completed" status option is greyed out in the dropdown.</h4>
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div><strong>Cause:</strong> Either (a) not all items are marked Ready, or (b) your account is not an Archiver or Admin.<br><strong>Fix:</strong> Check the progress bar — find items not yet marked Ready and complete them first. If you are an Archiver/Admin and all items are Ready but the option is still greyed, refresh the page.</div>
+  </div>
+
+  <h4>Problem: The "Email Completed Quote" button is greyed out.</h4>
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div><strong>Cause:</strong> The quote status is not yet "Completed".<br><strong>Fix:</strong> Change the status to Completed first (requires all items to be Ready and Archiver/Admin role).</div>
+  </div>
+
+  <h4>Problem: I cannot archive a quote — the archive button is not visible.</h4>
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div><strong>Cause:</strong> Either your role is not Archiver/Admin, or the quote is not in a terminal status (Completed or Canceled).<br><strong>Fix:</strong> Bring the quote to Completed or Canceled status before archiving. Ask an Admin to upgrade your role if needed.</div>
+  </div>
+
+  <h4>Problem: I cannot cancel a quote.</h4>
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div><strong>Cause:</strong> Cancellation is restricted to Archiver and Admin roles.<br><strong>Fix:</strong> Ask an Archiver or Admin to cancel the quote and log the reason.</div>
+  </div>
+
+  <h4>Problem: I cannot remove a staff member I just added.</h4>
+  <div class="callout warn">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>Cause:</strong> You cannot remove your own account through the interface.<br><strong>Fix:</strong> Ask another Administrator to remove your account if needed.</div>
+  </div>
+
+  <h4>Problem: I cannot remove a laboratory.</h4>
+  <div class="callout warn">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>Cause:</strong> One or more staff members are assigned to that laboratory. The system prevents orphaning those accounts.<br><strong>Fix:</strong> Go to Manage → Staff, re-assign all staff in that laboratory to a different one, then return and remove the laboratory.</div>
+  </div>
+
+  <h3>Email Problems</h3>
+
+  <h4>Problem: "Our email service is temporarily unavailable."</h4>
+  <div class="callout warn">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>Cause:</strong> The email service (Gmail SMTP via Supabase) has hit a temporary rate limit, or the SMTP configuration needs updating.<br><strong>Fix:</strong> Wait a few minutes and try again. If it persists, check the Supabase Dashboard → Project Settings → Authentication → Email Provider and verify the Gmail SMTP settings are correct (host: smtp.gmail.com, port: 587, with App Password).</div>
+  </div>
+
+  <h4>Problem: Customer did not receive the completion email.</h4>
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div><strong>Fix:</strong> (1) Check the Activity Log for the quote — if "Email sent to customer successfully" is not listed, the send failed. (2) Verify the customer's email address in the quote. (3) Ask the customer to check their spam/junk folder. (4) Click "Email Completed Quote" again to resend. (5) If it still fails, manually send the PDF as an attachment to the customer's email.</div>
+  </div>
+
+  <h3>Performance &amp; Display Problems</h3>
+
+  <h4>Problem: The page seems stuck or data is not refreshing.</h4>
+  <div class="callout tip">
+    <span class="callout-icon">💡</span>
+    <div><strong>Fix:</strong> Press <strong>F5</strong> (or Ctrl+R) to reload the page. If you are on the Quote Details page, the page will re-establish the real-time listener automatically after reload. Avoid using the browser's back button to return to a quote — use the Back button inside the page instead.</div>
+  </div>
+
+  <h4>Problem: Images in item chat are not loading / show a broken icon.</h4>
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div><strong>Cause:</strong> The image URL is invalid or the Cloudinary resource was deleted. (Note: Cloudinary URLs do not expire — a broken image usually means the file was removed from the cloud storage account.)<br><strong>Fix:</strong> Ask the sender to re-upload the image. The system hides broken images automatically.</div>
+  </div>
+
+  <h4>Problem: The chatbot assistant does not respond / shows an error.</h4>
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div><strong>Fix:</strong> The chatbot uses the Groq AI API. If it shows a rate-limit message, wait 30 seconds and try again. If it shows an API error, the key may have expired — contact the system administrator to update the Groq API key in <code>chatbot.js</code>.</div>
+  </div>
+
+  <div class="page-footer"><span>NMLPhil Quotation System — Staff Manual</span><span>11</span></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     SECTION 17 — QUICK REFERENCE
+     ══════════════════════════════════════════════════════════════════════ -->
+<div class="page">
+
+  <div class="section-header"><span class="sec-num">17</span><h2>Quick Reference Card</h2></div>
+  <p style="font-size:9pt;color:#6b7280;margin-bottom:4mm;">Cut out or print this page separately as a desk reference.</p>
+
+  <h3>Daily Workflow Summary</h3>
+  <div class="step-flow">
+    <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Check the Dashboard</strong> (<code>#/admin-dashboard</code>) for a quick overview — overdue count, status breakdown, and recently updated quotes. Then open <strong>Active Quotes</strong> (<code>#/admin</code>) and address overdue (⚠️) and assigned-to-me (🔴) items first.</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-body"><strong>Open new requests</strong> — Change status to "Pending Pricing" once you have reviewed the items. Contact customer if more info is needed (use messaging).</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Price each item</strong> — Add services, set fees and quantities. Mark on-site if required. Add staff notes if needed.</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-body"><strong>Mark items Ready</strong> when pricing is confirmed. The progress ring updates in real time.</div></div>
+    <div class="step"><div class="step-num">5</div><div class="step-body"><strong>When all items are Ready</strong> — status auto-changes to "Quote Ready". An Archiver/Admin then sets it to <strong>Completed</strong>.</div></div>
+    <div class="step"><div class="step-num">6</div><div class="step-body"><strong>Send the completion email</strong> — click "Email Completed Quote". Customer receives the official quotation PDF.</div></div>
+    <div class="step"><div class="step-num">7</div><div class="step-body"><strong>Archive</strong> the quote (Archiver/Admin) to keep the active dashboard clean.</div></div>
+  </div>
+
+  <h3>Key Rules at a Glance</h3>
+  <table>
+    <tr><th>Rule</th><th>Detail</th></tr>
+    <tr><td>Who can set Completed?</td><td>Archiver or Admin only. All items must be Ready first.</td></tr>
+    <tr><td>Who can Cancel?</td><td>Archiver or Admin only. A reason is mandatory.</td></tr>
+    <tr><td>Who can Archive?</td><td>Archiver or Admin only. Quote must be Completed or Canceled.</td></tr>
+    <tr><td>Who can add/remove staff?</td><td>Admin only.</td></tr>
+    <tr><td>When does pricing show to customer?</td><td>Only when status is <strong>Completed</strong>.</td></tr>
+    <tr><td>Can a customer add items?</td><td>Yes, if quote is not Completed/Canceled. Cannot remove or edit items already marked staff-ready.</td></tr>
+    <tr><td>Can a customer edit item details?</td><td>Yes — "Edit Details" button appears on each non-ready item when the quote is open. Customers can fix the equipment name, make, model, S/N, and ID number.</td></tr>
+    <tr><td>Multi-lab items?</td><td>One item can have services from multiple labs. Lab badges appear on the item header; services are divided by a coloured lab section bar inside the item. See §7.10.</td></tr>
+    <tr><td>Overdue threshold</td><td>Pending quotes older than 2 days show a ⚠️ and are sorted to the top.</td></tr>
+    <tr><td>Real-time updates?</td><td>Yes. Quote Details page updates without refreshing.</td></tr>
+  </table>
+
+  <h3>Status Colour Reference</h3>
+  <p>
+    <span class="badge badge-blue">New Request</span> &nbsp;
+    <span class="badge badge-yellow">Pending Customer Info</span> &nbsp;
+    <span class="badge badge-yellow">Pending Pricing</span> &nbsp;
+    <span class="badge badge-indigo">Quote Ready</span> &nbsp;
+    <span class="badge badge-green">Completed</span> &nbsp;
+    <span class="badge badge-red">Canceled</span>
+  </p>
+
+  <h3>Sidebar Route Reference</h3>
+  <table>
+    <tr><th>Page</th><th>Hash URL</th><th>Minimum Role</th></tr>
+    <tr><td>Dashboard (Insights)</td><td>#/admin-dashboard</td><td>Any Staff</td></tr>
+    <tr><td>Active Quotes</td><td>#/admin</td><td>Any Staff</td></tr>
+    <tr><td>Archived Quotes</td><td>#/admin-archived</td><td>Any Staff</td></tr>
+    <tr><td>Reports</td><td>#/reports</td><td>Any Staff</td></tr>
+    <tr><td>Not Offered Items</td><td>#/admin-not-offered</td><td>Any Staff</td></tr>
+    <tr><td>Backup PDF</td><td>#/admin-backup</td><td>Archiver / Admin</td></tr>
+    <tr><td>User Feedback</td><td>#/admin-feedback</td><td>Any Staff</td></tr>
+    <tr><td>Activity Log</td><td>#/admin-activity-log</td><td>Any Staff</td></tr>
+    <tr><td>Manage Staff</td><td>#/manage-staff</td><td>Admin</td></tr>
+    <tr><td>Manage Laboratories</td><td>#/manage-labs</td><td>Admin</td></tr>
+    <tr><td>Manage Services</td><td>#/manage-services</td><td>Admin</td></tr>
+    <tr><td>Profile Settings</td><td>#/profile</td><td>Any logged-in user</td></tr>
+  </table>
+
+  <h3>Contact &amp; Support</h3>
+  <table>
+    <tr><th>Need</th><th>Contact</th></tr>
+    <tr><td>Password reset / account issues</td><td>Your NML Administrator</td></tr>
+    <tr><td>Quote workflow questions</td><td>NML Supervisor / Division Chief</td></tr>
+    <tr><td>System bugs or errors</td><td>System developer / IT support</td></tr>
+    <tr><td>Customer calibration inquiries</td><td>RRU — Local 2238 or metrology@itdi.dost.gov.ph</td></tr>
+    <tr><td>ITDI Trunkline</td><td>(02) 8683-7750 to 69</td></tr>
+  </table>
+
+  <div class="callout success" style="margin-top:5mm;">
+    <span class="callout-icon">✅</span>
+    <div><strong>Remember:</strong> Every action you take in the system is logged in the Activity Log. Work carefully, communicate through the messaging features, and always verify the customer's email address before sending the completion notice.</div>
+  </div>
+
+  <div style="margin-top:8mm;padding:4mm;background:#f8fafc;border:1px solid #e5e7eb;border-radius:6px;font-size:8.5pt;color:#6b7280;text-align:center;">
+    This document is intended for internal NML staff use only. Do not share outside the organisation.<br>
+    <strong>NMLPhil Online Quotation System — Staff Manual — Edition July 2026 v2.1</strong><br>
+    National Metrology Laboratory, Industrial Technology Development Institute, DOST
+  </div>
+
+  <div class="page-footer"><span>NMLPhil Quotation System — Staff Manual</span><span>12</span></div>
+</div>
+
+<!-- ── Print button (screen only) ── -->
+<div style="text-align:center;padding:10mm 0;display:block;" class="no-print">
+  <button onclick="window.print()" style="background:#1e3a8a;color:#fff;border:none;padding:10px 28px;border-radius:8px;font-size:11pt;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(30,58,138,.3);">
+    🖨️ Print / Save as PDF
+  </button>
+  <p style="font-size:9pt;color:#9ca3af;margin-top:6px;">Use your browser's <strong>Print</strong> dialog → <strong>Save as PDF</strong>. Set paper size to A4, margins to None or Minimum.</p>
+</div>
+<style>
+  @media print { .no-print { display: none !important; } }
+</style>
+
+</body>
+</html>

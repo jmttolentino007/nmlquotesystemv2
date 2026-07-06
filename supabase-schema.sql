@@ -1,6 +1,30 @@
 -- Supabase Schema for NML Quotation System
+-- UPDATED: Drop existing policies first to allow re-running safely
 
--- 1. Create the tables
+-- 1. Drop existing policies (to allow re-running this script)
+DROP POLICY IF EXISTS "Customers can insert their own quotes" ON public.quotations;
+DROP POLICY IF EXISTS "Customers can view their own quotes" ON public.quotations;
+DROP POLICY IF EXISTS "Customers can update their own quotes" ON public.quotations;
+DROP POLICY IF EXISTS "Staff can view all quotes" ON public.quotations;
+DROP POLICY IF EXISTS "Staff can update all quotes" ON public.quotations;
+
+DROP POLICY IF EXISTS "Authenticated users can read counters" ON public.daily_counters;
+DROP POLICY IF EXISTS "Authenticated users can insert counters" ON public.daily_counters;
+DROP POLICY IF EXISTS "Authenticated users can update counters" ON public.daily_counters;
+DROP POLICY IF EXISTS "Staff can read counters" ON public.daily_counters;
+DROP POLICY IF EXISTS "Staff can insert counters" ON public.daily_counters;
+DROP POLICY IF EXISTS "Staff can update counters" ON public.daily_counters;
+
+DROP POLICY IF EXISTS "Authenticated users can read staff config" ON public.staff_config;
+DROP POLICY IF EXISTS "Authenticated users can update staff config" ON public.staff_config;
+DROP POLICY IF EXISTS "Admin can read staff config" ON public.staff_config;
+DROP POLICY IF EXISTS "Admin can update staff config" ON public.staff_config;
+DROP POLICY IF EXISTS "Authenticated users can read calibration_services" ON public.calibration_services;
+DROP POLICY IF EXISTS "Staff can insert calibration_services" ON public.calibration_services;
+DROP POLICY IF EXISTS "Staff can update calibration_services" ON public.calibration_services;
+DROP POLICY IF EXISTS "Staff can delete calibration_services" ON public.calibration_services;
+
+-- 2. Create the tables (IF NOT EXISTS ensures they won't be recreated)
 CREATE TABLE IF NOT EXISTS public.quotations (
     id TEXT PRIMARY KEY,
     "creatorId" UUID NOT NULL,
@@ -18,6 +42,7 @@ CREATE TABLE IF NOT EXISTS public.quotations (
     "isArchived" BOOLEAN DEFAULT false,
     logs JSONB,
     messages JSONB,
+    "itemMessages" JSONB DEFAULT '{}'::jsonb,
     "totalPrice" NUMERIC
 );
 
@@ -31,27 +56,156 @@ CREATE TABLE IF NOT EXISTS public.staff_config (
     labs JSONB,
     archivers JSONB,
     admins JSONB,
-    "lastLogins" JSONB
+    "lastLogins" JSONB,
+    laboratories JSONB
 );
 
--- Initial staff config (Example)
-INSERT INTO public.staff_config (id, labs, archivers, admins, "lastLogins")
+ALTER TABLE public.staff_config
+ADD COLUMN IF NOT EXISTS laboratories JSONB;
+
+ALTER TABLE public.staff_config
+ADD COLUMN IF NOT EXISTS "pendingPasswordChange" JSONB DEFAULT '[]'::jsonb;
+
+-- Initial staff config (Example) — added laboratories column
+INSERT INTO public.staff_config (id, labs, archivers, admins, "lastLogins", laboratories)
 VALUES (
     'staff_config',
     '{"admin@itdi.dost.gov.ph": "Administration", "jmttolentino@itdi.dost.gov.ph": "Administration"}',
     '[]',
     '["admin@itdi.dost.gov.ph", "jmttolentino@itdi.dost.gov.ph"]',
-    '{}'
+    '{}',
+    '["Administration"]'
 ) ON CONFLICT (id) DO NOTHING;
 
 
--- 2. Enable Row Level Security (RLS)
+-- 7. Create calibration_services table for editable services
+CREATE TABLE IF NOT EXISTS public.calibration_services (
+    id BIGSERIAL PRIMARY KEY,
+    calib_type TEXT NOT NULL,
+    sample_type TEXT NOT NULL DEFAULT 'General',
+    sample_name TEXT NOT NULL,
+    range TEXT DEFAULT '',
+    method TEXT DEFAULT '',
+    fee NUMERIC DEFAULT 0,
+    "createdAt" TIMESTAMPTZ DEFAULT now(),
+    "updatedAt" TIMESTAMPTZ DEFAULT now()
+);
+
+-- Enable RLS on calibration_services
+ALTER TABLE public.calibration_services ENABLE ROW LEVEL SECURITY;
+
+-- Helper must exist before policies reference it.
+CREATE OR REPLACE FUNCTION public.is_staff()
+RETURNS BOOLEAN AS $$
+BEGIN
+    RETURN EXISTS (
+        SELECT 1 FROM public.staff_config
+        WHERE id = 'staff_config'
+        AND (
+            labs ? lower(auth.email())
+            OR admins ? lower(auth.email())
+        )
+    );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- All authenticated users can read calibration_services (needed for customers too)
+CREATE POLICY "Authenticated users can read calibration_services" ON public.calibration_services
+    FOR SELECT USING (auth.role() = 'authenticated');
+
+-- Staff can manage calibration_services
+CREATE POLICY "Staff can insert calibration_services" ON public.calibration_services
+    FOR INSERT WITH CHECK (public.is_staff());
+
+CREATE POLICY "Staff can update calibration_services" ON public.calibration_services
+    FOR UPDATE USING (public.is_staff());
+
+CREATE POLICY "Staff can delete calibration_services" ON public.calibration_services
+    FOR DELETE USING (public.is_staff());
+
+
+-- 3. Enable Row Level Security (RLS)
 ALTER TABLE public.quotations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.daily_counters ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.staff_config ENABLE ROW LEVEL SECURITY;
 
 
--- 3. Create RLS Policies
+-- 4. Helper function to check if a user is a staff member
+CREATE OR REPLACE FUNCTION public.is_staff()
+RETURNS BOOLEAN AS $$
+BEGIN
+    RETURN EXISTS (
+        SELECT 1 FROM public.staff_config
+        WHERE id = 'staff_config'
+        AND (
+            labs ? lower(auth.email())
+            OR admins ? lower(auth.email())
+        )
+    );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- 5. Helper function to check if a user is an admin
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS BOOLEAN AS $$
+BEGIN
+    RETURN EXISTS (
+        SELECT 1 FROM public.staff_config
+        WHERE id = 'staff_config'
+            AND admins ? lower(auth.email())
+    );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+CREATE OR REPLACE FUNCTION public.get_staff_authorization()
+RETURNS JSONB AS $$
+DECLARE
+    cfg public.staff_config%ROWTYPE;
+    user_email TEXT := lower(auth.email());
+    lab_name TEXT;
+BEGIN
+    SELECT * INTO cfg
+    FROM public.staff_config
+    WHERE id = 'staff_config';
+
+    IF NOT FOUND OR user_email IS NULL THEN
+        RETURN jsonb_build_object('isStaff', false);
+    END IF;
+
+    lab_name := cfg.labs ->> user_email;
+
+    RETURN jsonb_build_object(
+        'isStaff', lab_name IS NOT NULL OR (cfg.admins ? user_email),
+        'labName', COALESCE(lab_name, 'Administration'),
+        'isArchiver', cfg.archivers ? user_email,
+        'isAdmin', cfg.admins ? user_email,
+        'labs', COALESCE(cfg.labs, '{}'::jsonb)
+    );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+CREATE OR REPLACE FUNCTION public.record_staff_login()
+RETURNS VOID AS $$
+DECLARE
+    user_email TEXT := lower(auth.email());
+    safe_email_key TEXT := replace(lower(auth.email()), '.', '_');
+BEGIN
+    IF user_email IS NULL OR NOT public.is_staff() THEN
+        RAISE EXCEPTION 'Not authorized';
+    END IF;
+
+    UPDATE public.staff_config
+    SET "lastLogins" = jsonb_set(
+        COALESCE("lastLogins", '{}'::jsonb),
+        ARRAY[safe_email_key],
+        to_jsonb(now()),
+        true
+    )
+    WHERE id = 'staff_config';
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- 6. Create RLS Policies
 
 -- QUOTATIONS POLICIES
 -- Customers can insert their own quotes
@@ -66,17 +220,16 @@ CREATE POLICY "Customers can view their own quotes" ON public.quotations
 CREATE POLICY "Customers can update their own quotes" ON public.quotations
     FOR UPDATE USING (auth.uid() = "creatorId");
 
--- Staff (any authenticated user for simplicity, but ideally checked against staff_config) can select all quotes
+-- Staff can view all quotes (verified against staff_config)
 CREATE POLICY "Staff can view all quotes" ON public.quotations
-    FOR SELECT USING (auth.role() = 'authenticated');
+    FOR SELECT USING (public.is_staff());
 
--- Staff can update all quotes
+-- Staff can update all quotes (verified against staff_config)
 CREATE POLICY "Staff can update all quotes" ON public.quotations
-    FOR UPDATE USING (auth.role() = 'authenticated');
-
+    FOR UPDATE USING (public.is_staff());
 
 -- DAILY COUNTERS POLICIES
--- Anyone authenticated can read and update the counter
+-- Authenticated customers and staff need the counter to generate quote IDs.
 CREATE POLICY "Authenticated users can read counters" ON public.daily_counters
     FOR SELECT USING (auth.role() = 'authenticated');
 
@@ -86,13 +239,73 @@ CREATE POLICY "Authenticated users can insert counters" ON public.daily_counters
 CREATE POLICY "Authenticated users can update counters" ON public.daily_counters
     FOR UPDATE USING (auth.role() = 'authenticated');
 
-
 -- STAFF CONFIG POLICIES
--- Authenticated users can read the staff config
+-- Authenticated staff users can read the staff config to verify their authorization
+DROP POLICY IF EXISTS "Admin can read staff config" ON public.staff_config;
 CREATE POLICY "Authenticated users can read staff config" ON public.staff_config
     FOR SELECT USING (auth.role() = 'authenticated');
 
--- Authenticated users can update staff config (for lastLogin tracking)
-CREATE POLICY "Authenticated users can update staff config" ON public.staff_config
-    FOR UPDATE USING (auth.role() = 'authenticated');
+-- Only admin users can update staff config
+CREATE POLICY "Admin can update staff config" ON public.staff_config
+    FOR UPDATE USING (public.is_admin());
+
+-- =====================================================================
+-- 8. Feedback Table (for the in-app feedback modal)
+-- =====================================================================
+DROP POLICY IF EXISTS "Anyone can insert feedback" ON public.feedback;
+DROP POLICY IF EXISTS "Staff can read all feedback" ON public.feedback;
+
+CREATE TABLE IF NOT EXISTS public.feedback (
+    id BIGSERIAL PRIMARY KEY,
+    message TEXT NOT NULL,
+    category TEXT DEFAULT 'general',
+    rating INTEGER CHECK (rating BETWEEN 1 AND 5),
+    is_anonymous BOOLEAN DEFAULT false,
+    submitter_email TEXT,
+    submitter_name TEXT,
+    organization TEXT,
+    submitted_at TIMESTAMPTZ DEFAULT now(),
+    user_agent TEXT
+);
+
+ALTER TABLE public.feedback
+ADD COLUMN IF NOT EXISTS organization TEXT;
+
+ALTER TABLE public.feedback ENABLE ROW LEVEL SECURITY;
+
+-- Anyone (including anonymous/unauthenticated) can submit feedback
+CREATE POLICY "Anyone can insert feedback" ON public.feedback
+    FOR INSERT WITH CHECK (true);
+
+-- Only staff/admin can read submitted feedback
+CREATE POLICY "Staff can read all feedback" ON public.feedback
+    FOR SELECT USING (public.is_staff());
+
+-- =====================================================================
+-- 9. Admin Activity Log (staff login history + quote edits audit trail)
+-- =====================================================================
+
+-- Create table first (DROP POLICY requires the table to already exist)
+CREATE TABLE IF NOT EXISTS public.admin_activity_log (
+    id BIGSERIAL PRIMARY KEY,
+    timestamp TIMESTAMPTZ DEFAULT now(),
+    staff_email TEXT NOT NULL,
+    action_type TEXT NOT NULL,  -- 'login', 'quote_update', etc.
+    target_id TEXT,             -- quote ID if applicable
+    details TEXT
+);
+
+ALTER TABLE public.admin_activity_log ENABLE ROW LEVEL SECURITY;
+
+-- Drop then recreate policies so this script is safely re-runnable
+DROP POLICY IF EXISTS "Staff can read activity log" ON public.admin_activity_log;
+DROP POLICY IF EXISTS "Staff can insert activity log" ON public.admin_activity_log;
+
+-- Only staff can read the activity log
+CREATE POLICY "Staff can read activity log" ON public.admin_activity_log
+    FOR SELECT USING (public.is_staff());
+
+-- Staff can insert their own activity entries
+CREATE POLICY "Staff can insert activity log" ON public.admin_activity_log
+    FOR INSERT WITH CHECK (public.is_staff());
 
