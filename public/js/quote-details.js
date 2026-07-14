@@ -469,12 +469,14 @@ export function renderQuoteDetails(quoteId, quoteData) {
                                 </thead>
                                 <tbody>
                                     ${equipment.map(item => {
-                                        const itemHeader = `<tr style="background-color: #f3f4f6; font-weight: bold;"><td colspan="5" style="border: 1px solid #000; padding: 6px 8px;">
-                                            ${item.name || ''}
-                                            <span style="font-size:11px; font-weight:normal;"> — Make: ${item.make || '-'}, Model: ${item.model || '-'}, SN/ID: ${item.sn || item.id_no || '-'}</span>
-                                        </td></tr>
-                                        ${item.isSuspended ? '<tr style="background-color:#fef3c7;"><td colspan="5" style="border:1px solid #000;padding:5px 8px;font-weight:bold;font-size:11px;color:#92400e;">&#9888; Service Temporarily Suspended — processing is on hold.</td></tr>' : ''}
-                                        ${item.staffRemarks ? `<tr style="background-color:#eff6ff;"><td colspan="5" style="border:1px solid #000;padding:5px 8px;font-size:11px;color:#1e40af;"><strong>Remarks:</strong> ${item.staffRemarks}</td></tr>` : ''}`;
+                                        const itemHeader = `<tr style="background-color: #f3f4f6; font-weight: bold;">
+                                            <td colspan="4" style="border: 1px solid #000; padding: 6px 8px;">
+                                                ${item.name || ''}
+                                                <span style="font-size:11px; font-weight:normal;"> — Make: ${item.make || '-'}, Model: ${item.model || '-'}, SN/ID: ${item.sn || item.id_no || '-'}</span>
+                                                ${item.isSuspended ? '<div style="color:#92400e;font-size:10px;font-weight:bold;margin-top:3px;">&#9888; Service Temporarily Suspended</div>' : ''}
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 6px 8px; font-size: 11px; font-weight: normal; vertical-align: top;">${item.staffRemarks || ''}</td>
+                                        </tr>`;
                                         const serviceRows = (item.services || []).map((s) => {
                                             if (s.serviceOffered === false) return `<tr><td colspan="5" style="border:1px solid #000; padding:5px 8px; color:#888; font-style:italic;">• ${s.serviceName}: Not Offered</td></tr>`;
                                             const qty = s.quantity || 1;
@@ -820,7 +822,7 @@ function buildEquipmentHtml(quoteId, equipment, isStaff, isAdmin, isLocked, item
                             <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                             </svg>
-                            Service Temporarily Suspended — processing is on hold.
+                            Service Temporarily Suspended
                         </div>` : ''}
                         ${item.staffRemarks ? `
                         <div class="mb-2 text-xs bg-blue-50 border border-blue-200 rounded px-2 py-1.5">
