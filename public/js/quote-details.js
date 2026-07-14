@@ -7,6 +7,9 @@ import { sendQuoteReadyNotificationEmail, sendChatMessageNotification, sendChatR
 import { uploadFileToDrive } from './drive.js';
 import { generateQuotePDF } from './printing.js';
 
+const MASS_NOMINAL_TYPES = ['Free Nominal Test Weights', 'Test Weight'];
+const needsNominal = (svc) => svc.laboratory === 'Mass Standards' && MASS_NOMINAL_TYPES.includes(svc.sampleType);
+
 // ============================================================================
 // LOAD QUOTE DETAILS (sets up real-time listener)
 // ============================================================================
@@ -469,15 +472,18 @@ export function renderQuoteDetails(quoteId, quoteData) {
                                         const itemHeader = `<tr style="background-color: #f3f4f6; font-weight: bold;"><td colspan="5" style="border: 1px solid #000; padding: 6px 8px;">
                                             ${item.name || ''}
                                             <span style="font-size:11px; font-weight:normal;"> — Make: ${item.make || '-'}, Model: ${item.model || '-'}, SN/ID: ${item.sn || item.id_no || '-'}</span>
-                                        </td></tr>`;
+                                        </td></tr>
+                                        ${item.isSuspended ? '<tr style="background-color:#fef3c7;"><td colspan="5" style="border:1px solid #000;padding:5px 8px;font-weight:bold;font-size:11px;color:#92400e;">&#9888; Service Temporarily Suspended — processing is on hold.</td></tr>' : ''}
+                                        ${item.staffRemarks ? `<tr style="background-color:#eff6ff;"><td colspan="5" style="border:1px solid #000;padding:5px 8px;font-size:11px;color:#1e40af;"><strong>Remarks:</strong> ${item.staffRemarks}</td></tr>` : ''}`;
                                         const serviceRows = (item.services || []).map((s) => {
                                             if (s.serviceOffered === false) return `<tr><td colspan="5" style="border:1px solid #000; padding:5px 8px; color:#888; font-style:italic;">• ${s.serviceName}: Not Offered</td></tr>`;
                                             const qty = s.quantity || 1;
                                             const unitPrice = s.price || 0;
                                             const lineTotal = (unitPrice * qty);
+                                            const nominalPart = (s.sampleType && MASS_NOMINAL_TYPES.includes(s.sampleType) && s.nominalValue) ? ` <span style="font-size:10px;color:#555;">[Nominal: ${s.nominalValue}]</span>` : '';
                                             const remarks = s.isOnsite && s.onsiteFee ? `On-site fee: ₱${Number(s.onsiteFee).toLocaleString('en-PH', {minimumFractionDigits: 2})}` : '';
                                             return `<tr>
-                                                <td style="border: 1px solid #000; padding: 5px 8px; padding-left: 16px;">• ${s.serviceName}</td>
+                                                <td style="border: 1px solid #000; padding: 5px 8px; padding-left: 16px;">• ${s.serviceName}${nominalPart}</td>
                                                 <td style="border: 1px solid #000; padding: 5px 8px; text-align: center;">${qty}</td>
                                                 <td style="border: 1px solid #000; padding: 5px 8px; text-align: right;">${unitPrice.toLocaleString('en-PH', {minimumFractionDigits: 2})}</td>
                                                 <td style="border: 1px solid #000; padding: 5px 8px; text-align: right;">${lineTotal.toLocaleString('en-PH', {minimumFractionDigits: 2})}</td>
@@ -608,6 +614,20 @@ function buildEquipmentHtml(quoteId, equipment, isStaff, isAdmin, isLocked, item
         const buildServiceRow = (svc) => {
             const isNotOffered = svc.serviceOffered === false;
             const rowClass = isNotOffered ? 'opacity-50 line-through' : '';
+
+            // Nominal Value field for Mass Standards-specific sample types
+            const showNominal = needsNominal(svc);
+            let nominalHtml = '';
+            if (showNominal) {
+                if (isStaff && !isLocked && !item.isReady && !item.isNotOffered) {
+                    const borderCls = svc.nominalValue ? 'border-gray-300' : 'border-red-400';
+                    nominalHtml = ` &nbsp;·&nbsp; Nominal: <input type="text" value="${escapeHtml(svc.nominalValue || '')}" onblur="window.updateServiceField('${quoteId}', '${item.id}', '${svc.id}', 'nominalValue', this.value)" class="border-b ${borderCls} bg-transparent outline-none w-20" placeholder="required">`;
+                } else {
+                    const missCls = svc.nominalValue ? '' : 'text-red-500 font-semibold';
+                    nominalHtml = ` &nbsp;·&nbsp; Nominal: <span class="${missCls}">${escapeHtml(svc.nominalValue || '—')}</span>`;
+                }
+            }
+
             let staffControls = '';
             if (isStaff && !isLocked && !item.isReady && !item.isNotOffered) {
                 staffControls = `
@@ -633,7 +653,8 @@ function buildEquipmentHtml(quoteId, equipment, isStaff, isAdmin, isLocked, item
                             data-name="${escapeHtml(svc.serviceName || '')}"
                             data-range="${escapeHtml(svc.range || '')}"
                             data-method="${escapeHtml(svc.method || '')}"
-                            data-fee="${svc.price || 0}"
+                            data-sample-type="${escapeHtml(svc.sampleType || '')}"
+                            data-nominal="${escapeHtml(svc.nominalValue || '')}"
                             class="text-xs font-bold py-0.5 px-2 rounded border bg-blue-50 text-blue-600 border-blue-300 hover:bg-blue-100 transition-colors">Edit</button>
                         <button onclick="window.deleteServiceFromItem('${quoteId}', '${item.id}', '${svc.id}')" class="ml-auto text-xs font-bold py-0.5 px-2 rounded border bg-red-50 text-red-600 border-red-300 hover:bg-red-100 transition-colors">Delete</button>
                     </div>`;
@@ -644,7 +665,7 @@ function buildEquipmentHtml(quoteId, equipment, isStaff, isAdmin, isLocked, item
                         <span class="font-medium">${escapeHtml(svc.serviceName || '')}</span>
                         ${showPricing ? `<span class="text-gray-600 font-mono text-xs">₱${((svc.price || 0) * (svc.quantity || 1)).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span>` : ''}
                     </div>
-                    <div class="text-gray-400 text-xs">${escapeHtml(svc.range || '')} ${svc.method ? `| ${escapeHtml(svc.method)}` : ''} | Qty: ${svc.quantity || 1}</div>
+                    <div class="text-gray-400 text-xs">${escapeHtml(svc.range || '')}${nominalHtml}${svc.method ? ` | ${escapeHtml(svc.method)}` : ''} | Qty: ${svc.quantity || 1}</div>
                     ${isNotOffered ? '<span class="text-xs text-red-500 font-medium">Service Not Offered</span>' : ''}
                     ${svc.isReady ? '<span class="text-xs text-green-600 font-medium">✓ Ready</span>' : ''}
                     ${staffControls}
@@ -658,12 +679,20 @@ function buildEquipmentHtml(quoteId, equipment, isStaff, isAdmin, isLocked, item
             if (!svcByLab.has(lab)) svcByLab.set(lab, []);
             svcByLab.get(lab).push(svc);
         });
+        const isMultiLab = svcByLab.size > 1;
 
         let servicesHtml;
-        if (svcByLab.size > 1) {
+        if (isMultiLab) {
             const parts = [];
             svcByLab.forEach((svcs, lab) => {
                 const lc = lab ? getLabColor(lab) : { bg: 'bg-gray-100', text: 'text-gray-600' };
+                const allLabReady = svcs.every(s => s.isReady || s.serviceOffered === false);
+                const labJson = JSON.stringify(lab);
+                const labReadyBtn = (isStaff && !isLocked) ? `
+                    <button onclick="window.markLabReady('${quoteId}', '${item.id}', ${labJson}, ${!allLabReady})"
+                        class="ml-auto text-xs font-bold py-0.5 px-2 rounded border transition-colors ${allLabReady ? 'bg-green-100 text-green-700 border-green-300' : 'bg-gray-100 text-gray-600 border-gray-300'}">
+                        ${allLabReady ? '✓ Not Ready' : 'Mark Ready'}
+                    </button>` : '';
                 parts.push(`
                     <div class="mt-1 rounded overflow-hidden border border-gray-100">
                         <div class="flex items-center gap-1.5 px-2 py-1 ${lc.bg} ${lc.text} text-xs font-semibold">
@@ -671,6 +700,7 @@ function buildEquipmentHtml(quoteId, equipment, isStaff, isAdmin, isLocked, item
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                             </svg>
                             ${escapeHtml(lab || 'Unspecified Lab')}
+                            ${labReadyBtn}
                         </div>
                         <div class="px-1">${svcs.map(buildServiceRow).join('')}</div>
                     </div>`);
@@ -699,10 +729,15 @@ function buildEquipmentHtml(quoteId, equipment, isStaff, isAdmin, isLocked, item
                         </select>
                     </div>
                     <div class="flex flex-wrap gap-2">
+                        ${!isMultiLab ? `
                         <button onclick="${!markReadyDisabled ? `window.toggleItemReady('${quoteId}', '${item.id}', ${!item.isReady})` : ''}"
                             ${markReadyDisabled ? 'disabled title="Add services before marking ready"' : ''}
                             class="text-xs font-bold py-1 px-3 rounded-full border transition-colors ${item.isReady ? 'bg-green-100 text-green-700 border-green-300' : markReadyDisabled ? 'bg-gray-50 text-gray-300 border-gray-200 cursor-not-allowed' : 'bg-gray-100 text-gray-600 border-gray-300'}">
                             ${item.isReady ? '✓ Mark Not Ready' : 'Mark Ready'}
+                        </button>` : ''}
+                        <button onclick="window.toggleItemSuspended('${quoteId}', '${item.id}', ${!item.isSuspended})"
+                            class="text-xs font-bold py-1 px-3 rounded-full border transition-colors ${item.isSuspended ? 'bg-amber-100 text-amber-700 border-amber-300' : 'bg-gray-100 text-gray-600 border-gray-300'}">
+                            ${item.isSuspended ? '⚠ Resume Service' : 'Temporarily Suspend'}
                         </button>
                         ${!isItemReady ? `
                         <button onclick="window.openEditItemModal('${quoteId}', '${item.id}')" class="text-xs font-bold py-1 px-3 rounded-full border bg-blue-50 text-blue-700 border-blue-300 transition-colors">
@@ -715,10 +750,16 @@ function buildEquipmentHtml(quoteId, equipment, isStaff, isAdmin, isLocked, item
                         ` : ''}
                     </div>
                     <div>
-                        <label class="text-xs text-gray-500">Staff Notes:</label>
-                        <input type="text" value="${item.staffNotes || ''}"
+                        <label class="text-xs text-gray-500">Staff Notes (Internal):</label>
+                        <input type="text" value="${escapeHtml(item.staffNotes || '')}"
                             onchange="window.updateItemStaffNotes('${quoteId}', '${item.id}', this.value)"
-                            class="w-full p-1 border rounded text-sm mt-1" placeholder="Internal notes...">
+                            class="w-full p-1 border rounded text-sm mt-1" placeholder="Internal notes (not visible to customer)...">
+                    </div>
+                    <div>
+                        <label class="text-xs text-amber-700 font-medium">Remarks (visible to customer &amp; on PDF):</label>
+                        <textarea rows="2" onchange="window.updateItemStaffRemarks('${quoteId}', '${item.id}', this.value)"
+                            class="w-full p-1 border border-amber-300 rounded text-sm mt-1 resize-none"
+                            placeholder="Remarks visible to customer and printed on PDF...">${escapeHtml(item.staffRemarks || '')}</textarea>
                     </div>
                 </div>`;
         }
@@ -774,6 +815,17 @@ function buildEquipmentHtml(quoteId, equipment, isStaff, isAdmin, isLocked, item
                                 </span>`).join('')}
                         </div>` : ''}
                         ${item.staffNotes && !isStaff ? '' : (item.staffNotes ? `<p class="text-xs text-gray-500 italic mb-2">Note: ${escapeHtml(item.staffNotes)}</p>` : '')}
+                        ${item.isSuspended ? `
+                        <div class="flex items-center gap-2 mb-2 text-xs font-semibold text-amber-800 bg-amber-100 border border-amber-300 rounded px-2 py-1.5">
+                            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                            </svg>
+                            Service Temporarily Suspended — processing is on hold.
+                        </div>` : ''}
+                        ${item.staffRemarks ? `
+                        <div class="mb-2 text-xs bg-blue-50 border border-blue-200 rounded px-2 py-1.5">
+                            <span class="font-semibold text-blue-700">Remarks:</span> <span class="text-blue-800">${escapeHtml(item.staffRemarks)}</span>
+                        </div>` : ''}
                         <div class="bg-gray-50 rounded-md p-2">
                             ${servicesHtml || '<p class="text-gray-400 text-xs">No services specified.</p>'}
                         </div>
@@ -1720,11 +1772,13 @@ export function populateQuoteAddServiceDropdowns(level) {
         const services = state.calibrationData?.[calibType]?.[sampleType]?.[sampleName] || [];
         if (services.length === 0) { container.classList.add('hidden'); return; }
         container.classList.remove('hidden');
+        const showNominalCol = calibType === 'Mass Standards' && MASS_NOMINAL_TYPES.includes(sampleType);
         list.innerHTML = `
             <table class="w-full text-sm">
                 <thead>
                     <tr class="text-xs text-gray-500 font-semibold border-b">
                         <th class="text-left pb-1 pr-2 font-medium">Range/Capacity</th>
+                        ${showNominalCol ? '<th class="text-left pb-1 pr-2 font-medium">Nominal Value <span class="text-red-500">*</span></th>' : ''}
                         <th class="text-left pb-1 pr-2 font-medium">Method</th>
                         <th class="text-right pb-1 pr-2 font-medium">Fee</th>
                         <th class="text-center pb-1 font-medium w-16">Qty</th>
@@ -1734,6 +1788,7 @@ export function populateQuoteAddServiceDropdowns(level) {
                     ${services.map((svc, idx) => `
                     <tr class="border-b last:border-0">
                         <td class="py-1.5 pr-2 text-gray-700">${svc.range || '—'}</td>
+                        ${showNominalCol ? `<td class="py-1.5 pr-2"><input type="text" id="q-sv-nominal-${idx}" class="w-full p-1 border border-amber-300 rounded text-sm" placeholder="Required"></td>` : ''}
                         <td class="py-1.5 pr-2 text-gray-700">${svc.method || '—'}</td>
                         <td class="py-1.5 pr-2 text-green-700 font-mono text-right">₱${parseFloat(svc.fee || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
                         <td class="py-1.5 text-center"><input type="number" id="q-sv-qty-${idx}" value="1" min="0" class="w-14 p-1 border rounded text-sm text-center"></td>
@@ -1747,10 +1802,15 @@ export function openEditServiceModal(quoteId, itemId, serviceId, btn) {
     document.getElementById('edit-svc-quote-id').value = quoteId;
     document.getElementById('edit-svc-item-id').value = itemId;
     document.getElementById('edit-svc-service-id').value = serviceId;
-    document.getElementById('edit-svc-name').value = btn.dataset.name;
-    document.getElementById('edit-svc-range').value = btn.dataset.range;
-    document.getElementById('edit-svc-method').value = btn.dataset.method;
-    document.getElementById('edit-svc-fee').value = btn.dataset.fee;
+    document.getElementById('edit-svc-name').value = btn.dataset.name || '';
+    document.getElementById('edit-svc-range').value = btn.dataset.range || '';
+    document.getElementById('edit-svc-method').value = btn.dataset.method || '';
+    const sampleType = btn.dataset.sampleType || '';
+    document.getElementById('edit-svc-sample-type').value = sampleType;
+    const showNominal = MASS_NOMINAL_TYPES.includes(sampleType);
+    const nominalRow = document.getElementById('edit-svc-nominal-row');
+    if (nominalRow) nominalRow.classList.toggle('hidden', !showNominal);
+    if (showNominal) document.getElementById('edit-svc-nominal').value = btn.dataset.nominal || '';
     document.getElementById('edit-service-modal').classList.remove('hidden');
 }
 
@@ -1761,9 +1821,12 @@ export async function saveEditService() {
     const name = document.getElementById('edit-svc-name').value.trim();
     const range = document.getElementById('edit-svc-range').value.trim();
     const method = document.getElementById('edit-svc-method').value.trim();
-    const fee = parseFloat(document.getElementById('edit-svc-fee').value) || 0;
+    const sampleType = document.getElementById('edit-svc-sample-type').value || '';
+    const showNominal = MASS_NOMINAL_TYPES.includes(sampleType);
+    const nominalValue = showNominal ? (document.getElementById('edit-svc-nominal')?.value?.trim() || '') : undefined;
 
     if (!name) { showAlert('Service name is required.', 'Required'); return; }
+    if (showNominal && !nominalValue) { showAlert('Nominal Value is required for this service type.', 'Required'); return; }
     document.getElementById('edit-service-modal').classList.add('hidden');
     showSpinner(true, 'Updating service...');
     try {
@@ -1776,9 +1839,12 @@ export async function saveEditService() {
                 if (item.id !== itemId) return item;
                 return {
                     ...item,
-                    services: item.services.map(s =>
-                        s.id === serviceId ? { ...s, serviceName: name, range, method, price: fee } : s
-                    )
+                    services: item.services.map(s => {
+                        if (s.id !== serviceId) return s;
+                        const updated = { ...s, serviceName: name, range, method };
+                        if (showNominal) updated.nominalValue = nominalValue;
+                        return updated;
+                    })
                 };
             });
             await transaction.update(docRef, { equipment, updatedAt: serverTimestamp() });
@@ -1826,21 +1892,32 @@ export function initQuoteAddServiceModal() {
             }
             const services = state.calibrationData?.[calibType]?.[sampleType]?.[sampleName] || [];
             const newServices = [];
+            const isNominalRequired = calibType === 'Mass Standards' && MASS_NOMINAL_TYPES.includes(sampleType);
+            let nominalError = false;
             services.forEach((svc, idx) => {
+                if (nominalError) return;
                 const qty = parseInt(document.getElementById(`q-sv-qty-${idx}`)?.value, 10) || 0;
                 if (qty <= 0) return;
+                const nominalValue = isNominalRequired ? (document.getElementById(`q-sv-nominal-${idx}`)?.value?.trim() || '') : '';
+                if (isNominalRequired && !nominalValue) { nominalError = true; return; }
                 newServices.push({
                     id: window.uuid.v4(),
                     serviceName: sampleName,
                     laboratory: calibType,
+                    sampleType,
                     range: svc.range || '',
                     method: svc.method || '',
                     price: svc.fee || 0,
                     quantity: qty,
+                    ...(isNominalRequired ? { nominalValue } : {}),
                     isReady: false, readyBy: '', readyAt: null,
                     assignedStaff: '', isOnsite: false, onsiteFee: 0, serviceOffered: true
                 });
             });
+            if (nominalError) {
+                showAlert('Nominal Value is required for all selected Mass Standards services.', 'Required');
+                return;
+            }
             if (newServices.length === 0) {
                 showAlert('Set at least one quantity greater than 0.', 'Required');
                 return;
@@ -2228,6 +2305,98 @@ export async function saveCustomerInfo(quoteId) {
     }
 }
 
+export async function toggleItemSuspended(quoteId, itemId, isSuspended) {
+    showSpinner(true, isSuspended ? 'Suspending...' : 'Resuming...');
+    try {
+        const docRef = doc(db, `artifacts/${state.appId}/public/data/quotations`, quoteId);
+        await runTransaction(db, async (transaction) => {
+            const docSnap = await transaction.get(docRef);
+            if (!docSnap.exists()) throw new Error('Quote not found.');
+            const data = docSnap.data();
+            const equipment = data.equipment.map(i => i.id === itemId ? { ...i, isSuspended } : i);
+            await transaction.update(docRef, {
+                equipment, updatedAt: serverTimestamp(),
+                logs: arrayUnion({ action: `${isSuspended ? 'Temporarily suspended' : 'Resumed'} item service.`, user: state.currentUser?.email || 'Staff', timestamp: new Date() })
+            });
+        });
+    } catch (error) {
+        showAlert('Failed to update. Please try again.');
+    } finally {
+        showSpinner(false);
+    }
+}
+
+export async function updateItemStaffRemarks(quoteId, itemId, remarks) {
+    try {
+        const docRef = doc(db, `artifacts/${state.appId}/public/data/quotations`, quoteId);
+        await runTransaction(db, async (transaction) => {
+            const docSnap = await transaction.get(docRef);
+            if (!docSnap.exists()) throw new Error('Quote not found.');
+            const data = docSnap.data();
+            const equipment = data.equipment.map(i => i.id === itemId ? { ...i, staffRemarks: remarks } : i);
+            await transaction.update(docRef, { equipment, updatedAt: serverTimestamp() });
+        });
+    } catch (error) {
+        showAlert('Failed to save remarks. Please try again.');
+    }
+}
+
+export async function markLabReady(quoteId, itemId, labName, ready) {
+    showSpinner(true, ready ? 'Marking lab ready...' : 'Unmarking lab ready...');
+    try {
+        const docRef = doc(db, `artifacts/${state.appId}/public/data/quotations`, quoteId);
+        await runTransaction(db, async (transaction) => {
+            const docSnap = await transaction.get(docRef);
+            if (!docSnap.exists()) throw new Error('Quote not found.');
+            const data = docSnap.data();
+            const equipment = [...data.equipment];
+            const idx = equipment.findIndex(i => i.id === itemId);
+            if (idx === -1) throw new Error('Item not found.');
+            const item = equipment[idx];
+            const updatedServices = (item.services || []).map(svc =>
+                (svc.laboratory === labName || (!svc.laboratory && labName === (item.laboratory || '')))
+                    ? { ...svc, isReady: ready, readyBy: ready ? (state.currentUser?.email || 'Staff') : '', readyAt: ready ? new Date() : null }
+                    : svc
+            );
+            equipment[idx] = { ...item, services: updatedServices };
+            let updates = { equipment, updatedAt: serverTimestamp() };
+            if (ready) {
+                const allReady = equipment.every(i =>
+                    i.isReady || i.isNotOffered ||
+                    (i.services && i.services.length > 0 && i.services.every(s => s.isReady || s.serviceOffered === false))
+                );
+                if (allReady && data.status !== 'Quote Ready' && data.status !== 'Completed' && data.status !== 'Canceled') {
+                    updates.status = 'Quote Ready';
+                }
+            }
+            await transaction.update(docRef, updates);
+        });
+        await addLogEntry(quoteId, `${ready ? 'marked' : 'unmarked'} ${labName} services as Ready.`);
+    } catch (error) {
+        showAlert('Failed to update. Please try again.');
+    } finally {
+        showSpinner(false);
+    }
+}
+
+export async function updateServiceField(quoteId, itemId, serviceId, field, value) {
+    try {
+        const docRef = doc(db, `artifacts/${state.appId}/public/data/quotations`, quoteId);
+        await runTransaction(db, async (transaction) => {
+            const docSnap = await transaction.get(docRef);
+            if (!docSnap.exists()) throw new Error('Quote not found.');
+            const data = docSnap.data();
+            const equipment = data.equipment.map(item => {
+                if (item.id !== itemId) return item;
+                return { ...item, services: item.services.map(s => s.id === serviceId ? { ...s, [field]: value } : s) };
+            });
+            await transaction.update(docRef, { equipment, updatedAt: serverTimestamp() });
+        });
+    } catch (error) {
+        showAlert('Failed to save. Please try again.');
+    }
+}
+
 export function initQuoteDetailsGlobals() {
     window.loadQuoteDetails = loadQuoteDetails;
     window.updateStatus = updateStatus;
@@ -2264,6 +2433,10 @@ export function initQuoteDetailsGlobals() {
     window.editCustomerInfo = editCustomerInfo;
     window.saveCustomerInfo = saveCustomerInfo;
     window.cancelCustomerInfoEdit = cancelCustomerInfoEdit;
+    window.toggleItemSuspended = toggleItemSuspended;
+    window.updateItemStaffRemarks = updateItemStaffRemarks;
+    window.markLabReady = markLabReady;
+    window.updateServiceField = updateServiceField;
 
     window.switchQuoteLabTab = (quoteId, lab) => {
         const safeId = (l) => l.replace(/[^a-zA-Z0-9]/g, '-');

@@ -425,7 +425,7 @@ const children = [
   body('The page is divided into these sections (top to bottom):'),
   bullet('Header — Quote ID, submission date, current status badge, and Back button.'),
   bullet('Staff Alert Banners — context-sensitive banners (All items ready, Completion email not sent, Notify Analysts, Send Reminder). See §7.11 for the full list.'),
-  bullet('Customer Information — Name, position, company, address, email.'),
+  bullet('Customer Information — Name, position, company, address, email. Staff can edit these details directly (see §7.1a).'),
   bullet('Update Status — Status dropdown + Save button (staff only).'),
   bullet('Equipment Items — All items with progress bar, ready breakdown, and per-item controls. Each item header shows one coloured badge per responsible laboratory section. Item cards also display Cal. Points / Denomination and Remarks if provided by the customer.'),
   bullet('Messages — Full conversation thread between staff and customer.'),
@@ -433,6 +433,18 @@ const children = [
   bullet('Action Buttons — "Email Completed Quote" and "Download PDF" (active only when Completed).'),
   spacer(60),
   callout('ℹ️', 'Real-time updates:', 'The Quote Details page updates in real time. If another staff member makes a change while you have the page open, your view will refresh automatically without needing to reload.', C.blueBg, C.blueText),
+
+  h3('7.1a  Editing Customer Information'),
+  body('If a customer\'s details need to be corrected before sending the final quotation — for example, a misspelled name, wrong email address, or updated company — staff can edit the information directly from the Quote Details page.'),
+  spacer(40),
+  step(1, 'Open the quote and locate the Customer Information card near the top of the page.'),
+  step(2, 'Click the Edit button (pencil icon) at the top-right corner of the card. The card switches to an editable form with fields for Salutation, Name, Position, Company, Address, and Email.'),
+  step(3, 'Make your corrections, then click Save Changes. The page refreshes automatically and an entry is added to the Activity Log recording that staff updated the customer details.'),
+  step(4, 'To discard changes, click Cancel — the card returns to the read-only view without saving.'),
+  spacer(40),
+  callout('⚠️', 'Important:', 'The Email field is what the system uses to send all notifications to the client. If it is incorrect, the customer will not receive the completion email or any chat reminders. Always verify the email before clicking "Email Completed Quote".', C.yellowBg, C.yellow),
+  callout('ℹ️', 'Note:', 'The Edit button is only visible to staff and is hidden once the quote is Completed or Canceled. Locked quotes cannot have customer details changed.', C.blueBg, C.blueText),
+  spacer(60),
 
   h3('7.1  Assigning Staff to Items'),
   body('Each equipment item can be assigned to one or more staff members. Assignment tracks which analyst is responsible for which piece of equipment.'),
@@ -445,8 +457,8 @@ const children = [
   body('Each assigned analyst appears as a blue pill chip below the dropdown. Click the × on any chip to immediately remove that person from the item. The removal is saved and recorded in the Activity Log.'),
   callout('⚠️', 'Note:', 'Removing an assignment does not notify the analyst by email. If the analyst has already started work on the item, inform them directly before removing.', C.yellowBg, C.yellow),
   spacer(40),
-  h4('Notifying All Assigned Analysts at Once'),
-  body('When multiple items are assigned to the same or different analysts, use the Notify Analysts button in the indigo banner at the top of the page. This sends one grouped email per analyst listing only their assigned items — so an analyst on 3 items receives one email, not three separate emails.'),
+  h4('Notifying All Assigned Analysts'),
+  body('Assigning a staff member to an item does not automatically send them an email. To notify analysts, use the Notify Analysts button in the indigo banner at the top of the quote page. This sends one grouped email per analyst listing only their assigned items — so an analyst on 3 items receives one email summarising all three, not three separate emails. Use this button once you have finished assigning all items, not after every individual assignment.'),
   spacer(60),
   callout('💡', 'Tip:', 'If an item is assigned to you and not yet marked Ready, the dashboard shows a pulsing red dot next to the Quote ID and your quote will be promoted toward the top of the list.', C.purpleBg, C.purple),
 
@@ -578,7 +590,7 @@ const children = [
     [
       ['Blue', 'All items are ready!', 'All items marked Ready but status is not yet Completed.', 'Change status to Completed.'],
       ['Yellow', 'Completion email not yet sent', 'Status is Completed but the official email has not been sent.', 'Click "Email Completed Quote".'],
-      ['Indigo', 'Notify Analysts', 'One or more items have an analyst assigned.', 'Click "Notify Analysts" to send one grouped email per analyst.'],
+      ['Indigo', 'Notify Analysts', 'One or more items have an analyst assigned.', 'Click "Notify Analysts" to send one grouped email per analyst. No automatic email is sent on assignment — this button is the only way to notify analysts.'],
       ['Orange', 'Send Reminder', 'Last message in the main chat or any item chat is from staff (customer has not replied).', 'Click "Send Reminder" to email the customer.'],
     ]
   ),

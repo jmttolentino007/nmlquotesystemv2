@@ -540,7 +540,7 @@
   <ol>
     <li><strong>Header</strong> — Quote ID, submission date, current status badge, and Back button.</li>
     <li><strong>Staff Alert Banners</strong> — context-sensitive banners that appear only when action is needed (see §7.11 for the full list). Examples: "All items are ready!", "Completion email not yet sent", "Notify Analysts", and "Send Reminder".</li>
-    <li><strong>Customer Information</strong> — Name, position, company, address, email.</li>
+    <li><strong>Customer Information</strong> — Name, position, company, address, email. Staff can edit these details directly (see §7.1a).</li>
     <li><strong>Update Status</strong> (staff only) — Status dropdown + Save button.</li>
     <li><strong>Equipment Items</strong> — All items with progress bar, ready breakdown, and per-item controls. Each item header shows <strong>one coloured lab badge per responsible laboratory section</strong>. Item cards also display <strong>Cal. Points / Denomination</strong> and <strong>Remarks</strong> if the customer provided them.</li>
     <li><strong>Messages</strong> — Full conversation thread between staff and customer.</li>
@@ -551,6 +551,24 @@
   <div class="callout info">
     <span class="callout-icon">ℹ️</span>
     <div>The Quote Details page updates in <strong>real time</strong>. If another staff member makes a change while you have the page open, your view will refresh automatically without needing to reload.</div>
+  </div>
+
+  <h3 id="s7-1a">7.1a Editing Customer Information</h3>
+  <p>If a customer's details need to be corrected before sending the final quotation — for example, a misspelled name, wrong email address, or updated company — staff can edit the information directly from the Quote Details page without contacting the customer separately.</p>
+
+  <div class="step"><div class="step-num">1</div><div class="step-body">Open the quote and locate the <strong>Customer Information</strong> card near the top of the page.</div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-body">Click the <strong>Edit</strong> button (pencil icon) at the top-right corner of the card. The card switches to an editable form with fields for Salutation, Name, Position, Company, Address, and Email.</div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-body">Make your corrections, then click <strong>Save Changes</strong>. The page refreshes automatically with the updated information and an entry is added to the Activity Log recording that staff updated the customer details.</div></div>
+  <div class="step"><div class="step-num">4</div><div class="step-body">To discard your changes, click <strong>Cancel</strong> — the card returns to the read-only view without saving anything.</div></div>
+
+  <div class="callout warning">
+    <span class="callout-icon">⚠️</span>
+    <div>The <strong>Email</strong> field is what the system uses to send all notifications to the client. If it is incorrect, the customer will not receive the completion email or any chat reminders. Always verify the email before clicking "Email Completed Quote".</div>
+  </div>
+
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div>The Edit button is only visible to staff and is hidden once the quote is Completed or Canceled. Locked quotes cannot have customer details changed.</div>
   </div>
 
   <h3>7.1 Assigning Staff to Items</h3>
@@ -571,8 +589,8 @@
     <div>Removing an assignment does <strong>not</strong> notify the analyst by email. If the analyst has already started work on the item, inform them directly before removing.</div>
   </div>
 
-  <h4>Notifying All Assigned Analysts at Once</h4>
-  <p>When a quote has multiple items with different analysts assigned, use the <strong>Notify Analysts</strong> button in the indigo banner at the top of the page instead of relying on per-item emails. This sends <strong>one grouped email per analyst</strong> listing only their assigned items — so an analyst on 3 items receives one email summarising all three, not three separate emails.</p>
+  <h4>Notifying All Assigned Analysts</h4>
+  <p>Assigning a staff member to an item does <strong>not</strong> automatically send them an email. To notify analysts, use the <strong>Notify Analysts</strong> button in the indigo banner at the top of the quote page. This sends <strong>one grouped email per analyst</strong> listing only their assigned items — so an analyst on 3 items receives one email summarising all three, not three separate emails. Use this button once you have finished assigning all items, not after every individual assignment.</p>
 
   <div class="callout tip">
     <span class="callout-icon">💡</span>
@@ -771,7 +789,7 @@
     <tr><th>Banner Colour</th><th>Title</th><th>Condition</th><th>Action</th></tr>
     <tr><td><span class="badge badge-blue">Blue</span></td><td>All items are ready!</td><td>All equipment items are marked Ready but status is not yet Completed.</td><td>Change status to Completed.</td></tr>
     <tr><td><span class="badge badge-yellow">Yellow</span></td><td>Completion email not yet sent</td><td>Status is Completed but the official email has not been sent.</td><td>Click "Email Completed Quote".</td></tr>
-    <tr><td><span class="badge badge-indigo">Indigo</span></td><td>Notify Analysts</td><td>One or more items have an analyst assigned.</td><td>Click "Notify Analysts" to send one grouped email per analyst listing their items.</td></tr>
+    <tr><td><span class="badge badge-indigo">Indigo</span></td><td>Notify Analysts</td><td>One or more items have an analyst assigned.</td><td>Click "Notify Analysts" to send one grouped email per analyst listing their items. <strong>No automatic email is sent on assignment</strong> — this button is the only way to notify analysts.</td></tr>
     <tr><td><span class="badge badge-orange">Orange</span></td><td>Send Reminder</td><td>The last message in the main chat or any item chat is from staff (customer has not replied).</td><td>Click "Send Reminder" to email the customer a prompt to check their messages.</td></tr>
   </table>
 
