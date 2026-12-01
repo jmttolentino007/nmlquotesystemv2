@@ -1428,7 +1428,7 @@
   <h4>Problem: The chatbot assistant does not respond / shows an error.</h4>
   <div class="callout info">
     <span class="callout-icon">ℹ️</span>
-    <div><strong>Fix:</strong> The chatbot uses the Groq AI API. If it shows a rate-limit message, wait 30 seconds and try again. If it shows an API error, the key may have expired — contact the system administrator to update the Groq API key in <code>chatbot.js</code>.</div>
+    <div><strong>Fix:</strong> The chatbot uses the Groq AI API, with Google Gemini as an automatic backup. If it shows a rate-limit message, wait 30 seconds and try again. If it shows an API error, a key may have expired — contact the system administrator to update <code>GROQ_API_KEY</code> or <code>GEMINI_API_KEY</code> in the Vercel environment variables.</div>
   </div>
 
   <div class="page-footer"><span>NMLPhil Quotation System — Staff Manual</span><span>11</span></div>

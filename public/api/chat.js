@@ -44,8 +44,9 @@ export default async function handler(req, res) {
     if (Number(req.headers['content-length'] || 0) > 5_000_000) {
         return res.status(413).json({ error: 'Chat request is too large' });
     }
-    const apiKey = process.env.GROQ_API_KEY;
-    if (!apiKey) return res.status(503).json({ error: 'AI service is not configured' });
+    const groqKey = process.env.GROQ_API_KEY;
+    const geminiKey = process.env.GEMINI_API_KEY;
+    if (!groqKey && !geminiKey) return res.status(503).json({ error: 'AI service is not configured' });
 
     const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
     if (!allowRequest(ip)) return res.status(429).json({ error: 'Chat limit reached. Please try again shortly.' });
@@ -56,26 +57,65 @@ export default async function handler(req, res) {
     }
 
     const hasImage = messages.some((message) => Array.isArray(message.content));
-    const model = process.env[hasImage ? 'GROQ_VISION_MODEL' : 'GROQ_TEXT_MODEL'] || (hasImage ? 'qwen/qwen3.8-27b' : 'openai/gpt-oss-20b');
-    try {
-        const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-            method: 'POST',
-            headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                model,
-                messages: [{ role: 'system', content: `${SYSTEM_PROMPT}\n\nService and fee list (PHP):\n${priceData}` }, ...messages],
+    const chatMessages = [{ role: 'system', content: `${SYSTEM_PROMPT}\n\nService and fee list (PHP):\n${priceData}` }, ...messages];
+    const providers = [];
+    if (groqKey) {
+        providers.push({
+            name: 'groq',
+            url: 'https://api.groq.com/openai/v1/chat/completions',
+            apiKey: groqKey,
+            body: {
+                model: process.env[hasImage ? 'GROQ_VISION_MODEL' : 'GROQ_TEXT_MODEL'] || (hasImage ? 'qwen/qwen3.8-27b' : 'openai/gpt-oss-20b'),
+                messages: chatMessages,
                 temperature: 0.5,
                 max_completion_tokens: 700
-            })
+            }
         });
-        if (!response.ok) {
-            return res.status(response.status === 429 ? 429 : 502).json({
-                error: response.status === 429 ? 'Chat limit reached. Please try again shortly.' : 'AI service request failed'
-            });
+    }
+    if (geminiKey) {
+        providers.push({
+            name: 'gemini',
+            url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+            apiKey: geminiKey,
+            body: {
+                model: process.env.GEMINI_MODEL || 'gemini-flash-lite-latest',
+                messages: chatMessages,
+                temperature: 0.5,
+                max_tokens: 700,
+                reasoning_effort: 'low'
+            }
+        });
+    }
+
+    const statuses = [];
+    for (const provider of providers) {
+        const result = await callProvider(provider);
+        if (result.ok) {
+            console.log(`[chat] answered by ${provider.name}`);
+            return res.status(200).json({ response: result.text });
         }
+        console.warn(`[chat] ${provider.name} failed (status ${result.status || 'network/timeout'})`);
+        statuses.push(result.status);
+    }
+    if (statuses.every((status) => status === 429)) {
+        return res.status(429).json({ error: 'Chat limit reached. Please try again shortly.' });
+    }
+    return res.status(502).json({ error: 'AI service is temporarily unavailable' });
+}
+
+async function callProvider({ url, apiKey, body }) {
+    try {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(15_000)
+        });
+        if (!response.ok) return { ok: false, status: response.status };
         const data = await response.json();
-        return res.status(200).json({ response: data?.choices?.[0]?.message?.content || '' });
+        const text = data?.choices?.[0]?.message?.content || '';
+        return text ? { ok: true, text } : { ok: false, status: 200 };
     } catch {
-        return res.status(502).json({ error: 'AI service is temporarily unavailable' });
+        return { ok: false, status: 0 };
     }
 }

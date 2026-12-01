@@ -931,7 +931,7 @@ const children = [
   callout('ℹ️', 'Cause:', 'The image was deleted from Cloudinary (cloud storage) after it was uploaded. Cloudinary URLs do not expire on their own — a broken link means the resource no longer exists. Fix: Ask the sender to re-upload the image.', C.blueBg, C.blueText),
 
   h4('The chatbot assistant does not respond.'),
-  callout('ℹ️', 'Fix:', 'If it shows a rate-limit message, wait 30 seconds and try again. If it shows an API error, the Groq API key may have expired — contact the system administrator to update it.', C.blueBg, C.blueText),
+  callout('ℹ️', 'Fix:', 'If it shows a rate-limit message, wait 30 seconds and try again. If it shows an API error, a key may have expired (the chatbot uses Groq, with Google Gemini as a backup) — contact the system administrator to update GROQ_API_KEY or GEMINI_API_KEY in Vercel.', C.blueBg, C.blueText),
   pageBreak(),
 
   // ══ REFERENCES, ACKNOWLEDGEMENTS, AND ANNEX ════════════════════════════════

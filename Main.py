@@ -84,22 +84,23 @@ def _validate_chat_messages(messages: list[dict[str, Any]]) -> list[dict[str, An
     return clean_messages
 
 
-def _call_groq(payload: dict[str, Any], api_key: str) -> dict[str, Any]:
+def _call_provider(url: str, payload: dict[str, Any], api_key: str) -> tuple[int, str]:
+    """Return (status, answer). status 200 with a non-empty answer means success; 0 means network error/timeout."""
     request = UrlRequest(
-        "https://api.groq.com/openai/v1/chat/completions",
+        url,
         data=json.dumps(payload).encode("utf-8"),
         headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
         method="POST",
     )
     try:
-        with urlopen(request, timeout=30) as response:
-            return json.loads(response.read())
+        with urlopen(request, timeout=15) as response:
+            result = json.loads(response.read())
     except HTTPError as error:
-        if error.code == 429:
-            raise HTTPException(status_code=429, detail="Chat limit reached. Please try again shortly.") from error
-        raise HTTPException(status_code=502, detail="AI service request failed") from error
-    except (URLError, TimeoutError, json.JSONDecodeError) as error:
-        raise HTTPException(status_code=502, detail="AI service is temporarily unavailable") from error
+        return error.code, ""
+    except (URLError, TimeoutError, json.JSONDecodeError, OSError):
+        return 0, ""
+    choices = result.get("choices") or [{}]
+    return 200, (choices[0].get("message") or {}).get("content") or ""
 
 
 @app.middleware("http")
@@ -116,8 +117,9 @@ async def limit_chat_body_size(request: Request, call_next):
 
 @app.post("/api/chat")
 async def chat(request: Request, body: ChatRequest):
-    api_key = os.getenv("GROQ_API_KEY")
-    if not api_key:
+    groq_key = os.getenv("GROQ_API_KEY")
+    gemini_key = os.getenv("GEMINI_API_KEY")
+    if not groq_key and not gemini_key:
         raise HTTPException(status_code=503, detail="AI service is not configured")
     client_ip = request.client.host if request.client else "unknown"
     if not _allow_chat_request(client_ip):
@@ -126,14 +128,41 @@ async def chat(request: Request, body: ChatRequest):
     messages = [{"role": "system", "content": _CHAT_SYSTEM_PROMPT + "\n\nService and fee list (PHP):\n" + body.price_data}]
     messages.extend(_validate_chat_messages(body.messages))
     has_image = any(isinstance(m["content"], list) for m in messages[1:])
-    model = os.getenv("GROQ_VISION_MODEL" if has_image else "GROQ_TEXT_MODEL") or ("qwen/qwen3.8-27b" if has_image else "openai/gpt-oss-20b")
-    result = await asyncio.to_thread(
-        _call_groq,
-        {"model": model, "messages": messages, "temperature": 0.5, "max_completion_tokens": 700},
-        api_key,
-    )
-    answer = result.get("choices", [{}])[0].get("message", {}).get("content", "")
-    return {"response": answer or "Sorry, I couldn't generate a response. Please try again."}
+    providers: list[tuple[str, str, str, dict[str, Any]]] = []
+    if groq_key:
+        groq_model = os.getenv("GROQ_VISION_MODEL" if has_image else "GROQ_TEXT_MODEL") or ("qwen/qwen3.8-27b" if has_image else "openai/gpt-oss-20b")
+        providers.append((
+            "groq",
+            "https://api.groq.com/openai/v1/chat/completions",
+            groq_key,
+            {"model": groq_model, "messages": messages, "temperature": 0.5, "max_completion_tokens": 700},
+        ))
+    if gemini_key:
+        providers.append((
+            "gemini",
+            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+            gemini_key,
+            {
+                "model": os.getenv("GEMINI_MODEL") or "gemini-flash-lite-latest",
+                "messages": messages,
+                "temperature": 0.5,
+                "max_tokens": 700,
+                "reasoning_effort": "low",
+            },
+        ))
+
+    statuses: list[int] = []
+    for name, url, key, payload in providers:
+        status, answer = await asyncio.to_thread(_call_provider, url, payload, key)
+        if status == 200 and answer:
+            print(f"[chat] answered by {name}")
+            return {"response": answer}
+        print(f"[chat] {name} failed (status {status or 'network/timeout'})")
+        statuses.append(status)
+
+    if all(status == 429 for status in statuses):
+        raise HTTPException(status_code=429, detail="Chat limit reached. Please try again shortly.")
+    raise HTTPException(status_code=502, detail="AI service is temporarily unavailable")
 
 
 @app.get("/healthz")
