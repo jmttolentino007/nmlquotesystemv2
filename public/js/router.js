@@ -110,14 +110,19 @@ export const router = {
                 break;
             case 'new-quote-view':
                 if (window.resetQuoteForm) window.resetQuoteForm();
-                if (window.ensureCalibrationDataIsLoaded && window.addEquipmentItem) {
-                    window.ensureCalibrationDataIsLoaded().then(() => window.addEquipmentItem(null, false));
+                if (window.ensureCalibrationDataIsLoaded && window.prefillRevisionQuoteForm) {
+                    const showForm = () => {
+                        if (window.location.hash === '#/new-quote') window.prefillRevisionQuoteForm();
+                    };
+                    window.ensureCalibrationDataIsLoaded().then(
+                        showForm,
+                        showForm
+                    );
                 }
                 const showInstructionsBtn = document.getElementById('show-instructions-btn');
                 if (showInstructionsBtn) {
                     showInstructionsBtn.addEventListener('click', () => {
-                        const m = document.getElementById('instructions-modal');
-                        if (m) m.classList.remove('hidden');
+                        if (window.openGuideModal) window.openGuideModal();
                     });
                 }
 

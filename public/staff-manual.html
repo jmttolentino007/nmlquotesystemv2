@@ -132,6 +132,54 @@
   /* ─── Footer ─── */
   .page-footer { position: relative; margin-top: 8mm; padding-top: 3mm; border-top: 1px solid #e5e7eb; font-size: 8pt; color: #9ca3af; display: flex; justify-content: space-between; }
 
+  /* ─── UI Mockup Panels (visual step diagrams) ─── */
+  .ui-mock { border: 2px solid #e5e7eb; border-radius: 8px; padding: 8px 10px; margin: 3mm 0; background: #f9fafb; font-size: 9pt; }
+  .ui-mock-label { font-size: 7.5pt; color: #9ca3af; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+  .ui-btn { display: inline-block; border: 1px solid; border-radius: 9999px; padding: 2px 8px; font-size: 8pt; font-weight: 700; margin: 1px 2px; white-space: nowrap; }
+  .ui-btn-gray   { background: #f3f4f6; color: #374151; border-color: #d1d5db; }
+  .ui-btn-green  { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .ui-btn-amber  { background: #fef3c7; color: #92400e; border-color: #fcd34d; border-width: 2px; }
+  .ui-btn-blue   { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+  .ui-btn-purple { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
+  .ui-btn-red    { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+  .ui-input { display: inline-block; border: 1px solid #d1d5db; border-radius: 4px; padding: 2px 6px; font-size: 8pt; background: #fff; }
+  .ui-arrow { text-align: center; color: #6b7280; font-size: 13pt; margin: 1.5mm 0; line-height: 1.2; }
+  .ui-annotation { background: #fef9c3; border: 1px dashed #f59e0b; border-radius: 4px; padding: 1px 5px; font-size: 7.5pt; color: #854d0e; margin-left: 4px; }
+  .ui-highlight { background: #fefce8; border: 2px dashed #f59e0b; border-radius: 6px; padding: 4px 6px; margin: 2px 0; }
+  .ui-mock table { margin: 4px 0; }
+  .ui-mock th { background: #374151; font-size: 8pt; padding: 2px 5px; }
+  .ui-mock td { font-size: 8pt; padding: 2px 5px; border-bottom: 1px solid #e5e7eb; }
+
+  /* ─── Browser-frame Screenshot Mockups ─── */
+  .screenshot { border: 1px solid #c6c6c6; border-radius: 8px; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,.18); margin: 4mm 0; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8pt; background: #f0f4f8; page-break-inside: avoid; }
+  .sc-bar { background: #e5e7eb; padding: 4px 8px; display: flex; align-items: center; gap: 4px; }
+  .sc-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .sc-url { flex: 1; background: #fff; border-radius: 3px; padding: 1px 8px; font-size: 7pt; color: #6b7280; margin: 0 6px; white-space: nowrap; overflow: hidden; }
+  .sc-shell { display: flex; }
+  .sc-nav { width: 125px; background: #1e3a8a; flex-shrink: 0; padding: 0; }
+  .sc-nav-brand { padding: 6px 8px 8px; font-size: 8pt; font-weight: 800; color: #fff; border-bottom: 1px solid rgba(255,255,255,.15); line-height: 1.3; }
+  .sc-nav-item { padding: 4px 8px; font-size: 7.5pt; color: rgba(255,255,255,.72); }
+  .sc-nav-item.act { background: rgba(255,255,255,.18); color: #fff; font-weight: 700; }
+  .sc-nav-sep { padding: 4px 8px 2px; font-size: 6.5pt; color: rgba(255,255,255,.4); text-transform: uppercase; letter-spacing: .06em; margin-top: 3px; }
+  .sc-main { flex: 1; padding: 6px; background: #f0f4f8; overflow: hidden; min-width: 0; }
+  .sc-topbar { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 4px 8px; display: flex; align-items: center; justify-content: space-between; margin: -6px -6px 6px; font-size: 7.5pt; }
+  .sc-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; padding: 6px 8px; margin-bottom: 5px; }
+  .sc-card-hdr { font-weight: 800; font-size: 8.5pt; color: #1e3a8a; margin-bottom: 4px; }
+  .sc-tbl { width: 100%; border-collapse: collapse; font-size: 7.5pt; margin: 0; }
+  .sc-tbl th { background: #1e3a8a; color: #fff; padding: 3px 5px; text-align: left; font-weight: 700; }
+  .sc-tbl td { padding: 3px 5px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
+  .sc-tbl tr:nth-child(even) td { background: #f9fafb; }
+  .sc-badge { display: inline-block; border-radius: 9999px; font-size: 7pt; font-weight: 700; padding: 1px 5px; }
+  .sc-input { border: 1px solid #d1d5db; border-radius: 4px; padding: 2px 5px; font-size: 7.5pt; background: #fff; display: inline-block; }
+  .sc-btn { display: inline-block; border-radius: 5px; padding: 2px 7px; font-size: 7pt; font-weight: 700; border: 1px solid; cursor: default; }
+  .sc-btn-blue { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+  .sc-btn-green { background: #16a34a; color: #fff; border-color: #16a34a; }
+  .sc-btn-gray { background: #f3f4f6; color: #374151; border-color: #d1d5db; }
+  .sc-btn-red { background: #fef2f2; color: #991b1b; border-color: #fca5a5; }
+  .sc-btn-amber { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+  .sc-btn-purple { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
+  .sc-caption { text-align: center; font-size: 7.5pt; color: #6b7280; font-style: italic; margin: -2mm 0 4mm; }
+
   /* ─── Print ─── */
   @media print {
     body { background: #fff; }
@@ -199,17 +247,21 @@
     </div>
     <div class="toc-entry"><span><span class="toc-num">7.</span> Quote Details Page</span><span>7</span></div>
     <div class="toc-sub">
-      <div class="toc-entry"><span>7.1 Assigning Staff to Items</span><span>7</span></div>
-      <div class="toc-entry"><span>7.2 Pricing Services</span><span>8</span></div>
-      <div class="toc-entry"><span>7.3 On-Site Fees</span><span>8</span></div>
-      <div class="toc-entry"><span>7.4 Marking Items Ready</span><span>8</span></div>
-      <div class="toc-entry"><span>7.5 Updating Quote Status</span><span>9</span></div>
-      <div class="toc-entry"><span>7.6 Messaging Customers &amp; Chat Reminder</span><span>9</span></div>
-      <div class="toc-entry"><span>7.7 Item-Level Chat &amp; Item Badge</span><span>9</span></div>
-      <div class="toc-entry"><span>7.8 Sending the Completion Email &amp; PDF</span><span>10</span></div>
-      <div class="toc-entry"><span>7.9 Archiving a Quote</span><span>10</span></div>
-      <div class="toc-entry"><span>7.10 Multi-Lab Items &amp; Lab Dividers</span><span>10</span></div>
-      <div class="toc-entry"><span>7.11 Staff Alert Banners Summary</span><span>10</span></div>
+      <div class="toc-entry"><span>7.1a Editing Customer Information</span><span>7</span></div>
+      <div class="toc-entry"><span>7.1b Staff Remarks (Visible to Customer)</span><span>7</span></div>
+      <div class="toc-entry"><span>7.1c Temporarily Suspending a Service</span><span>8</span></div>
+      <div class="toc-entry"><span>7.1 Assigning Staff to Items</span><span>8</span></div>
+      <div class="toc-entry"><span>7.2 Pricing Services</span><span>9</span></div>
+      <div class="toc-entry"><span>7.2a Nominal Value for Mass Standards</span><span>9</span></div>
+      <div class="toc-entry"><span>7.3 On-Site Fees</span><span>9</span></div>
+      <div class="toc-entry"><span>7.4 Marking Items Ready (incl. Per-Lab)</span><span>10</span></div>
+      <div class="toc-entry"><span>7.5 Updating Quote Status</span><span>10</span></div>
+      <div class="toc-entry"><span>7.6 Messaging Customers &amp; Chat Reminder</span><span>11</span></div>
+      <div class="toc-entry"><span>7.7 Item-Level Chat &amp; Item Badge</span><span>11</span></div>
+      <div class="toc-entry"><span>7.8 Sending the Completion Email &amp; PDF</span><span>11</span></div>
+      <div class="toc-entry"><span>7.9 Archiving a Quote</span><span>12</span></div>
+      <div class="toc-entry"><span>7.10 Multi-Lab Items &amp; Lab Dividers</span><span>12</span></div>
+      <div class="toc-entry"><span>7.11 Staff Alert Banners Summary</span><span>12</span></div>
     </div>
     <div class="toc-entry"><span><span class="toc-num">8.</span> Manage Staff</span><span>10</span></div>
     <div class="toc-entry"><span><span class="toc-num">9.</span> Manage Laboratories</span><span>11</span></div>
@@ -319,6 +371,36 @@
     <div class="step"><div class="step-num">5</div><div class="step-body">After setting your password, you are redirected to the Staff Dashboard automatically.</div></div>
   </div>
 
+  <div class="screenshot">
+    <div class="sc-bar">
+      <div class="sc-dot" style="background:#ef4444;"></div>
+      <div class="sc-dot" style="background:#f59e0b;"></div>
+      <div class="sc-dot" style="background:#22c55e;"></div>
+      <div class="sc-url">nmlquotationsystem.vercel.app/#/admin-login</div>
+    </div>
+    <div style="background:#1e3a8a;padding:12px;text-align:center;">
+      <div style="font-size:11pt;font-weight:800;color:#fff;">🔬 NMLPhil Online Quotation System</div>
+      <div style="font-size:7.5pt;color:rgba(255,255,255,.7);margin-top:2px;">National Metrology Laboratory · ITDI · DOST</div>
+    </div>
+    <div style="background:#f0f4f8;padding:14px;display:flex;justify-content:center;">
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:18px 22px;width:200px;box-shadow:0 2px 8px rgba(0,0,0,.08);">
+        <div style="font-size:9pt;font-weight:800;color:#1e3a8a;margin-bottom:2px;">Staff Portal Login</div>
+        <div style="font-size:7pt;color:#6b7280;margin-bottom:10px;">Enter your staff credentials to continue.</div>
+        <div style="margin-bottom:6px;">
+          <div style="font-size:7pt;color:#6b7280;margin-bottom:2px;">Staff Email Address</div>
+          <div class="sc-input" style="width:100%;box-sizing:border-box;font-size:7.5pt;">analyst@nml.dost.gov.ph</div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:7pt;color:#6b7280;margin-bottom:2px;">Password</div>
+          <div class="sc-input" style="width:100%;box-sizing:border-box;letter-spacing:4px;">••••••••</div>
+        </div>
+        <div class="sc-btn sc-btn-blue" style="width:100%;text-align:center;padding:5px;display:block;border-radius:6px;box-sizing:border-box;font-size:8pt;">Sign In to Staff Portal</div>
+        <div style="text-align:center;font-size:6.5pt;color:#9ca3af;margin-top:6px;">Forgot password? Contact your Administrator.</div>
+      </div>
+    </div>
+  </div>
+  <p class="sc-caption">Figure 3.1 — Staff Portal login page. Enter your assigned staff email and temporary password, then click "Sign In to Staff Portal".</p>
+
   <h3>3.2 Changing Your Temporary Password</h3>
   <p>After first login, go to <strong>Profile</strong> (top-right avatar menu) → <strong>Change Password</strong>. Enter your current password, then your new password twice. Passwords must be at least 6 characters.</p>
 
@@ -361,6 +443,50 @@
     <span class="callout-icon">ℹ️</span>
     <div>The <strong>Manage</strong> section (Staff, Laboratories, Services) is only visible in the sidebar when you are logged in as an Administrator. Regular staff and Archivers will not see these options.</div>
   </div>
+
+  <div class="screenshot">
+    <div class="sc-bar">
+      <div class="sc-dot" style="background:#ef4444;"></div>
+      <div class="sc-dot" style="background:#f59e0b;"></div>
+      <div class="sc-dot" style="background:#22c55e;"></div>
+      <div class="sc-url">nmlquotationsystem.vercel.app/#/admin-dashboard</div>
+    </div>
+    <div class="sc-shell">
+      <div class="sc-nav">
+        <div class="sc-nav-brand">🔬 NMLPhil<br><span style="font-size:7pt;font-weight:400;opacity:.7;">Quotation System</span></div>
+        <div class="sc-nav-item act">📊 Dashboard</div>
+        <div class="sc-nav-item">📋 Active Quotes</div>
+        <div class="sc-nav-item">📁 Archived Quotes</div>
+        <div class="sc-nav-item">📈 Reports</div>
+        <div class="sc-nav-item">⚠️ Not Offered</div>
+        <div class="sc-nav-item">💾 Backup</div>
+        <div class="sc-nav-item">💬 User Feedback</div>
+        <div class="sc-nav-item">📑 Activity Log</div>
+        <div class="sc-nav-sep">Admin Only</div>
+        <div class="sc-nav-item">👥 Manage Staff</div>
+        <div class="sc-nav-item">🏢 Manage Labs</div>
+        <div class="sc-nav-item">⚙️ Manage Services</div>
+      </div>
+      <div class="sc-main">
+        <div class="sc-topbar">
+          <span style="font-weight:800;color:#1e3a8a;font-size:8.5pt;">Staff Dashboard</span>
+          <span style="font-size:7pt;color:#6b7280;">analyst@nml.gov.ph &nbsp;<span style="background:#f3f4f6;color:#374151;padding:1px 5px;border-radius:3px;">Mass Standards</span> &nbsp;|&nbsp; <span style="color:#dc2626;">Sign Out</span></span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:5px;">
+          <div class="sc-card" style="text-align:center;padding:8px 4px;"><div style="font-size:15pt;font-weight:800;color:#1d4ed8;">24</div><div style="font-size:6.5pt;color:#6b7280;">Active Quotes</div></div>
+          <div class="sc-card" style="text-align:center;padding:8px 4px;"><div style="font-size:15pt;font-weight:800;color:#f59e0b;">7</div><div style="font-size:6.5pt;color:#6b7280;">New Requests</div></div>
+          <div class="sc-card" style="text-align:center;padding:8px 4px;"><div style="font-size:15pt;font-weight:800;color:#dc2626;">3</div><div style="font-size:6.5pt;color:#6b7280;">Overdue</div></div>
+        </div>
+        <div class="sc-card" style="font-size:7.5pt;">
+          <div style="font-weight:700;color:#1e3a8a;margin-bottom:3px;">Recently Updated</div>
+          <a style="color:#1d4ed8;display:block;margin-bottom:2px;">NML-2026-0714-001 — Juan Dela Cruz · In Progress</a>
+          <a style="color:#1d4ed8;display:block;margin-bottom:2px;">NML-2026-0713-005 — Maria Santos · Quote Ready</a>
+          <a style="color:#1d4ed8;display:block;">NML-2026-0712-003 — Pedro Reyes · Under Review</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="sc-caption">Figure 4.1 — Staff Portal after login. Left sidebar contains all navigation links. Admin-only items (Manage Staff/Labs/Services) are hidden for regular staff.</p>
 
   <!-- 5. Quote Lifecycle -->
   <div class="section-header" style="margin-top:6mm;"><span class="sec-num">5</span><h2>Quote Lifecycle &amp; Status Workflow</h2></div>
@@ -477,6 +603,67 @@
     <li><strong>Pagination</strong> — Previous / Next buttons with a counter showing "X–Y of Z".</li>
   </ul>
 
+  <div class="screenshot">
+    <div class="sc-bar">
+      <div class="sc-dot" style="background:#ef4444;"></div>
+      <div class="sc-dot" style="background:#f59e0b;"></div>
+      <div class="sc-dot" style="background:#22c55e;"></div>
+      <div class="sc-url">nmlquotationsystem.vercel.app/#/admin</div>
+    </div>
+    <div class="sc-shell">
+      <div class="sc-nav">
+        <div class="sc-nav-brand">🔬 NMLPhil</div>
+        <div class="sc-nav-item">📊 Dashboard</div>
+        <div class="sc-nav-item act">📋 Active Quotes</div>
+        <div class="sc-nav-item">📁 Archived</div>
+        <div class="sc-nav-item">📈 Reports</div>
+      </div>
+      <div class="sc-main">
+        <div class="sc-topbar">
+          <span style="font-weight:800;color:#1e3a8a;font-size:8.5pt;">Active Quotes <span style="font-size:7.5pt;color:#6b7280;font-weight:400;">(24 total)</span></span>
+          <span><input type="text" placeholder="Search by ID, name, company…" style="border:1px solid #d1d5db;border-radius:4px;padding:2px 6px;font-size:7pt;width:130px;"></span>
+        </div>
+        <table class="sc-tbl">
+          <tr><th>Quote ID</th><th>Customer</th><th>Company</th><th>Analyst</th><th>Progress</th><th>Status</th><th>Date</th><th></th></tr>
+          <tr>
+            <td><span style="color:#ef4444;">●</span> <a style="color:#1d4ed8;font-weight:700;">NML-2026-0714-001</a></td>
+            <td>Juan Dela Cruz</td><td>CHED</td><td>analyst1</td>
+            <td><span style="color:#f59e0b;font-weight:700;">3/5</span></td>
+            <td><span class="sc-badge" style="background:#dbeafe;color:#1e40af;">In Progress</span></td>
+            <td>Jul 14</td>
+            <td><span class="sc-btn sc-btn-blue">👁 View</span></td>
+          </tr>
+          <tr>
+            <td><a style="color:#1d4ed8;font-weight:700;">NML-2026-0713-005</a> <span class="sc-badge" style="background:#fed7aa;color:#9a3412;">💬 Item</span></td>
+            <td>Maria Santos</td><td>DSWD</td><td>analyst2</td>
+            <td><span style="color:#16a34a;font-weight:700;">4/4</span></td>
+            <td><span class="sc-badge" style="background:#d1fae5;color:#065f46;">Quote Ready</span></td>
+            <td>Jul 13</td>
+            <td><span class="sc-btn sc-btn-blue">👁 View</span></td>
+          </tr>
+          <tr>
+            <td>⚠ <a style="color:#1d4ed8;font-weight:700;">NML-2026-0710-003</a></td>
+            <td>Pedro Reyes</td><td>DOH</td><td>analyst1</td>
+            <td><span style="color:#d97706;font-weight:700;">1/3</span></td>
+            <td><span class="sc-badge" style="background:#fef9c3;color:#854d0e;">Under Review</span></td>
+            <td style="color:#dc2626;font-weight:700;">Jul 10 ⚠</td>
+            <td><span class="sc-btn sc-btn-blue">👁 View</span></td>
+          </tr>
+          <tr>
+            <td><a style="color:#1d4ed8;font-weight:700;">NML-2026-0709-002</a></td>
+            <td>Ana Reyes</td><td>PAGASA</td><td>—</td>
+            <td><span style="color:#9ca3af;">0/2</span></td>
+            <td><span class="sc-badge" style="background:#fef9c3;color:#854d0e;">New Request</span></td>
+            <td>Jul 9</td>
+            <td><span class="sc-btn sc-btn-blue">👁 View</span></td>
+          </tr>
+        </table>
+        <div style="font-size:7pt;color:#6b7280;text-align:right;margin-top:4px;">Showing 1–10 of 24 &nbsp; &laquo; Prev &nbsp; Next &raquo;</div>
+      </div>
+    </div>
+  </div>
+  <p class="sc-caption">Figure 6.1 — Active Quotes table. Red dot (●) = item assigned to you and not yet Ready. Orange "💬 Item" badge = unread item chat from customer. Red date with ⚠ = overdue quote.</p>
+
   <h3>6.2 Active Quotes Indicators</h3>
   <p>The Active Quotes table uses several visual cues to help prioritise work at a glance:</p>
 
@@ -553,6 +740,67 @@
     <div>The Quote Details page updates in <strong>real time</strong>. If another staff member makes a change while you have the page open, your view will refresh automatically without needing to reload.</div>
   </div>
 
+  <div class="screenshot">
+    <div class="sc-bar">
+      <div class="sc-dot" style="background:#ef4444;"></div>
+      <div class="sc-dot" style="background:#f59e0b;"></div>
+      <div class="sc-dot" style="background:#22c55e;"></div>
+      <div class="sc-url">nmlquotationsystem.vercel.app/#/quote/NML-2026-0714-001</div>
+    </div>
+    <div class="sc-shell">
+      <div class="sc-nav">
+        <div class="sc-nav-brand">🔬 NMLPhil</div>
+        <div class="sc-nav-item act">📋 Active Quotes</div>
+        <div class="sc-nav-item">📁 Archived</div>
+        <div class="sc-nav-item">📈 Reports</div>
+      </div>
+      <div class="sc-main">
+        <div class="sc-topbar">
+          <span style="font-size:7.5pt;">← <a style="color:#1d4ed8;">Active Quotes</a> &nbsp;|&nbsp; <strong>NML-2026-0714-001</strong> &nbsp; Jul 14, 2026</span>
+          <span class="sc-badge" style="background:#dbeafe;color:#1e40af;">In Progress</span>
+        </div>
+        <!-- Notify Analysts banner -->
+        <div style="background:#e0e7ff;border:1px solid #a5b4fc;border-radius:5px;padding:4px 8px;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;font-size:7.5pt;">
+          <span style="color:#3730a3;font-weight:700;">🔔 Analysts assigned — notify them via email</span>
+          <span class="sc-btn" style="background:#4f46e5;color:#fff;border-color:#4f46e5;font-size:7pt;">Notify All Analysts</span>
+        </div>
+        <!-- Customer Info -->
+        <div class="sc-card" style="margin-bottom:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-weight:800;color:#1e3a8a;font-size:8pt;">📋 Customer Information</div>
+            <span class="sc-btn sc-btn-gray" style="font-size:6.5pt;">✏ Edit</span>
+          </div>
+          <div style="font-size:7.5pt;color:#374151;margin-top:3px;"><strong>Mr. Juan Dela Cruz</strong> — Quality Assurance Officer, Commission on Higher Education<br>📧 juan.delacruz@ched.gov.ph &nbsp;|&nbsp; 📍 CHED Bldg., Diliman, QC</div>
+        </div>
+        <!-- Status + Progress -->
+        <div class="sc-card" style="margin-bottom:4px;display:flex;align-items:center;gap:8px;font-size:7.5pt;">
+          <span style="font-weight:700;">Status:</span>
+          <select style="font-size:7pt;border:1px solid #d1d5db;border-radius:3px;padding:2px 4px;">
+            <option>In Progress</option>
+          </select>
+          <span class="sc-btn sc-btn-blue" style="font-size:7pt;">Save Status</span>
+          <span style="margin-left:auto;color:#f59e0b;font-weight:700;">Items Ready: 3 / 5</span>
+        </div>
+        <!-- Item Card -->
+        <div class="sc-card" style="border-left:4px solid #3b82f6;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px;">
+            <div>
+              <div style="font-weight:700;font-size:8.5pt;">1. Precision Balance XP-204</div>
+              <span class="sc-badge" style="background:#dbeafe;color:#1e40af;font-size:6.5pt;">Mass Standards</span>
+            </div>
+            <div style="font-size:7.5pt;font-weight:700;color:#1e3a8a;">₱ 3,400.00</div>
+          </div>
+          <div style="font-size:7pt;color:#6b7280;">Make: Mettler Toledo &nbsp;·&nbsp; Model: XP-204 &nbsp;·&nbsp; S/N: B234-91234</div>
+          <div style="font-size:7.5pt;margin-top:3px;padding-top:3px;border-top:1px solid #f3f4f6;">
+            • Single Load Calibration &nbsp;·&nbsp; Qty: 1 &nbsp;·&nbsp; ₱ 1,200.00<br>
+            • Multiple Load Calibration &nbsp;·&nbsp; Qty: 1 &nbsp;·&nbsp; ₱ 2,200.00
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="sc-caption">Figure 7.1 — Quote Details page overview. Top shows the indigo Notify Analysts banner; Customer Info card has an Edit button; each equipment item shows lab badge, unit details, services, and subtotal.</p>
+
   <h3 id="s7-1a">7.1a Editing Customer Information</h3>
   <p>If a customer's details need to be corrected before sending the final quotation — for example, a misspelled name, wrong email address, or updated company — staff can edit the information directly from the Quote Details page without contacting the customer separately.</p>
 
@@ -560,6 +808,50 @@
   <div class="step"><div class="step-num">2</div><div class="step-body">Click the <strong>Edit</strong> button (pencil icon) at the top-right corner of the card. The card switches to an editable form with fields for Salutation, Name, Position, Company, Address, and Email.</div></div>
   <div class="step"><div class="step-num">3</div><div class="step-body">Make your corrections, then click <strong>Save Changes</strong>. The page refreshes automatically with the updated information and an entry is added to the Activity Log recording that staff updated the customer details.</div></div>
   <div class="step"><div class="step-num">4</div><div class="step-body">To discard your changes, click <strong>Cancel</strong> — the card returns to the read-only view without saving anything.</div></div>
+
+  <div class="screenshot">
+    <div class="sc-bar">
+      <div class="sc-dot" style="background:#ef4444;"></div>
+      <div class="sc-dot" style="background:#f59e0b;"></div>
+      <div class="sc-dot" style="background:#22c55e;"></div>
+      <div class="sc-url">nmlquotationsystem.vercel.app/#/quote/NML-2026-0714-001</div>
+    </div>
+    <div style="background:#f0f4f8;padding:8px;">
+      <div class="sc-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <div style="font-weight:800;color:#1e3a8a;font-size:8.5pt;">📋 Customer Information — Edit Mode</div>
+          <div><span class="sc-btn sc-btn-blue" style="margin-right:3px;">💾 Save Changes</span><span class="sc-btn sc-btn-gray">Cancel</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:80px 1fr;gap:6px;font-size:7.5pt;align-items:start;">
+          <div>
+            <div style="font-size:6.5pt;color:#6b7280;margin-bottom:2px;">Salutation</div>
+            <div class="sc-input" style="width:100%;box-sizing:border-box;">Mr.</div>
+          </div>
+          <div>
+            <div style="font-size:6.5pt;color:#6b7280;margin-bottom:2px;">Full Name</div>
+            <div class="sc-input" style="width:100%;box-sizing:border-box;border-color:#3b82f6;">Juan Dela Cruz</div>
+          </div>
+          <div>
+            <div style="font-size:6.5pt;color:#6b7280;margin-bottom:2px;">Position / Title</div>
+            <div class="sc-input" style="width:100%;box-sizing:border-box;">Quality Assurance Officer</div>
+          </div>
+          <div>
+            <div style="font-size:6.5pt;color:#6b7280;margin-bottom:2px;">Company / Agency</div>
+            <div class="sc-input" style="width:100%;box-sizing:border-box;">Commission on Higher Education</div>
+          </div>
+          <div style="grid-column:span 2;">
+            <div style="font-size:6.5pt;color:#6b7280;margin-bottom:2px;">Address</div>
+            <div class="sc-input" style="width:100%;box-sizing:border-box;">CHED Building, C.P. Garcia Ave., Diliman, Quezon City</div>
+          </div>
+          <div style="grid-column:span 2;">
+            <div style="font-size:6.5pt;color:#6b7280;margin-bottom:2px;">Email Address ★ (used for PDF delivery)</div>
+            <div class="sc-input" style="width:100%;box-sizing:border-box;border-color:#3b82f6;">juan.delacruz@ched.gov.ph</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="sc-caption">Figure 7.1a — Customer Information card in edit mode. Click ✏ Edit to open the form; Save Changes writes to the database; Cancel restores the previous values.</p>
 
   <div class="callout warning">
     <span class="callout-icon">⚠️</span>
@@ -569,6 +861,87 @@
   <div class="callout info">
     <span class="callout-icon">ℹ️</span>
     <div>The Edit button is only visible to staff and is hidden once the quote is Completed or Canceled. Locked quotes cannot have customer details changed.</div>
+  </div>
+
+  <h3 id="s7-1b">7.1b Staff Remarks (Visible to Customer &amp; PDF)</h3>
+  <p>Staff can add a short <strong>Remark</strong> to any equipment item. Unlike the internal Staff Notes field, a Remark is <strong>visible to the customer</strong> on the quote details page and is <strong>printed in the Remarks column</strong> of the PDF quotation. Use it for customer-facing clarifications: scope limitations, submission instructions, assumptions made during pricing, or anything the customer needs to know about that specific item.</p>
+
+  <div class="step-flow">
+    <div class="step"><div class="step-num">1</div><div class="step-body">Open the Quote Details page and locate the equipment item you want to annotate.</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-body">Scroll to the <strong>Staff Controls</strong> area at the bottom of the item card. Find the <strong>"Remarks (visible to customer &amp; on PDF)"</strong> textarea with an <strong>amber border</strong>.</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-body">Type your remark and click or tab away from the field. It is saved automatically on every change.</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-body">A <strong>blue callout box</strong> labelled "Remarks:" appears immediately below the item's service list — visible to both staff and the customer right away.</div></div>
+  </div>
+
+  <!-- UI Mockup: Staff Controls with Remarks textarea -->
+  <div class="ui-mock">
+    <div class="ui-mock-label">Staff Controls — bottom of item card</div>
+    <div style="margin-bottom:5px;font-size:8.5pt;color:#374151;">
+      <span style="color:#6b7280;">Staff Notes (Internal, not visible to customer):</span><br>
+      <span class="ui-input" style="width:92%;color:#9ca3af;font-style:italic;">e.g. Waiting for PO approval…</span>
+    </div>
+    <div class="ui-highlight">
+      <span style="font-size:8.5pt;color:#b45309;font-weight:700;">Remarks (visible to customer &amp; on PDF):</span>
+      <span class="ui-annotation">★ New</span><br>
+      <span class="ui-input" style="width:92%;border-color:#fcd34d;color:#374151;margin-top:2px;">Please ensure all calibration points are within tolerance before submission.</span>
+    </div>
+  </div>
+  <div class="ui-arrow">↓ Customer sees (and staff sees too):</div>
+  <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:5px 8px;font-size:9pt;margin:0 0 3mm;">
+    <span style="font-weight:700;color:#1d4ed8;">Remarks:</span> <span style="color:#1e40af;">Please ensure all calibration points are within tolerance before submission.</span>
+  </div>
+  <div class="ui-arrow">↓ In the PDF (Remarks column, item header row):</div>
+  <div style="border:1px solid #000;padding:5px 8px;font-size:8.5pt;background:#fff;margin-bottom:3mm;">Please ensure all calibration points are within tolerance before submission.</div>
+
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div><strong>Remarks vs. Staff Notes:</strong> The <em>Staff Notes</em> textarea (gray border) is internal — customers never see it. The <em>Remarks</em> textarea (amber border) is customer-facing and appears on the PDF. Always verify which field you are using.</div>
+  </div>
+  <div class="callout warn">
+    <span class="callout-icon">⚠️</span>
+    <div>Remarks are printed on the official PDF quotation. Only include information that is appropriate for the customer to read. Do not put internal pricing decisions, staff-to-staff notes, or cost justifications in this field.</div>
+  </div>
+
+  <h3 id="s7-1c">7.1c Temporarily Suspending a Service</h3>
+  <p>If processing for a specific equipment item must be placed on hold — due to missing samples, pending documentation, a scheduling conflict, or any other reason — staff can <strong>temporarily suspend</strong> the item. This displays an amber warning banner on the item visible to both staff and the customer. The item remains in the quotation and its fees are still included in the total.</p>
+
+  <div class="step-flow">
+    <div class="step"><div class="step-num">1</div><div class="step-body">Open the Quote Details page and locate the item to suspend.</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-body">In the Staff Controls button row, click <strong>"Temporarily Suspend"</strong> (gray button, between Mark Ready and Add Service).</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-body">The button turns amber and reads <strong>"⚠ Resume Service"</strong>. An amber banner reading <em>"Service Temporarily Suspended"</em> immediately appears on the item card — visible to all users.</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-body">To lift the suspension, click <strong>"⚠ Resume Service"</strong>. The banner disappears and the item returns to its normal state.</div></div>
+  </div>
+
+  <!-- UI Mockup: Before / After suspension -->
+  <div class="ui-mock">
+    <div class="ui-mock-label">Before — Staff Controls button row (normal state)</div>
+    <span class="ui-btn ui-btn-green">✓ Mark Not Ready</span>
+    <span class="ui-btn ui-btn-gray">Temporarily Suspend</span>
+    <span class="ui-btn ui-btn-blue">Edit Details</span>
+    <span class="ui-btn ui-btn-purple">+ Add Service</span>
+  </div>
+  <div class="ui-arrow">↓ Click "Temporarily Suspend"</div>
+  <div class="ui-mock">
+    <div class="ui-mock-label">After — suspended state</div>
+    <span class="ui-btn ui-btn-green">✓ Mark Not Ready</span>
+    <span class="ui-btn ui-btn-amber">⚠ Resume Service</span>
+    <span class="ui-btn ui-btn-blue">Edit Details</span>
+    <span class="ui-btn ui-btn-purple">+ Add Service</span>
+    <div style="margin-top:6px;display:flex;align-items:center;gap:6px;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px;padding:5px 8px;font-size:9pt;font-weight:700;color:#92400e;">
+      ⚠ Service Temporarily Suspended
+    </div>
+    <div style="margin-top:4px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:4px 8px;font-size:9pt;">
+      <span style="font-weight:700;color:#1d4ed8;">Remarks:</span> <span style="color:#1e40af;">Awaiting submission of calibration history records.</span>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <span class="callout-icon">ℹ️</span>
+    <div><strong>Pricing is not affected:</strong> Suspending an item does <em>not</em> remove it from the total amount. Fees are still calculated and appear on the PDF. The suspension is a communication notice only — not a pricing exclusion. To exclude an item from pricing, use "Not Offered" on the service line instead.</div>
+  </div>
+  <div class="callout tip">
+    <span class="callout-icon">💡</span>
+    <div>Combine <strong>Temporary Suspension</strong> with a <strong>Remark</strong> (§7.1b) to tell the customer <em>why</em> the service is on hold. Example Remark: "Awaiting submission of calibration history records." This keeps the customer informed without a separate email.</div>
   </div>
 
   <h3>7.1 Assigning Staff to Items</h3>
@@ -597,6 +970,48 @@
     <div>If an item is assigned to you and not yet marked Ready, the dashboard shows a pulsing red dot next to the Quote ID and your quote will be promoted toward the top of the list.</div>
   </div>
 
+  <div class="screenshot">
+    <div class="sc-bar">
+      <div class="sc-dot" style="background:#ef4444;"></div>
+      <div class="sc-dot" style="background:#f59e0b;"></div>
+      <div class="sc-dot" style="background:#22c55e;"></div>
+      <div class="sc-url">nmlquotationsystem.vercel.app/#/quote/NML-2026-0714-001</div>
+    </div>
+    <div style="background:#f0f4f8;padding:8px;">
+      <!-- Notify banner -->
+      <div style="background:#e0e7ff;border:1px solid #a5b4fc;border-radius:5px;padding:4px 8px;margin-bottom:5px;display:flex;align-items:center;justify-content:space-between;font-size:7.5pt;">
+        <span style="color:#3730a3;font-weight:700;">🔔 analyst1, analyst2 are assigned to items in this quote.</span>
+        <span class="sc-btn" style="background:#4f46e5;color:#fff;border-color:#4f46e5;font-size:7pt;">Notify All Analysts</span>
+      </div>
+      <div class="sc-card" style="border-left:4px solid #3b82f6;">
+        <div style="font-weight:700;font-size:8.5pt;margin-bottom:5px;">1. Precision Balance XP-204</div>
+        <!-- Assign dropdown -->
+        <div style="font-size:7.5pt;margin-bottom:5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+          <span style="color:#374151;font-weight:700;">Assign Staff:</span>
+          <select style="font-size:7.5pt;border:1px solid #d1d5db;border-radius:4px;padding:2px 6px;background:#fff;">
+            <option>-- Select Staff --</option>
+            <option>analyst1@nml.gov.ph (Mass Standards)</option>
+            <option>analyst2@nml.gov.ph (Temperature)</option>
+            <option>analyst3@nml.gov.ph (Electrical)</option>
+          </select>
+        </div>
+        <!-- Assigned chips -->
+        <div style="margin-bottom:6px;">
+          <span style="background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;border-radius:9999px;padding:2px 8px;font-size:7pt;font-weight:700;">analyst1 <span style="color:#93c5fd;cursor:pointer;">×</span></span>
+          <span style="background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;border-radius:9999px;padding:2px 8px;font-size:7pt;font-weight:700;margin-left:3px;">analyst2 <span style="color:#93c5fd;cursor:pointer;">×</span></span>
+        </div>
+        <!-- Action buttons -->
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <span class="sc-btn sc-btn-gray">Mark Ready</span>
+          <span class="sc-btn sc-btn-gray">Temporarily Suspend</span>
+          <span class="sc-btn sc-btn-blue">Edit Details</span>
+          <span class="sc-btn sc-btn-purple">+ Add Service</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="sc-caption">Figure 7.2 — Staff assignment. Select from dropdown to assign; assigned staff appear as blue chips with × to remove. Click "Notify All Analysts" once to send one grouped email per analyst.</p>
+
   <h3>7.2 Pricing Services</h3>
   <p>Services are the individual calibration tasks within an equipment item. Staff are responsible for confirming or overriding the listed fee and quantity.</p>
 
@@ -604,7 +1019,7 @@
     <tr><th>Control</th><th>Action</th></tr>
     <tr><td><strong>Quantity field</strong></td><td>Number of units to be calibrated. Change and press Tab/Enter — saves automatically.</td></tr>
     <tr><td><strong>Price field</strong></td><td>Unit fee in Philippine Peso. Override the default catalogue price if needed.</td></tr>
-    <tr><td><strong>Edit button</strong></td><td>Opens a modal to edit the service name, range, method, and fee in one place.</td></tr>
+    <tr><td><strong>Edit button</strong></td><td>Opens a modal to edit the service name, range, and method. For Mass Standards with applicable sample types, the Nominal Value field also appears. <em>Fee is not editable here</em> — use the inline price field on the service row instead.</td></tr>
     <tr><td><strong>Delete button</strong></td><td>Removes this service line from the item permanently (confirmation required).</td></tr>
     <tr><td><strong>Not Offered checkbox</strong></td><td>Marks the service as not provided. Line is struck through; price excluded from total.</td></tr>
     <tr><td><strong>+ Add Service button</strong></td><td>Adds a new service line from the calibration catalogue or as a custom entry. The laboratory section of the selected calibration type is stored with the service automatically.</td></tr>
@@ -616,7 +1031,108 @@
     <div>Pricing controls are disabled once an item is marked <strong>Ready</strong>. To revise pricing, first unmark the item as Not Ready, make changes, then mark Ready again.</div>
   </div>
 
-  <div class="page-footer"><span>NMLPhil Quotation System — Staff Manual</span><span>6</span></div>
+  <div class="screenshot">
+    <div class="sc-bar">
+      <div class="sc-dot" style="background:#ef4444;"></div>
+      <div class="sc-dot" style="background:#f59e0b;"></div>
+      <div class="sc-dot" style="background:#22c55e;"></div>
+      <div class="sc-url">nmlquotationsystem.vercel.app/#/quote/NML-2026-0714-001</div>
+    </div>
+    <div style="background:#f0f4f8;padding:8px;">
+      <div class="sc-card" style="border-left:4px solid #3b82f6;">
+        <div style="font-weight:700;font-size:8.5pt;margin-bottom:2px;">1. Precision Balance XP-204</div>
+        <div style="font-size:7pt;color:#6b7280;margin-bottom:4px;">Make: Mettler Toledo &nbsp;·&nbsp; Model: XP-204 &nbsp;·&nbsp; S/N: B234-91234</div>
+        <!-- Lab divider -->
+        <div style="background:#dbeafe;color:#1e40af;padding:3px 8px;border-radius:4px;font-size:7.5pt;font-weight:700;margin-bottom:3px;display:flex;align-items:center;justify-content:space-between;">
+          🏢 Mass Standards
+          <span class="sc-btn sc-btn-gray" style="font-size:6.5pt;">Mark Ready</span>
+        </div>
+        <table class="sc-tbl">
+          <tr><th>Service Name</th><th>Range</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Unit Fee (₱)</th><th style="text-align:right;">Total (₱)</th><th></th></tr>
+          <tr>
+            <td>Single Load Calibration</td><td>0–220 g</td>
+            <td style="text-align:center;"><input type="number" value="1" style="width:28px;border:1px solid #3b82f6;border-radius:3px;padding:1px 3px;font-size:7pt;text-align:center;"></td>
+            <td style="text-align:right;"><input type="number" value="1200" style="width:52px;border:1px solid #3b82f6;border-radius:3px;padding:1px 3px;font-size:7pt;text-align:right;"></td>
+            <td style="text-align:right;font-weight:700;">1,200.00</td>
+            <td><span class="sc-btn sc-btn-gray" style="font-size:6pt;padding:1px 4px;">Edit</span> <span class="sc-btn sc-btn-red" style="font-size:6pt;padding:1px 4px;">Del</span></td>
+          </tr>
+          <tr>
+            <td>Multiple Load Calibration</td><td>0–220 g</td>
+            <td style="text-align:center;"><input type="number" value="1" style="width:28px;border:1px solid #3b82f6;border-radius:3px;padding:1px 3px;font-size:7pt;text-align:center;"></td>
+            <td style="text-align:right;"><input type="number" value="2200" style="width:52px;border:1px solid #3b82f6;border-radius:3px;padding:1px 3px;font-size:7pt;text-align:right;"></td>
+            <td style="text-align:right;font-weight:700;">2,200.00</td>
+            <td><span class="sc-btn sc-btn-gray" style="font-size:6pt;padding:1px 4px;">Edit</span> <span class="sc-btn sc-btn-red" style="font-size:6pt;padding:1px 4px;">Del</span></td>
+          </tr>
+          <tr style="background:#f0fdf4;">
+            <td colspan="4" style="text-align:right;font-weight:700;color:#374151;">Item Total:</td>
+            <td style="text-align:right;font-weight:800;color:#1e3a8a;">3,400.00</td><td></td>
+          </tr>
+        </table>
+        <div style="margin-top:5px;">
+          <span class="sc-btn sc-btn-purple" style="font-size:7pt;">+ Add Service</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="sc-caption">Figure 7.3 — Service pricing. Quantity and Unit Fee (₱) fields are directly editable — press Tab or Enter to save. Item total updates automatically. Per-lab "Mark Ready" button appears in the lab section header.</p>
+
+  <h3 id="s7-2a">7.2a Nominal Value for Mass Standards</h3>
+  <p>For <strong>Mass Standards</strong> calibration with sample types <span class="badge badge-blue">Free Nominal Test Weights</span> or <span class="badge badge-blue">Test Weight</span>, each service line requires an additional mandatory field: <strong>Nominal Value</strong> (e.g. <code>1 kg</code>, <code>500 g</code>, <code>200 mg</code>). This value identifies the specific weight denomination being calibrated and is stored per service, shown inline on the item card, and printed in the PDF next to the service name.</p>
+
+  <h4>When Adding a Service</h4>
+  <div class="step-flow">
+    <div class="step"><div class="step-num">1</div><div class="step-body">Click <strong>+ Add Service</strong> on the item card.</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-body">Select <strong>Mass Standards</strong> as the Calibration Type.</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-body">Select <strong>Free Nominal Test Weights</strong> or <strong>Test Weight</strong> as the Sample Type.</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-body">Choose the Sample Name. The service table appears with an extra <span style="color:#b45309;font-weight:700;">Nominal Value *</span> column (amber-highlighted, required) between Range and Method.</div></div>
+    <div class="step"><div class="step-num">5</div><div class="step-body">Enter the nominal value for each row before clicking <strong>Add Selected Services</strong>. Rows with an empty Nominal Value field will be blocked from submission.</div></div>
+  </div>
+
+  <!-- UI Mockup: Add Service table with Nominal Value column -->
+  <div class="ui-mock">
+    <div class="ui-mock-label">Add Service — Mass Standards / Free Nominal Test Weights</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Range/Capacity</th>
+          <th style="color:#fbbf24;">Nominal Value *</th>
+          <th>Method</th>
+          <th style="text-align:right;">Fee (₱)</th>
+          <th style="text-align:center;">Qty</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>0 – 1 kg</td>
+          <td><span class="ui-input" style="border-color:#fcd34d;width:56px;">1 kg</span></td>
+          <td>ASTM E617</td>
+          <td style="text-align:right;">1,200.00</td>
+          <td style="text-align:center;"><span class="ui-input" style="width:32px;text-align:center;">1</span></td>
+        </tr>
+        <tr>
+          <td>0 – 500 g</td>
+          <td><span class="ui-input" style="border-color:#fcd34d;width:56px;color:#aaa;font-style:italic;">required</span></td>
+          <td>ASTM E617</td>
+          <td style="text-align:right;">900.00</td>
+          <td style="text-align:center;"><span class="ui-input" style="width:32px;text-align:center;">0</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>Viewing &amp; Editing Nominal Values After Adding</h4>
+  <ul>
+    <li>The nominal value appears inline in the service row as <strong>· Nominal: 1 kg</strong> next to the range/method. Staff can click the inline field to edit it immediately; it saves on blur.</li>
+    <li>Clicking the service-level <strong>Edit</strong> button opens a modal with a Nominal Value field (visible only for applicable sample types).</li>
+    <li>On the PDF, the nominal value appears as <code>[Nominal: 1 kg]</code> next to the service name in the Service column.</li>
+  </ul>
+
+  <div class="callout danger">
+    <span class="callout-icon">🚨</span>
+    <div><strong>Required — cannot be blank:</strong> The system blocks submission if any selected Mass Standards / Free Nominal Test Weights or Test Weight row has an empty Nominal Value. A red border appears on the missing field and an alert is shown. Fill in the value before proceeding.</div>
+  </div>
+
+  <div class="page-footer"><span>NMLPhil Quotation System — Staff Manual</span><span>7</span></div>
 </div>
 
 <div class="page">
@@ -645,6 +1161,45 @@
     <div><strong>Note:</strong> An item cannot be marked Ready if it has no services and is not flagged as "Not Offered". The button is disabled in this case.</div>
   </div>
 
+  <div class="screenshot">
+    <div class="sc-bar">
+      <div class="sc-dot" style="background:#ef4444;"></div>
+      <div class="sc-dot" style="background:#f59e0b;"></div>
+      <div class="sc-dot" style="background:#22c55e;"></div>
+      <div class="sc-url">nmlquotationsystem.vercel.app/#/quote/NML-2026-0714-001</div>
+    </div>
+    <div style="background:#f0f4f8;padding:8px;">
+      <!-- Item NOT yet ready -->
+      <div class="sc-card" style="border-left:4px solid #3b82f6;margin-bottom:5px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
+          <div><div style="font-weight:700;font-size:8.5pt;">1. Precision Balance XP-204</div>
+          <span class="sc-badge" style="background:#dbeafe;color:#1e40af;font-size:6.5pt;">Mass Standards</span></div>
+          <div style="text-align:right;font-size:7.5pt;font-weight:700;">₱ 3,400.00</div>
+        </div>
+        <div style="font-size:7.5pt;margin-bottom:4px;">• Single Load · ₱1,200 &nbsp; • Multiple Load · ₱2,200</div>
+        <div style="display:flex;gap:4px;">
+          <span class="sc-btn sc-btn-gray" style="font-size:7.5pt;padding:3px 10px;">Mark Ready</span>
+          <span class="sc-btn sc-btn-gray">Temporarily Suspend</span>
+          <span class="sc-btn sc-btn-blue">Edit Details</span>
+        </div>
+      </div>
+      <!-- Item READY -->
+      <div class="sc-card" style="border-left:4px solid #22c55e;background:#f0fdf4;border-color:#86efac;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
+          <div><div style="font-weight:700;font-size:8.5pt;">2. Analytical Balance AB-204-S</div>
+          <span class="sc-badge" style="background:#dbeafe;color:#1e40af;font-size:6.5pt;">Mass Standards</span>
+          <span class="sc-badge" style="background:#d1fae5;color:#065f46;font-size:6.5pt;margin-left:3px;">✓ Ready</span></div>
+          <div style="text-align:right;font-size:7.5pt;font-weight:700;color:#16a34a;">₱ 1,200.00</div>
+        </div>
+        <div style="font-size:7.5pt;margin-bottom:4px;color:#6b7280;">• Single Load Calibration (0–220g) · Qty: 1 · ₱ 1,200.00</div>
+        <div style="display:flex;gap:4px;">
+          <span class="sc-btn" style="background:#d1fae5;color:#065f46;border-color:#6ee7b7;font-size:7.5pt;padding:3px 10px;">✓ Mark Not Ready</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="sc-caption">Figure 7.4 — Item states. Top: item not yet ready — gray "Mark Ready" button. Bottom: item marked Ready — card turns green, button changes to "✓ Mark Not Ready" to allow reverting.</p>
+
   <h4>Item States</h4>
   <table>
     <tr><th>State</th><th>Visual Cue</th><th>Description</th></tr>
@@ -653,6 +1208,41 @@
     <tr><td>Ready</td><td>Green card, green "Ready" badge</td><td>Analyst confirmed pricing. Counts toward progress ring.</td></tr>
     <tr><td>Not Offered</td><td>Counts as Ready</td><td>Service cannot be provided. Item is excluded from total.</td></tr>
   </table>
+
+  <h4>Per-Lab Mark Ready (Multi-Lab Items)</h4>
+  <p>When an equipment item has services belonging to <strong>two or more laboratory sections</strong>, the single global Mark Ready button is replaced by individual <strong>per-lab Mark Ready buttons</strong> — one displayed inside each lab group's coloured header bar. This allows analysts from different sections to mark their own lab's portion complete independently.</p>
+
+  <div class="step-flow">
+    <div class="step"><div class="step-num">1</div><div class="step-body">Open the item with multi-lab services. Notice there is no global "Mark Ready" button at the top of the item card.</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-body">Find the <strong>coloured lab section header bar</strong> for your laboratory. A <strong>Mark Ready</strong> button appears on the right side of that bar.</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-body">Click <strong>Mark Ready</strong> for your lab section. All services in that section are marked Ready. The button turns green and reads <strong>"✓ Not Ready"</strong>.</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-body">When <em>every</em> lab section in <em>every</em> item has been marked Ready, the quote automatically advances to <strong>Quote Ready</strong> status.</div></div>
+  </div>
+
+  <!-- UI Mockup: Per-lab Mark Ready -->
+  <div class="ui-mock">
+    <div class="ui-mock-label">Multi-Lab Item — Service List with per-lab buttons</div>
+    <div style="border-radius:6px;overflow:hidden;border:1px solid #e5e7eb;margin-bottom:4px;">
+      <div style="background:#dbeafe;color:#1e40af;padding:4px 8px;font-size:8.5pt;font-weight:700;display:flex;align-items:center;justify-content:space-between;">
+        <span>🏢 Mass Standards</span>
+        <span class="ui-btn ui-btn-gray" style="font-size:7pt;">Mark Ready</span>
+      </div>
+      <div style="padding:4px 8px;font-size:8pt;color:#374151;">• Platform Scale Calibration · 0–30 kg · ₱1,200.00 &nbsp; <em>· Nominal: 20 kg</em></div>
+    </div>
+    <div style="border-radius:6px;overflow:hidden;border:1px solid #e5e7eb;">
+      <div style="background:#e0e7ff;color:#3730a3;padding:4px 8px;font-size:8.5pt;font-weight:700;display:flex;align-items:center;justify-content:space-between;">
+        <span>🏢 Temperature</span>
+        <span class="ui-btn ui-btn-green" style="font-size:7pt;">✓ Not Ready</span>
+      </div>
+      <div style="padding:4px 8px;font-size:8pt;color:#374151;">• Thermometer · –10 to 110 °C · ₱950.00</div>
+    </div>
+    <div style="margin-top:5px;font-size:8pt;color:#6b7280;font-style:italic;">↑ Temperature section already marked ready. Mass Standards still pending.</div>
+  </div>
+
+  <div class="callout tip">
+    <span class="callout-icon">💡</span>
+    <div>Each laboratory section's analyst can independently mark their portion Ready. The quote will only advance to "Quote Ready" when <em>all sections of all items</em> are done — so there's no need for sections to coordinate timing. To unmark a section, click the green <strong>"✓ Not Ready"</strong> button on that lab's header bar.</div>
+  </div>
 
   <h3>7.5 Updating Quote Status</h3>
   <p>Use the <strong>Update Status</strong> panel (just below Customer Information) to change the workflow stage:</p>
@@ -663,6 +1253,45 @@
     <li>For <strong>Completed</strong>: only available if all items are Ready. Only Archiver or Admin can set this.</li>
   </ol>
   <p>Every status change is recorded in the Activity Log with your name and a timestamp.</p>
+
+  <div class="screenshot">
+    <div class="sc-bar">
+      <div class="sc-dot" style="background:#ef4444;"></div>
+      <div class="sc-dot" style="background:#f59e0b;"></div>
+      <div class="sc-dot" style="background:#22c55e;"></div>
+      <div class="sc-url">nmlquotationsystem.vercel.app/#/quote/NML-2026-0714-001</div>
+    </div>
+    <div style="background:#f0f4f8;padding:8px;">
+      <!-- All items ready banner -->
+      <div style="background:#dbeafe;border:1px solid #93c5fd;border-radius:5px;padding:4px 8px;margin-bottom:5px;font-size:7.5pt;color:#1e40af;font-weight:700;">
+        ✅ All 5 items are marked Ready! Update the status to <strong>Completed</strong> to send the final quotation.
+      </div>
+      <div class="sc-card">
+        <div style="font-weight:800;color:#1e3a8a;font-size:8.5pt;margin-bottom:6px;">Update Quote Status</div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <select style="font-size:8pt;border:1px solid #d1d5db;border-radius:5px;padding:4px 8px;background:#fff;min-width:160px;">
+            <option>New Request</option>
+            <option>Under Review</option>
+            <option selected>In Progress</option>
+            <option>For Approval</option>
+            <option>Quote Ready</option>
+            <option>Completed ★ Archiver/Admin</option>
+            <option>Canceled ★ Archiver/Admin</option>
+          </select>
+          <span class="sc-btn sc-btn-blue" style="padding:4px 14px;font-size:8pt;">Save Status</span>
+        </div>
+        <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:3px;font-size:7pt;align-items:center;">
+          <span class="sc-badge" style="background:#fef9c3;color:#854d0e;">New Request</span> →
+          <span class="sc-badge" style="background:#e0e7ff;color:#3730a3;">Under Review</span> →
+          <span class="sc-badge" style="background:#dbeafe;color:#1e40af;">In Progress</span> →
+          <span class="sc-badge" style="background:#e0e7ff;color:#3730a3;">For Approval</span> →
+          <span class="sc-badge" style="background:#d1fae5;color:#065f46;">Quote Ready</span> →
+          <span class="sc-badge" style="background:#f0fdf4;color:#166534;">Completed</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="sc-caption">Figure 7.5 — Status update panel. Select the new status from the dropdown and click Save Status. The blue banner appears when all items are ready — a prompt to set status to Completed.</p>
 
   <h3>7.6 Messaging Customers &amp; Chat Reminder</h3>
   <p>Use the <strong>Messages</strong> section at the bottom of the Quote Details page to communicate with the customer about the overall quote.</p>
@@ -681,6 +1310,52 @@
     <span class="callout-icon">ℹ️</span>
     <div>The "Send Reminder" banner appears for both the main message thread and the item-level chats. If the last message in <em>any</em> chat is from staff (with no customer reply), the banner is shown.</div>
   </div>
+
+  <div class="screenshot">
+    <div class="sc-bar">
+      <div class="sc-dot" style="background:#ef4444;"></div>
+      <div class="sc-dot" style="background:#f59e0b;"></div>
+      <div class="sc-dot" style="background:#22c55e;"></div>
+      <div class="sc-url">nmlquotationsystem.vercel.app/#/quote/NML-2026-0714-001</div>
+    </div>
+    <div style="background:#f0f4f8;padding:8px;">
+      <!-- Orange send reminder banner -->
+      <div style="background:#fff7ed;border:1px solid #f97316;border-radius:5px;padding:4px 8px;margin-bottom:5px;display:flex;align-items:center;justify-content:space-between;font-size:7.5pt;">
+        <span style="color:#9a3412;font-weight:700;">🔔 The customer has not replied to your last message.</span>
+        <span class="sc-btn" style="background:#f97316;color:#fff;border-color:#f97316;font-size:7pt;">Send Reminder</span>
+      </div>
+      <div class="sc-card">
+        <div style="font-weight:800;color:#1e3a8a;font-size:8.5pt;margin-bottom:5px;">💬 Messages</div>
+        <!-- Chat thread -->
+        <div style="background:#f8fafc;border:1px solid #f3f4f6;border-radius:6px;padding:6px;margin-bottom:5px;font-size:7.5pt;">
+          <!-- Staff message -->
+          <div style="margin-bottom:5px;">
+            <span style="font-weight:700;color:#1e3a8a;font-size:7pt;">analyst1</span>
+            <span style="color:#9ca3af;font-size:6.5pt;margin-left:4px;">Jul 14, 2:30 PM</span><br>
+            <span style="background:#dbeafe;border-radius:0 8px 8px 8px;padding:4px 8px;display:inline-block;margin-top:2px;color:#1e40af;font-size:7.5pt;">Good afternoon! Could you confirm the serial number of your balance? The photo is difficult to read.</span>
+          </div>
+          <!-- Customer reply -->
+          <div style="text-align:right;margin-bottom:5px;">
+            <span style="color:#9ca3af;font-size:6.5pt;margin-right:4px;">Jul 14, 3:15 PM</span>
+            <span style="font-weight:700;color:#374151;font-size:7pt;">Juan Dela Cruz</span><br>
+            <span style="background:#f3f4f6;border-radius:8px 0 8px 8px;padding:4px 8px;display:inline-block;margin-top:2px;color:#374151;font-size:7.5pt;">The serial number is B234-91234. Thank you!</span>
+          </div>
+          <!-- Staff message (no reply yet) -->
+          <div>
+            <span style="font-weight:700;color:#1e3a8a;font-size:7pt;">analyst1</span>
+            <span style="color:#9ca3af;font-size:6.5pt;margin-left:4px;">Jul 14, 4:00 PM</span><br>
+            <span style="background:#dbeafe;border-radius:0 8px 8px 8px;padding:4px 8px;display:inline-block;margin-top:2px;color:#1e40af;font-size:7.5pt;">Thank you! We have updated the record. Please wait for the final quotation.</span>
+          </div>
+        </div>
+        <!-- Compose box -->
+        <div style="display:flex;gap:4px;">
+          <input type="text" placeholder="Type a message to the customer…" style="flex:1;border:1px solid #d1d5db;border-radius:4px;padding:3px 7px;font-size:7.5pt;min-width:0;">
+          <span class="sc-btn sc-btn-blue" style="padding:3px 10px;white-space:nowrap;">Send</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="sc-caption">Figure 7.6 — Messages section. Staff messages show on the left (blue); customer replies on the right (gray). The orange "Send Reminder" banner appears when the customer has not replied to the latest staff message.</p>
 
   <h3>7.7 Item-Level Chat &amp; Item Badge</h3>
   <p>Each equipment item has its own <strong>Item Chat</strong> panel on the right side. This is for internal or item-specific communication and is separate from the main message thread.</p>
@@ -724,6 +1399,35 @@
 
   <h4>Downloading the PDF Manually</h4>
   <p>Click <strong>Download PDF</strong> (available only when the quote is Completed) to save a local copy of the official quotation document. The PDF includes the NML letterhead, customer address block, equipment table with fees, payment instructions, and a QR code linking back to the quote.</p>
+
+  <div class="screenshot">
+    <div class="sc-bar">
+      <div class="sc-dot" style="background:#ef4444;"></div>
+      <div class="sc-dot" style="background:#f59e0b;"></div>
+      <div class="sc-dot" style="background:#22c55e;"></div>
+      <div class="sc-url">nmlquotationsystem.vercel.app/#/quote/NML-2026-0714-001</div>
+    </div>
+    <div style="background:#f0f4f8;padding:8px;">
+      <!-- Yellow email reminder banner -->
+      <div style="background:#fef9c3;border:1px solid #f59e0b;border-radius:5px;padding:5px 8px;margin-bottom:5px;font-size:7.5pt;color:#854d0e;font-weight:700;">
+        ⚠ The completion email has not yet been sent to the customer. Click "Email Completed Quote" below.
+      </div>
+      <div class="sc-card">
+        <div style="font-weight:800;color:#1e3a8a;font-size:8.5pt;margin-bottom:4px;">📨 Send Official Quotation</div>
+        <div style="font-size:7.5pt;color:#374151;margin-bottom:8px;">
+          Status: <span class="sc-badge" style="background:#f0fdf4;color:#166534;">Completed</span> &nbsp;·&nbsp; All 5 items Ready &nbsp;·&nbsp;
+          Total: <strong>₱ 18,600.00</strong>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="sc-btn sc-btn-green" style="font-size:8pt;padding:5px 14px;border-radius:6px;">📧 Email Completed Quote</span>
+          <span class="sc-btn sc-btn-gray" style="font-size:8pt;padding:5px 14px;border-radius:6px;">📄 Download PDF</span>
+        </div>
+        <div style="font-size:6.5pt;color:#9ca3af;margin-top:5px;">Sends to: juan.delacruz@ched.gov.ph &nbsp;·&nbsp; Attachment: NMLPhil Quotation NML-2026-0714-001.pdf</div>
+      </div>
+    </div>
+  </div>
+  <p class="sc-caption">Figure 7.8 — Completion action buttons. "Email Completed Quote" sends the PDF to the customer; "Download PDF" saves a local copy. Yellow banner reminds staff if the email has not yet been sent.</p>
+
   <div class="callout info">
     <span class="callout-icon">ℹ️</span>
     <div>The customer's name is printed in <strong>ALL CAPITALS</strong> in both the address block and the greeting line of the PDF (e.g. "Dear MR. JUAN DELA CRUZ,"). This is by design for formal correspondence — the on-screen display uses the name as entered.</div>
@@ -783,14 +1487,18 @@
     <div><strong>Analyst tip:</strong> Use the lab filter tabs to see only items relevant to your section. Multi-lab items will appear in your tab too, and the lab divider inside the service list makes it easy to find exactly which services are yours to price.</div>
   </div>
 
+  <h4>Per-Lab Mark Ready in Multi-Lab Items</h4>
+  <p>For items with services across two or more labs, the global Mark Ready button is replaced by per-lab buttons inside each lab's coloured divider header. See <strong>§7.4 — Per-Lab Mark Ready</strong> for the full workflow. The quote advances to <strong>Quote Ready</strong> automatically when every lab section in every item is marked Ready.</p>
+
   <h3>7.11 Staff Alert Banners Summary</h3>
   <p>The following banners appear at the top of the Quote Details page (staff view only) when the associated condition is met. They disappear automatically when the condition is resolved.</p>
   <table>
-    <tr><th>Banner Colour</th><th>Title</th><th>Condition</th><th>Action</th></tr>
+    <tr><th>Banner / Notice Colour</th><th>Title</th><th>Condition</th><th>Action</th></tr>
     <tr><td><span class="badge badge-blue">Blue</span></td><td>All items are ready!</td><td>All equipment items are marked Ready but status is not yet Completed.</td><td>Change status to Completed.</td></tr>
     <tr><td><span class="badge badge-yellow">Yellow</span></td><td>Completion email not yet sent</td><td>Status is Completed but the official email has not been sent.</td><td>Click "Email Completed Quote".</td></tr>
     <tr><td><span class="badge badge-indigo">Indigo</span></td><td>Notify Analysts</td><td>One or more items have an analyst assigned.</td><td>Click "Notify Analysts" to send one grouped email per analyst listing their items. <strong>No automatic email is sent on assignment</strong> — this button is the only way to notify analysts.</td></tr>
     <tr><td><span class="badge badge-orange">Orange</span></td><td>Send Reminder</td><td>The last message in the main chat or any item chat is from staff (customer has not replied).</td><td>Click "Send Reminder" to email the customer a prompt to check their messages.</td></tr>
+    <tr><td><span class="badge badge-yellow">Amber</span> (per-item)</td><td>⚠ Service Temporarily Suspended</td><td>Staff toggled the <em>Temporarily Suspend</em> button on an item (§7.1c). Appears inside the item card, not the page header.</td><td>Click "⚠ Resume Service" inside that item's Staff Controls to lift the suspension.</td></tr>
   </table>
 
   <!-- 8. Manage Staff -->
@@ -818,6 +1526,64 @@
   <h3>Staff Card Information</h3>
   <p>Each card shows: email, laboratory section, last login date/time, and any role badges (Admin, Archiver, Temp Password).</p>
   <p>The <span class="badge badge-yellow">Temp Password</span> badge indicates the account has not yet changed their temporary password. Remind new staff to do this promptly.</p>
+
+  <div class="screenshot">
+    <div class="sc-bar">
+      <div class="sc-dot" style="background:#ef4444;"></div>
+      <div class="sc-dot" style="background:#f59e0b;"></div>
+      <div class="sc-dot" style="background:#22c55e;"></div>
+      <div class="sc-url">nmlquotationsystem.vercel.app/#/manage-staff</div>
+    </div>
+    <div class="sc-shell">
+      <div class="sc-nav">
+        <div class="sc-nav-brand">🔬 NMLPhil</div>
+        <div class="sc-nav-item">📊 Dashboard</div>
+        <div class="sc-nav-item">📋 Active Quotes</div>
+        <div class="sc-nav-sep">Admin Only</div>
+        <div class="sc-nav-item act">👥 Manage Staff</div>
+        <div class="sc-nav-item">🏢 Manage Labs</div>
+        <div class="sc-nav-item">⚙️ Manage Services</div>
+      </div>
+      <div class="sc-main">
+        <div class="sc-topbar"><span style="font-weight:800;color:#1e3a8a;font-size:8.5pt;">Manage Staff Accounts</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:5px;">
+          <div class="sc-card">
+            <div style="font-weight:700;font-size:7.5pt;margin-bottom:2px;">analyst1@nml.gov.ph</div>
+            <div style="font-size:6.5pt;color:#6b7280;margin-bottom:3px;">Mass Standards<br>Last login: Jul 14, 9:32 AM</div>
+            <span class="sc-badge" style="background:#fee2e2;color:#991b1b;">Admin</span>
+            <span class="sc-badge" style="background:#e0e7ff;color:#3730a3;">Archiver</span>
+            <div style="margin-top:4px;"><span class="sc-btn sc-btn-red" style="font-size:6pt;">Remove</span></div>
+          </div>
+          <div class="sc-card">
+            <div style="font-weight:700;font-size:7.5pt;margin-bottom:2px;">analyst2@nml.gov.ph</div>
+            <div style="font-size:6.5pt;color:#6b7280;margin-bottom:3px;">Temperature<br>Last login: Jul 13, 2:10 PM</div>
+            <span class="sc-badge" style="background:#dbeafe;color:#1e40af;">Staff</span>
+            <div style="margin-top:4px;"><span class="sc-btn sc-btn-red" style="font-size:6pt;">Remove</span></div>
+          </div>
+          <div class="sc-card">
+            <div style="font-weight:700;font-size:7.5pt;margin-bottom:2px;">newstaff@nml.gov.ph</div>
+            <div style="font-size:6.5pt;color:#6b7280;margin-bottom:3px;">Electrical<br>Never logged in</div>
+            <span class="sc-badge" style="background:#dbeafe;color:#1e40af;">Staff</span>
+            <span class="sc-badge" style="background:#fef9c3;color:#854d0e;">Temp Password</span>
+            <div style="margin-top:4px;"><span class="sc-btn sc-btn-red" style="font-size:6pt;">Remove</span></div>
+          </div>
+        </div>
+        <div class="sc-card" style="background:#f0fdf4;border-color:#86efac;">
+          <div style="font-size:7.5pt;font-weight:700;color:#166534;margin-bottom:4px;">+ Add New Staff Member</div>
+          <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+            <input type="email" placeholder="staff@nml.gov.ph" style="flex:1;font-size:7pt;border:1px solid #d1d5db;border-radius:4px;padding:2px 5px;min-width:0;">
+            <select style="font-size:7pt;border:1px solid #d1d5db;border-radius:4px;padding:2px 4px;">
+              <option>Select Lab Section</option>
+              <option>Mass Standards</option>
+              <option>Temperature</option>
+            </select>
+            <span class="sc-btn sc-btn-green" style="font-size:7pt;white-space:nowrap;">Add Staff</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="sc-caption">Figure 8.1 — Manage Staff page (Admin only). Staff cards show email, lab section, last login, and role badges. The yellow "Temp Password" badge means the account has not yet changed their temporary password.</p>
 
   <div class="page-footer"><span>NMLPhil Quotation System — Staff Manual</span><span>8</span></div>
 </div>
@@ -871,6 +1637,51 @@
     <span class="callout-icon">ℹ️</span>
     <div>Staff can still add custom service lines to individual quote items (using "+ Add Service" on the item) even if a service is not in the catalogue. The catalogue is used for suggestions and pre-filling the fee field.</div>
   </div>
+
+  <div class="screenshot">
+    <div class="sc-bar">
+      <div class="sc-dot" style="background:#ef4444;"></div>
+      <div class="sc-dot" style="background:#f59e0b;"></div>
+      <div class="sc-dot" style="background:#22c55e;"></div>
+      <div class="sc-url">nmlquotationsystem.vercel.app/#/manage-services</div>
+    </div>
+    <div class="sc-shell">
+      <div class="sc-nav">
+        <div class="sc-nav-brand">🔬 NMLPhil</div>
+        <div class="sc-nav-item">📊 Dashboard</div>
+        <div class="sc-nav-item">📋 Active Quotes</div>
+        <div class="sc-nav-sep">Admin Only</div>
+        <div class="sc-nav-item">👥 Manage Staff</div>
+        <div class="sc-nav-item">🏢 Manage Labs</div>
+        <div class="sc-nav-item act">⚙️ Manage Services</div>
+      </div>
+      <div class="sc-main">
+        <div class="sc-topbar"><span style="font-weight:800;color:#1e3a8a;font-size:8.5pt;">Calibration Service Catalogue</span><span style="font-size:7pt;color:#6b7280;">Read-only · Edit via Supabase Dashboard</span></div>
+        <!-- Mass Standards group -->
+        <div class="sc-card" style="padding:0;overflow:hidden;margin-bottom:5px;">
+          <div style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:4px 8px;font-weight:800;font-size:8pt;">Mass Standards</div>
+          <div style="padding:5px 8px;font-size:7.5pt;">
+            <div style="font-weight:700;color:#374151;margin-bottom:2px;border-bottom:1px solid #f3f4f6;padding-bottom:2px;">Weights</div>
+            <div style="color:#6b7280;padding-left:4px;margin-bottom:1px;">• Single Load Calibration (0–220 g) — min. fee ₱ 1,200.00</div>
+            <div style="color:#6b7280;padding-left:4px;">• Multiple Load Calibration (0–220 g) — min. fee ₱ 2,200.00</div>
+            <div style="font-weight:700;color:#374151;margin:4px 0 2px;border-bottom:1px solid #f3f4f6;padding-bottom:2px;">Free Nominal Test Weights</div>
+            <div style="color:#6b7280;padding-left:4px;margin-bottom:1px;">• Calibration, Class F1 (0–1 kg) — min. fee ₱ 1,800.00</div>
+            <div style="color:#6b7280;padding-left:4px;">• Calibration, Class F2 (0–1 kg) — min. fee ₱ 1,400.00</div>
+          </div>
+        </div>
+        <!-- Temperature group -->
+        <div class="sc-card" style="padding:0;overflow:hidden;">
+          <div style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:4px 8px;font-weight:800;font-size:8pt;">Temperature</div>
+          <div style="padding:5px 8px;font-size:7.5pt;">
+            <div style="font-weight:700;color:#374151;margin-bottom:2px;border-bottom:1px solid #f3f4f6;padding-bottom:2px;">Thermometers</div>
+            <div style="color:#6b7280;padding-left:4px;margin-bottom:1px;">• Liquid-in-Glass Thermometer (–10 to 110 °C) — min. fee ₱ 950.00</div>
+            <div style="color:#6b7280;padding-left:4px;">• Digital Thermometer (0 to 100 °C) — min. fee ₱ 1,100.00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="sc-caption">Figure 10.1 — Manage Services (Admin only). Services are grouped by Calibration Type (blue header) and Sample Type with minimum fees displayed. The catalogue is read-only in the UI; changes require Supabase Dashboard access.</p>
 
   <!-- 11. Reports -->
   <div class="section-header" style="margin-top:6mm;"><span class="sec-num">11</span><h2>Reports</h2></div>

@@ -1,0 +1,43 @@
+const CACHE = 'nml-shell-v2';
+const SHELL = ['/', '/index.html', '/offline.html', '/manifest.webmanifest', '/styles/tailwind.css', '/styles/styles.css', '/icons/nml-app-192.png', '/icons/nml-app-512.png', '/icons/nml-app-maskable-192.png', '/icons/nml-app-maskable-512.png', '/icons/apple-touch-icon-180.png'];
+const OPTIONAL = [
+    '/initial-services-data.js',
+    ...['admin-dashboard', 'app', 'auth', 'chatbot', 'config', 'customer-dashboard', 'db', 'drive', 'email', 'equipment', 'printing', 'quote-details', 'quote-draft', 'quote-form', 'quote-readiness', 'router', 'services-brochure', 'services-crud', 'staff-management', 'state', 'ui-helpers'].map(name => `/js/${name}.js`),
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm',
+    'https://cdnjs.cloudflare.com/ajax/libs/uuid/8.3.2/uuid.min.js'
+];
+
+self.addEventListener('install', event => {
+    event.waitUntil(caches.open(CACHE).then(async cache => {
+        await cache.addAll(SHELL);
+        await Promise.allSettled(OPTIONAL.map(url => cache.add(url)));
+    }));
+});
+
+self.addEventListener('activate', event => {
+    event.waitUntil(Promise.all([
+        caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))),
+        self.clients.claim()
+    ]));
+});
+
+self.addEventListener('fetch', event => {
+    const request = event.request;
+    if (request.method !== 'GET') return;
+    const url = new URL(request.url);
+    if (request.mode === 'navigate') {
+        event.respondWith(fetch(request).catch(async () =>
+            (await caches.match('/index.html')) || (await caches.match('/offline.html'))));
+        return;
+    }
+    const staticLocal = url.origin === self.location.origin && !url.pathname.startsWith('/api/');
+    const staticCdn = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com'].includes(url.hostname);
+    if (!staticLocal && !staticCdn) return; // Never cache Supabase data or customer uploads.
+    event.respondWith(fetch(request).then(response => {
+        if (response.ok || response.type === 'opaque') {
+            const copy = response.clone();
+            event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, copy)));
+        }
+        return response;
+    }).catch(async () => (await caches.match(request, { ignoreSearch: true })) || Response.error()));
+});

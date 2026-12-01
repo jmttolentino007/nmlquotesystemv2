@@ -6,9 +6,24 @@ import { router } from './router.js';
 import { sendQuoteReadyNotificationEmail, sendChatMessageNotification, sendChatReminderEmail, sendAnalystBatchNotification, addLogEntry, sendEmailViaGAS } from './email.js';
 import { uploadFileToDrive } from './drive.js';
 import { generateQuotePDF } from './printing.js';
+import { isItemReady, isQuoteReady, statusAfterEquipmentChange } from './quote-readiness.js';
 
 const MASS_NOMINAL_TYPES = ['Free Nominal Test Weights', 'Test Weight'];
 const needsNominal = (svc) => svc.laboratory === 'Mass Standards' && MASS_NOMINAL_TYPES.includes(svc.sampleType);
+
+function getPendingAnalystItemMap(equipment) {
+    const map = {};
+    equipment.forEach(item => {
+        if (isItemReady(item)) return;
+        const pendingServices = (item.services || []).filter(service => !service.isReady && service.serviceOffered !== false);
+        getAssignedStaffArray(item).forEach(email => {
+            const lab = state.staffList?.[email.toLowerCase()];
+            if (lab && item.services?.length && !pendingServices.some(service => (service.laboratory || item.laboratory) === lab)) return;
+            (map[email] ||= []).push(item.name || 'Unnamed Item');
+        });
+    });
+    return map;
+}
 
 // ============================================================================
 // LOAD QUOTE DETAILS (sets up real-time listener)
@@ -38,9 +53,12 @@ export function loadQuoteDetails(quoteId) {
         renderQuoteDetails(quoteId, quoteData);
 
         // Check for success message flag
-        if (sessionStorage.getItem('showSuccessMessage') === 'true') {
+        const submitMessage = sessionStorage.getItem('showSuccessMessage');
+        if (submitMessage === 'true' || submitMessage === 'emailFailed') {
             sessionStorage.removeItem('showSuccessMessage');
-            showAlert('Your quotation request has been submitted successfully! We will review it and get back to you.', 'Request Submitted!');
+            showAlert(submitMessage === 'emailFailed'
+                ? 'Your quotation request was saved, but the confirmation email could not be sent. You can view the request here.'
+                : 'Your quotation request has been submitted successfully! We will review it and get back to you.', 'Request Submitted!');
         }
     });
 }
@@ -73,15 +91,18 @@ export function renderQuoteDetails(quoteId, quoteData) {
 
     const status = quoteData.status || 'New Request';
     const isLocked = status === 'Completed' || status === 'Canceled';
-    const showPricing = isStaff || status === 'Completed';
+    const validUntil = quoteData.validUntil || '';
+    const todayLocal = new Date();
+    const todayDate = `${todayLocal.getFullYear()}-${String(todayLocal.getMonth() + 1).padStart(2, '0')}-${String(todayLocal.getDate()).padStart(2, '0')}`;
+    const validityText = validUntil ? new Date(`${validUntil}T00:00:00`).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+    const isExpired = status === 'Completed' && validUntil && validUntil < todayDate;
+    const revisionSourceId = (quoteData.logs || []).find(log => log.action?.startsWith('Revised from completed quotation '))?.action?.slice('Revised from completed quotation '.length);
+    const showPricing = isStaff || status === 'Completed' || Boolean(revisionSourceId);
     const equipment = quoteData.equipment || [];
     const messages = quoteData.messages || [];
     const logs = quoteData.logs || [];
 
-    const allItemsReady = equipment.length > 0 && equipment.every(item =>
-        item.isReady || item.isNotOffered ||
-        (item.services && item.services.length > 0 && item.services.every(s => s.isReady || s.serviceOffered === false))
-    );
+    const allItemsReady = isQuoteReady(equipment);
 
     const emailAlreadySent = Array.isArray(logs) && logs.some(log => log.action === 'Email sent to customer successfully.');
 
@@ -94,14 +115,8 @@ export function renderQuoteDetails(quoteId, quoteData) {
     });
     const hasUnreadByCustomer = hasUnreadMain || hasUnreadItem;
 
-    // Build analyst → item names map (deduplicated) for batch notification banner
-    const analystItemMap = {};
-    equipment.forEach(item => {
-        getAssignedStaffArray(item).forEach(email => {
-            if (!analystItemMap[email]) analystItemMap[email] = [];
-            analystItemMap[email].push(item.name || 'Unnamed Item');
-        });
-    });
+    // Only analysts with unfinished assigned work are offered a notification.
+    const analystItemMap = getPendingAnalystItemMap(equipment);
     const assignedAnalysts = Object.keys(analystItemMap);
 
     // Status badge styling
@@ -118,6 +133,7 @@ export function renderQuoteDetails(quoteId, quoteData) {
     // Calculate total
     let totalPrice = 0;
     equipment.forEach(item => {
+        if (item.isNotOffered) return;
         (item.services || []).forEach(svc => {
             if (svc.serviceOffered !== false) {
                 totalPrice += (svc.price || 0) * (svc.quantity || 1);
@@ -148,6 +164,7 @@ export function renderQuoteDetails(quoteId, quoteData) {
         const optionsHtml = statuses.map(s => {
             let disabledAttr = '';
             if (s === 'Completed') disabledAttr = completedDisabled || completedArchiverDisabled;
+            if (s === 'Quote Ready' && !allItemsReady) disabledAttr = completedDisabled;
             if (s === 'Canceled') disabledAttr = canceledDisabled;
             return `<option value="${s}" ${s === status ? 'selected' : ''} ${disabledAttr}>${s}</option>`;
         }).join('');
@@ -163,6 +180,12 @@ export function renderQuoteDetails(quoteId, quoteData) {
                         Save Status
                     </button>
                 </div>
+                ${(isArchiver || isAdmin) ? `<label for="valid-until-required-${quoteId}" class="mt-3 inline-flex items-center gap-2 text-sm font-medium text-gray-700">
+                    <input id="valid-until-required-${quoteId}" type="checkbox" ${quoteData.validityRequired !== false ? 'checked' : ''} onchange="document.getElementById('valid-until-${quoteId}').required=this.checked" class="rounded border-gray-300">
+                    Require a quotation validity date to complete
+                </label>
+                <label for="valid-until-${quoteId}" class="block mt-2 text-sm text-gray-700">Quotation valid until</label>
+                <input id="valid-until-${quoteId}" type="date" min="${todayDate}" value="${escapeHtml(validUntil)}" ${quoteData.validityRequired !== false ? 'required' : ''} class="mt-1 p-2 border border-gray-300 rounded-md text-sm">` : ''}
                 ${quoteData.cancellationReason ? `<p class="mt-2 text-sm text-red-600"><strong>Cancellation Reason:</strong> ${quoteData.cancellationReason}</p>` : ''}
             </div>`;
     }
@@ -193,6 +216,8 @@ export function renderQuoteDetails(quoteId, quoteData) {
                         </button>
                         <h1 class="text-2xl font-bold text-gray-900">Quote: <span class="font-mono text-blue-700">${quoteId}</span></h1>
                         <p class="text-gray-500 text-sm mt-1">Submitted: ${quoteData.createdAt ? quoteData.createdAt.toDate().toLocaleString() : 'N/A'}</p>
+                        ${status === 'Completed' ? `<p class="text-sm mt-1 ${isExpired ? 'text-red-700 font-semibold' : 'text-gray-600'}">${validUntil ? `Quotation ${isExpired ? 'expired' : 'valid until'}: ${escapeHtml(validityText)}` : 'Validity date not recorded'}</p>` : ''}
+                        ${revisionSourceId ? `<p class="text-sm text-blue-700 mt-1">Revised request based on <a class="underline" href="#/quote/${escapeHtml(revisionSourceId)}">${escapeHtml(revisionSourceId)}</a>. Copied prices await staff confirmation.</p>` : ''}
                     </div>
                     <div class="flex flex-col items-end gap-2">
                         <span class="px-4 py-2 rounded-full font-semibold border ${statusClass}">${status}</span>
@@ -222,8 +247,8 @@ export function renderQuoteDetails(quoteId, quoteData) {
             <div class="flex items-start gap-3 bg-indigo-50 border border-indigo-200 rounded-xl p-4 mb-4 text-sm text-indigo-900">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mt-0.5 shrink-0 text-indigo-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                 <div class="flex-1">
-                    <p class="font-semibold">Assigned analysts: ${assignedAnalysts.map(e => escapeHtml(e.split('@')[0])).join(', ')}</p>
-                    <p class="text-indigo-700 mt-0.5">Send one grouped email per analyst listing only their assigned items — no duplicate emails.</p>
+                    <p class="font-semibold">Analysts with pending items: ${assignedAnalysts.map(e => escapeHtml(e.split('@')[0])).join(', ')}</p>
+                    <p class="text-indigo-700 mt-0.5">Send one grouped email per analyst listing only their assigned items that are not ready.</p>
                 </div>
                 <button onclick="window.notifyAllAnalysts('${quoteId}')" class="flex-shrink-0 flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-3 rounded-md text-xs transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
@@ -275,7 +300,7 @@ export function renderQuoteDetails(quoteId, quoteData) {
             <!-- Equipment Items -->
             <div class="bg-white rounded-xl shadow-sm border p-6 mb-4">
                 <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-lg font-bold text-gray-800">Equipment Items</h2>
+                    <h2 class="text-lg font-bold text-gray-800">${quoteData.requestType === 'Reference Materials' ? 'Reference Materials' : 'Equipment Items'}</h2>
                     ${showPricing ? `<div class="text-right">
                         <p class="text-sm text-gray-500">Estimated Total</p>
                         <p class="text-2xl font-bold text-green-700">₱ ${totalPrice.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
@@ -284,10 +309,7 @@ export function renderQuoteDetails(quoteId, quoteData) {
 
                 ${(() => {
                     const total = equipment.length;
-                    const ready = equipment.filter(item =>
-                        item.isReady || item.isNotOffered ||
-                        (item.services && item.services.length > 0 && item.services.every(s => s.isReady || s.serviceOffered === false))
-                    ).length;
+                    const ready = equipment.filter(isItemReady).length;
                     const pct = total > 0 ? Math.round((ready / total) * 100) : 0;
                     const barColor = pct === 100 ? 'bg-green-500' : pct >= 50 ? 'bg-blue-500' : 'bg-yellow-400';
                     return `
@@ -304,23 +326,27 @@ export function renderQuoteDetails(quoteId, quoteData) {
 
                 ${(() => {
                     if (!showPricing) return '';
-                    const readyItems = equipment.filter(item =>
-                        item.isReady || item.isNotOffered ||
-                        (item.services && item.services.length > 0 && item.services.every(s => s.isReady || s.serviceOffered === false))
-                    );
+                    const readyItems = equipment.filter(isItemReady);
                     if (readyItems.length === 0) return '';
 
                     let readyTotal = 0;
                     const itemRows = readyItems.map(item => {
-                        const offeredServices = (item.services || []).filter(s => s.serviceOffered !== false);
+                        const offeredServices = item.isNotOffered ? [] : (item.services || []).filter(s => s.serviceOffered !== false);
                         let itemSubtotal = 0;
 
                         const svcRows = offeredServices.map(s => {
                             const lineTotal = (s.price || 0) * (s.quantity || 1);
                             const onsiteFee = s.isOnsite ? (s.onsiteFee || 0) : 0;
                             itemSubtotal += lineTotal + onsiteFee;
+                            const detailParts = [];
+                            if (s.range) detailParts.push(`Range / Calibration point: ${escapeHtml(s.range)}`);
+                            if (s.sampleType && MASS_NOMINAL_TYPES.includes(s.sampleType) && s.nominalValue) detailParts.push(`Nominal: ${escapeHtml(s.nominalValue)}`);
+                            if (s.method) detailParts.push(`Method: ${escapeHtml(s.method)}`);
                             const svcLine = `<div class="flex justify-between text-xs text-gray-600 py-0.5 pl-3">
-                                <span>${escapeHtml(s.serviceName || '')}${s.quantity > 1 ? ` × ${s.quantity}` : ''}</span>
+                                <span>
+                                    <span>${escapeHtml(s.serviceName || '')}${s.quantity > 1 ? ` × ${s.quantity}` : ''}</span>
+                                    ${detailParts.length > 0 ? `<span class="block text-blue-700">${detailParts.join(' | ')}</span>` : ''}
+                                </span>
                                 <span class="font-mono">₱${lineTotal.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span>
                             </div>`;
                             const onsiteLine = (s.isOnsite && onsiteFee) ? `<div class="flex justify-between text-xs text-amber-700 py-0.5 pl-3 italic">
@@ -398,6 +424,10 @@ export function renderQuoteDetails(quoteId, quoteData) {
 
             <!-- Action Buttons -->
             <div class="flex justify-end gap-3 mt-4 flex-wrap">
+                ${!isStaff && status === 'Completed' && quoteData.creatorId === state.currentUser?.uid ? `
+                <button onclick="window.startQuoteRevision('${quoteId}')" class="font-bold py-2 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white">
+                    Request a Revised Quote
+                </button>` : ''}
                 ${isStaff ? `
                 <button onclick="window.handleSendCompletionEmail('${quoteId}')" ${status !== 'Completed' ? `disabled title="Status must be set to 'Completed' before sending the email."` : ''} class="flex items-center gap-2 font-bold py-2 px-4 rounded-lg border transition-colors ${status === 'Completed' ? 'bg-green-600 hover:bg-green-700 text-white border-green-600' : 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'}">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
@@ -433,6 +463,7 @@ export function renderQuoteDetails(quoteId, quoteData) {
                             </div>
                             <div style="text-align: right;">
                                 <p style="font-weight: bold; margin:0;">Quotation Number: ${quoteId}</p>
+                                ${validUntil ? `<p style="margin:4px 0 0;font-size:11px;">Valid until: ${escapeHtml(validityText)}</p>` : ''}
                                 <div id="qrcode-container-print" style="margin-top: 0.5rem; display: flex; justify-content: flex-end;"></div>
                             </div>
                         </div>
@@ -457,7 +488,7 @@ export function renderQuoteDetails(quoteId, quoteData) {
 
                         <!-- Equipment Table -->
                         <div class="print-table-wrapper" style="overflow-x: auto; margin-bottom: 1rem;">
-                            <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                            <table class="quotation-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
                                 <thead style="background-color: #e5e7eb;">
                                     <tr>
                                         <th style="border: 1px solid #000; padding: 6px 8px; text-align: left;">Service</th>
@@ -469,58 +500,73 @@ export function renderQuoteDetails(quoteId, quoteData) {
                                 </thead>
                                 <tbody>
                                     ${equipment.map(item => {
-                                        const itemHeader = `<tr style="background-color: #f3f4f6; font-weight: bold;">
+                                        const itemServices = item.services || [];
+                                        const onsiteServices = item.isNotOffered ? [] : itemServices.filter(s => s.isOnsite && s.onsiteFee);
+                                        const remarkRows = 1 + (item.isNotOffered ? 1 : itemServices.length) + onsiteServices.length;
+                                        const itemHeader = `<tr class="pdf-equipment-header" style="background-color: #f3f4f6; font-weight: bold;">
                                             <td colspan="4" style="border: 1px solid #000; padding: 6px 8px;">
-                                                ${item.name || ''}
-                                                <span style="font-size:11px; font-weight:normal;"> — Make: ${item.make || '-'}, Model: ${item.model || '-'}, SN/ID: ${item.sn || item.id_no || '-'}</span>
-                                                ${item.isSuspended ? '<div style="color:#92400e;font-size:10px;font-weight:bold;margin-top:3px;">&#9888; Service Temporarily Suspended</div>' : ''}
+                                                ${escapeHtml(item.name || '')}
+                                                ${item.requestType === 'Reference Materials'
+                                                    ? '<span style="font-size:11px; font-weight:normal;"> — Metrology in Chemistry · Reference Materials</span>'
+                                                    : `<span style="font-size:11px; font-weight:normal;"> — Make: ${escapeHtml(item.make || '-')}, Model: ${escapeHtml(item.model || '-')}, SN/ID: ${escapeHtml(item.sn || item.id_no || '-')}</span>`}
+                                                 ${item.isNotOffered ? '<div style="color:#b91c1c;font-size:10px;font-weight:bold;margin-top:3px;">Not Offered by NML</div>' : ''}
+                                                 ${item.isSuspended ? '<div style="color:#92400e;font-size:10px;font-weight:bold;margin-top:3px;">&#9888; Service Temporarily Suspended</div>' : ''}
                                             </td>
-                                            <td style="border: 1px solid #000; padding: 6px 8px; font-size: 11px; font-weight: normal; vertical-align: top;">${item.staffRemarks || ''}</td>
+                                            <td rowspan="${remarkRows}" style="border: 1px solid #000; padding: 6px 8px; font-size: 11px; font-weight: normal; vertical-align: top; background-color: #fff;">${escapeHtml(item.staffRemarks || '').replace(/\n/g, '<br>')}</td>
                                         </tr>`;
-                                        const serviceRows = (item.services || []).map((s) => {
-                                            if (s.serviceOffered === false) return `<tr><td colspan="5" style="border:1px solid #000; padding:5px 8px; color:#888; font-style:italic;">• ${s.serviceName}: Not Offered</td></tr>`;
+                                        const serviceRows = item.isNotOffered
+                                            ? `<tr class="pdf-service-row"><td colspan="4" style="border:1px solid #000; padding:5px 8px; color:#b91c1c; font-style:italic;">Requested item/service: Not Offered</td></tr>`
+                                            : itemServices.map((s) => {
+                                            const serviceName = escapeHtml(item.requestType === 'Reference Materials' ? 'Reference Material' : (s.serviceName || 'Service'));
+                                            const range = escapeHtml(s.range || '');
+                                            if (s.serviceOffered === false) return `<tr class="pdf-service-row"><td colspan="4" style="border:1px solid #000; padding:5px 8px; color:#888; font-style:italic;">• ${serviceName}${range ? ` — ${range}` : ''}: Not Offered</td></tr>`;
                                             const qty = s.quantity || 1;
                                             const unitPrice = s.price || 0;
                                             const lineTotal = (unitPrice * qty);
-                                            const nominalPart = (s.sampleType && MASS_NOMINAL_TYPES.includes(s.sampleType) && s.nominalValue) ? ` <span style="font-size:10px;color:#555;">[Nominal: ${s.nominalValue}]</span>` : '';
-                                            const remarks = s.isOnsite && s.onsiteFee ? `On-site fee: ₱${Number(s.onsiteFee).toLocaleString('en-PH', {minimumFractionDigits: 2})}` : '';
-                                            return `<tr>
-                                                <td style="border: 1px solid #000; padding: 5px 8px; padding-left: 16px;">• ${s.serviceName}${nominalPart}</td>
+                                            const detailParts = [];
+                                            if (range) detailParts.push(`<strong>${s.sampleType === 'Reference Materials' ? 'Package' : 'Range / Calibration point'}:</strong> ${range}`);
+                                            if (s.sampleType && MASS_NOMINAL_TYPES.includes(s.sampleType) && s.nominalValue) detailParts.push(`<strong>Nominal:</strong> ${escapeHtml(s.nominalValue)}`);
+                                            if (s.method) detailParts.push(`<strong>Method:</strong> ${escapeHtml(s.method)}`);
+                                            const serviceDetails = detailParts.length > 0
+                                                ? `<div style="font-size:10px;color:#1f4e79;margin-top:2px;">${detailParts.join(' &nbsp;|&nbsp; ')}</div>`
+                                                : '';
+                                            return `<tr class="pdf-service-row">
+                                                <td style="border: 1px solid #000; padding: 5px 8px; padding-left: 16px;">• ${serviceName}${serviceDetails}</td>
                                                 <td style="border: 1px solid #000; padding: 5px 8px; text-align: center;">${qty}</td>
                                                 <td style="border: 1px solid #000; padding: 5px 8px; text-align: right;">${unitPrice.toLocaleString('en-PH', {minimumFractionDigits: 2})}</td>
                                                 <td style="border: 1px solid #000; padding: 5px 8px; text-align: right;">${lineTotal.toLocaleString('en-PH', {minimumFractionDigits: 2})}</td>
-                                                <td style="border: 1px solid #000; padding: 5px 8px; font-size: 11px;">${remarks}</td>
                                             </tr>`;
-                                        }).join('');
+                                            }).join('');
                                         // Add onsite fee breakdown row per service
-                                        const onsiteRows = (item.services || []).filter(s => s.isOnsite && s.onsiteFee).map(s => {
-                                            return `<tr style="background-color: #fef9c3;">
-                                                <td colspan="2" style="border: 1px solid #000; padding: 5px 8px; font-style: italic; font-size: 11px;">On-site Fee (${s.serviceName})</td>
+                                        const onsiteRows = onsiteServices.map(s => {
+                                            return `<tr class="pdf-service-row" style="background-color: #fef9c3;">
+                                                <td colspan="2" style="border: 1px solid #000; padding: 5px 8px; font-style: italic; font-size: 11px;">On-site Fee (${escapeHtml(s.serviceName || 'Service')})</td>
                                                 <td style="border: 1px solid #000; padding: 5px 8px; text-align: right; font-size: 11px;">—</td>
                                                 <td style="border: 1px solid #000; padding: 5px 8px; text-align: right; font-weight: bold;">₱${Number(s.onsiteFee).toLocaleString('en-PH', {minimumFractionDigits: 2})}</td>
-                                                <td style="border: 1px solid #000; padding: 5px 8px; font-size: 11px;"></td>
                                             </tr>`;
                                         }).join('');
                                         return itemHeader + serviceRows + onsiteRows;
                                     }).join('')}
-                                    <tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="pdf-grand-total">
                                         <td colspan="3" style="border: 1px solid #000; padding: 6px 8px; text-align: right; font-weight: bold;">GRAND TOTAL</td>
                                         <td style="border: 1px solid #000; padding: 6px 8px; text-align: right; font-weight: bold;">₱ ${totalPrice.toLocaleString('en-PH', {minimumFractionDigits: 2})}</td>
                                         <td style="border: 1px solid #000;"></td>
                                     </tr>
-                                </tbody>
+                                </tfoot>
                             </table>
                         </div>
 
                         <!-- Footer message -->
-                        <div style="margin-top: 1rem; margin-bottom: 2rem; text-align: justify;">
+                        <div class="quotation-terms" style="margin-top: 1rem; margin-bottom: 2rem; text-align: justify;">
                             <p style="margin:0 0 6px; font-style: italic;">*The quotation provided in the table is based on customer-declared information and is subject to change after sample validation by NML staff.</p>
                             <p style="margin:0 0 6px;">Please be reminded that full payment is required prior to rendering of services. This includes service fees as well as surcharge and mobilization fee in case of on-site services.</p>
                             <p style="margin:0 0 6px;">Payments can be made in the form of cash or check. Please make check payment payable to: ITDI or INDUSTRIAL TECHNOLOGY DEVELOPMENT INSTITUTE. For Government Offices/Agencies, please make payment directly thru National Treasury for deposit to ITDI-BTR Account No. 3402-2870-11, and request for immediate issuance of Official Receipt by presenting a validated LDDAP-ADA. As National Government Agency, ITDI is not subject to Expanded Withholding Tax pursuant to section 2.57.5 of BIR Revenue Regulation No. 2-98.</p>
                             <p style="margin:0 0 6px;">If a Statement of Account is required prior to payment, proceed to Accounting Section of the Financial Management Division (FMD) - ITDI to secure it, otherwise proceed to the ITDI Cashier for full payment of fees.</p>
                             <p style="margin:0 0 6px;">Refund of fees is not allowed. Legal basis is Article VI, Sec 29 of the 1987 Constitution: "No money shall be paid out of the treasury except in pursuance of an appropriation made by law."</p>
                             <p style="margin:0 0 6px;">For more information, you may reach us at +632 8683 7750 to 69 extensions 2238 / 2272 or email us at metrology@itdi.dost.gov.ph or visit our Facebook page ITDI – National Metrology Division (http://facebook.com/PhilippineMetrology) from time to time for further announcement / updates.</p>
-                            <p style="margin:0 0 6px;">For detailed pricing information, please refer to the ITDI Citizen's Charter which can also be accessed and downloaded at https://itdi.dost.gov.ph/images/CitizenCharter/ITDICC03262025.pdf, specifically pages 57 to 113 or scan QR code:</p>
+                            <p style="margin:0 0 6px;">For detailed pricing information, please refer to the ITDI Citizen's Charter, which can be accessed and downloaded at https://itdi.dost.gov.ph/wp-content/uploads/2026/08/ITDI_CC_03262026.pdf, specifically pages 56 to 114, or scan the QR code:</p>
                             <div style="margin: 0 0 12px 0; text-align: center;">
                                 <img src="./qrcodecc.png" alt="Citizen's Charter QR Code" style="width: 120px; height: 120px; display: inline-block;" onerror="this.style.display='none'">
                             </div>
@@ -602,20 +648,23 @@ function buildEquipmentHtml(quoteId, equipment, isStaff, isAdmin, isLocked, item
     const renderedItems = equipment.map((item, index) => {
         const assignedStaff = getAssignedStaffArray(item);
         const itemLabs = getItemLabs(item);
-        const isItemReady = item.isReady || item.isNotOffered || (item.services && item.services.length > 0 && item.services.every(s => s.isReady || s.serviceOffered === false));
+        const itemReady = isItemReady(item);
         const accentColor = hasMultipleItems ? itemAccentColors[index % itemAccentColors.length] : null;
         const itemMsgs = itemMessages[item.id] || [];
         const itemChatHtml = buildItemChatHtml(quoteId, item.id, itemMsgs, isLocked, accentColor);
 
         const services = item.services || [];
-        const itemTotal = services.reduce((sum, s) => {
+        const itemTotal = item.isNotOffered ? 0 : services.reduce((sum, s) => {
             if (s.serviceOffered === false) return sum;
             return sum + (s.price || 0) * (s.quantity || 1) + (s.isOnsite ? (s.onsiteFee || 0) : 0);
         }, 0);
 
         const buildServiceRow = (svc) => {
-            const isNotOffered = svc.serviceOffered === false;
+            const isNotOffered = item.isNotOffered || svc.serviceOffered === false;
             const rowClass = isNotOffered ? 'opacity-50 line-through' : '';
+            const serviceTitle = item.requestType === 'Reference Materials' ? 'Reference Material' : (svc.serviceName || '');
+            const serviceRange = item.requestType === 'Reference Materials' && svc.range
+                ? `Package: ${escapeHtml(svc.range)}` : escapeHtml(svc.range || '');
 
             // Nominal Value field for Mass Standards-specific sample types
             const showNominal = needsNominal(svc);
@@ -664,10 +713,10 @@ function buildEquipmentHtml(quoteId, equipment, isStaff, isAdmin, isLocked, item
             return `
                 <div class="text-sm py-1 border-b last:border-0 ${rowClass}">
                     <div class="flex justify-between items-start">
-                        <span class="font-medium">${escapeHtml(svc.serviceName || '')}</span>
-                        ${showPricing ? `<span class="text-gray-600 font-mono text-xs">₱${((svc.price || 0) * (svc.quantity || 1)).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span>` : ''}
+                        <span class="font-medium">${escapeHtml(serviceTitle)}</span>
+                        ${showPricing ? `<span class="text-gray-600 font-mono text-xs">₱${(isNotOffered ? 0 : (svc.price || 0) * (svc.quantity || 1)).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span>` : ''}
                     </div>
-                    <div class="text-gray-400 text-xs">${escapeHtml(svc.range || '')}${nominalHtml}${svc.method ? ` | ${escapeHtml(svc.method)}` : ''} | Qty: ${svc.quantity || 1}</div>
+                    <div class="text-gray-400 text-xs">${serviceRange}${nominalHtml}${svc.method ? ` | ${escapeHtml(svc.method)}` : ''} | Qty: ${svc.quantity || 1}</div>
                     ${isNotOffered ? '<span class="text-xs text-red-500 font-medium">Service Not Offered</span>' : ''}
                     ${svc.isReady ? '<span class="text-xs text-green-600 font-medium">✓ Ready</span>' : ''}
                     ${staffControls}
@@ -689,9 +738,8 @@ function buildEquipmentHtml(quoteId, equipment, isStaff, isAdmin, isLocked, item
             svcByLab.forEach((svcs, lab) => {
                 const lc = lab ? getLabColor(lab) : { bg: 'bg-gray-100', text: 'text-gray-600' };
                 const allLabReady = svcs.every(s => s.isReady || s.serviceOffered === false);
-                const labJson = JSON.stringify(lab);
-                const labReadyBtn = (isStaff && !isLocked) ? `
-                    <button onclick="window.markLabReady('${quoteId}', '${item.id}', ${labJson}, ${!allLabReady})"
+                const labReadyBtn = (isStaff && !isLocked && !item.isNotOffered) ? `
+                    <button data-lab="${escapeHtml(lab)}" onclick="window.markLabReady('${quoteId}', '${item.id}', this.dataset.lab, ${!allLabReady})"
                         class="ml-auto text-xs font-bold py-0.5 px-2 rounded border transition-colors ${allLabReady ? 'bg-green-100 text-green-700 border-green-300' : 'bg-gray-100 text-gray-600 border-gray-300'}">
                         ${allLabReady ? '✓ Not Ready' : 'Mark Ready'}
                     </button>` : '';
@@ -731,20 +779,24 @@ function buildEquipmentHtml(quoteId, equipment, isStaff, isAdmin, isLocked, item
                         </select>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        ${!isMultiLab ? `
-                        <button onclick="${!markReadyDisabled ? `window.toggleItemReady('${quoteId}', '${item.id}', ${!item.isReady})` : ''}"
+                        ${!isMultiLab && !item.isNotOffered ? `
+                        <button onclick="${!markReadyDisabled ? `window.toggleItemReady('${quoteId}', '${item.id}', ${!itemReady})` : ''}"
                             ${markReadyDisabled ? 'disabled title="Add services before marking ready"' : ''}
-                            class="text-xs font-bold py-1 px-3 rounded-full border transition-colors ${item.isReady ? 'bg-green-100 text-green-700 border-green-300' : markReadyDisabled ? 'bg-gray-50 text-gray-300 border-gray-200 cursor-not-allowed' : 'bg-gray-100 text-gray-600 border-gray-300'}">
-                            ${item.isReady ? '✓ Mark Not Ready' : 'Mark Ready'}
+                            class="text-xs font-bold py-1 px-3 rounded-full border transition-colors ${itemReady ? 'bg-green-100 text-green-700 border-green-300' : markReadyDisabled ? 'bg-gray-50 text-gray-300 border-gray-200 cursor-not-allowed' : 'bg-gray-100 text-gray-600 border-gray-300'}">
+                            ${itemReady ? '✓ Mark Not Ready' : 'Mark Ready'}
                         </button>` : ''}
-                        <button onclick="window.toggleItemSuspended('${quoteId}', '${item.id}', ${!item.isSuspended})"
+                        ${!item.isNotOffered ? `<button onclick="window.toggleItemSuspended('${quoteId}', '${item.id}', ${!item.isSuspended})"
                             class="text-xs font-bold py-1 px-3 rounded-full border transition-colors ${item.isSuspended ? 'bg-amber-100 text-amber-700 border-amber-300' : 'bg-gray-100 text-gray-600 border-gray-300'}">
                             ${item.isSuspended ? '⚠ Resume Service' : 'Temporarily Suspend'}
+                        </button>` : ''}
+                        <button onclick="window.toggleItemNotOffered('${quoteId}', '${item.id}', ${!item.isNotOffered})"
+                            class="text-xs font-bold py-1 px-3 rounded-full border transition-colors ${item.isNotOffered ? 'bg-red-100 text-red-700 border-red-300' : 'bg-white text-red-600 border-red-300 hover:bg-red-50'}">
+                            ${item.isNotOffered ? 'Restore Item' : 'Not Offered'}
                         </button>
-                        ${!isItemReady ? `
-                        <button onclick="window.openEditItemModal('${quoteId}', '${item.id}')" class="text-xs font-bold py-1 px-3 rounded-full border bg-blue-50 text-blue-700 border-blue-300 transition-colors">
+                        ${!itemReady ? `
+                        ${item.requestType !== 'Reference Materials' ? `<button onclick="window.openEditItemModal('${quoteId}', '${item.id}')" class="text-xs font-bold py-1 px-3 rounded-full border bg-blue-50 text-blue-700 border-blue-300 transition-colors">
                             Edit Details
-                        </button>
+                        </button>` : ''}
                         <button onclick="window.openQuoteAddServiceModal('${quoteId}', '${item.id}')" class="text-xs font-bold py-1 px-3 rounded-full border bg-purple-50 text-purple-700 border-purple-300 transition-colors">
                             + Add Service
                         </button>
@@ -776,7 +828,7 @@ function buildEquipmentHtml(quoteId, equipment, isStaff, isAdmin, isLocked, item
         }).join('');
 
         const itemHtml = `
-            <div class="border rounded-lg mb-3 overflow-hidden ${accentColor ? `border-l-4 ${accentColor.borderClass}` : ''} ${isItemReady ? 'border-green-300 bg-green-50' : 'border-gray-200 bg-white'}">
+            <div class="border rounded-lg mb-3 overflow-hidden ${accentColor ? `border-l-4 ${accentColor.borderClass}` : ''} ${item.isNotOffered ? 'border-red-300 bg-red-50' : itemReady ? 'border-green-300 bg-green-50' : 'border-gray-200 bg-white'}">
                 <div class="flex">
                     <div class="flex-1 p-4 min-w-0">
                         <div class="flex justify-between items-start mb-2">
@@ -791,10 +843,12 @@ function buildEquipmentHtml(quoteId, equipment, isStaff, isAdmin, isLocked, item
                             </div>
                             <div class="text-right flex flex-col items-end gap-1">
                                 ${accentColor ? `<span class="text-xs font-bold px-2 py-0.5 rounded-full border ${accentColor.badgeClass}">Item #${index + 1} of ${equipment.length}</span>` : ''}
-                                ${isItemReady ? '<span class="text-xs font-bold text-green-700 bg-green-100 border border-green-300 px-2 py-0.5 rounded-full">Ready</span>' : ''}
+                                ${item.isNotOffered
+                                    ? '<span class="text-xs font-bold text-red-700 bg-red-100 border border-red-300 px-2 py-0.5 rounded-full">Not Offered</span>'
+                                    : itemReady ? '<span class="text-xs font-bold text-green-700 bg-green-100 border border-green-300 px-2 py-0.5 rounded-full">Ready</span>' : ''}
                                 ${showPricing ? `<p class="text-sm font-bold text-gray-800">₱${itemTotal.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</p>` : ''}
-                                ${!isStaff && !isLocked && !isItemReady ? `
-                                    <button onclick="window.openEditItemModal('${quoteId}', '${item.id}')" class="text-xs font-bold py-0.5 px-2 rounded border bg-blue-50 text-blue-600 border-blue-300 hover:bg-blue-100 transition-colors mt-1">Edit Details</button>
+                                ${!isStaff && !isLocked && !itemReady ? `
+                                    ${item.requestType !== 'Reference Materials' ? `<button onclick="window.openEditItemModal('${quoteId}', '${item.id}')" class="text-xs font-bold py-0.5 px-2 rounded border bg-blue-50 text-blue-600 border-blue-300 hover:bg-blue-100 transition-colors mt-1">Edit Details</button>` : ''}
                                     <button onclick="window.deleteCustomerItem('${quoteId}', '${item.id}')" class="text-xs font-bold py-0.5 px-2 rounded border bg-red-50 text-red-600 border-red-300 hover:bg-red-100 transition-colors mt-1">Remove</button>
                                 ` : ''}
                             </div>
@@ -823,6 +877,10 @@ function buildEquipmentHtml(quoteId, equipment, isStaff, isAdmin, isLocked, item
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                             </svg>
                             Service Temporarily Suspended
+                        </div>` : ''}
+                        ${item.isNotOffered ? `
+                        <div class="flex items-center gap-2 mb-2 text-xs font-semibold text-red-800 bg-red-100 border border-red-300 rounded px-2 py-1.5">
+                            Requested item or service is not offered by NML.
                         </div>` : ''}
                         ${item.staffRemarks ? `
                         <div class="mb-2 text-xs bg-blue-50 border border-blue-200 rounded px-2 py-1.5">
@@ -991,6 +1049,8 @@ export async function updateStatus(quoteId) {
     const dropdown = document.getElementById(`status-dropdown-${quoteId}`);
     if (!dropdown) return;
     const newStatus = dropdown.value;
+    const validUntil = document.getElementById(`valid-until-${quoteId}`)?.value || '';
+    const validityRequired = document.getElementById(`valid-until-required-${quoteId}`)?.checked ?? true;
 
     if (!state.currentUser) {
         showAlert("You must be signed in to update the status.", "Authentication Required");
@@ -1001,6 +1061,26 @@ export async function updateStatus(quoteId) {
     if ((newStatus === 'Completed' || newStatus === 'Canceled') && !state.isAdmin && !state.isArchiver) {
         showAlert("Only an Admin or Archiver can set this status.", "Permission Denied");
         return;
+    }
+
+    if (newStatus === 'Completed' && validityRequired) {
+        const now = new Date();
+        const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(validUntil) || validUntil < today) {
+            showAlert('Choose a validity date of today or later, or uncheck the requirement to complete without one.', 'Validity Date Required');
+            document.getElementById(`valid-until-${quoteId}`)?.focus();
+            return;
+        }
+    }
+
+    if (newStatus === 'Completed' && validUntil) {
+        const now = new Date();
+        const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(validUntil) || validUntil < today) {
+            showAlert('The quotation validity date must be today or later.', 'Invalid Validity Date');
+            document.getElementById(`valid-until-${quoteId}`)?.focus();
+            return;
+        }
     }
 
     if (newStatus === 'Canceled') {
@@ -1030,19 +1110,16 @@ export async function updateStatus(quoteId) {
         if (!docSnap.exists()) throw new Error("Quote not found.");
         const quoteData = docSnap.data();
 
-        if (newStatus === 'Completed') {
-            const allReady = (quoteData.equipment || []).every(item =>
-                item.isReady || item.isNotOffered ||
-                (item.services && item.services.length > 0 && item.services.every(s => s.isReady || s.serviceOffered === false))
-            );
-            if (!allReady) {
-                showAlert("All items must be marked 'Ready' before completing the quote.", "Cannot Complete");
+        if (newStatus === 'Completed' || newStatus === 'Quote Ready') {
+            if (!isQuoteReady(quoteData.equipment || [])) {
+                showAlert("All items must be marked 'Ready' before setting this status.", "Cannot Update Status");
                 return;
             }
         }
 
         await updateDoc(docRef, {
             status: newStatus,
+            ...(newStatus === 'Completed' ? { validUntil: validUntil || null, validityRequired } : {}),
             updatedAt: serverTimestamp(),
             logs: arrayUnion({ action: `Status changed to ${newStatus}`, user: state.currentUser.displayName || state.currentUser.email, timestamp: new Date() })
         });
@@ -1157,18 +1234,11 @@ export async function notifyAllAnalysts(quoteId) {
         if (!docSnap.exists()) return;
         const quoteData = docSnap.data();
 
-        // Build analyst → item names map
-        const analystItemMap = {};
-        (quoteData.equipment || []).forEach(item => {
-            getAssignedStaffArray(item).forEach(email => {
-                if (!analystItemMap[email]) analystItemMap[email] = [];
-                analystItemMap[email].push(item.name || 'Unnamed Item');
-            });
-        });
+        const analystItemMap = getPendingAnalystItemMap(quoteData.equipment || []);
 
         const analysts = Object.keys(analystItemMap);
         if (analysts.length === 0) {
-            showAlert('No analysts are assigned to items in this quote.', 'No Assignments');
+            showAlert('No assigned analysts have items that are not ready.', 'Nothing to Notify');
             return;
         }
 
@@ -1277,21 +1347,18 @@ export async function toggleItemReady(quoteId, itemId, isReady) {
             if (idx === -1) throw new Error("Item not found.");
             
             const item = equipment[idx];
-            equipment[idx] = { ...item, isReady, readyBy: isReady ? (state.currentUser?.displayName || state.currentUser?.email) : '', readyAt: isReady ? new Date() : null };
+            const readyBy = isReady ? (state.currentUser?.displayName || state.currentUser?.email) : '';
+            const readyAt = isReady ? new Date() : null;
+            equipment[idx] = {
+                ...item, isReady, readyBy, readyAt,
+                services: (item.services || []).map(service => service.serviceOffered === false
+                    ? service
+                    : { ...service, isReady, readyBy, readyAt })
+            };
             
             let updates = { equipment, updatedAt: serverTimestamp() };
             
-            // Check if all items are now ready
-            if (isReady) {
-                const allReady = equipment.every(item => 
-                    item.isReady || item.isNotOffered || 
-                    (item.services && item.services.length > 0 && item.services.every(s => s.isReady || s.serviceOffered === false))
-                );
-                
-                if (allReady && data.status !== 'Quote Ready' && data.status !== 'Completed' && data.status !== 'Canceled') {
-                    updates.status = 'Quote Ready';
-                }
-            }
+            updates.status = statusAfterEquipmentChange(data.status, equipment);
 
             await transaction.update(docRef, updates);
         });
@@ -1370,9 +1437,9 @@ export async function updateServicePrice(quoteId, itemId, serviceId, newPrice) {
             const data = docSnap.data();
             const equipment = data.equipment.map(item => {
                 if (item.id !== itemId) return item;
-                return { ...item, services: item.services.map(s => s.id === serviceId ? { ...s, price } : s) };
+                return { ...item, isReady: false, services: item.services.map(s => s.id === serviceId ? { ...s, price, isReady: false } : s) };
             });
-            await transaction.update(docRef, { equipment, updatedAt: serverTimestamp() });
+            await transaction.update(docRef, { equipment, status: statusAfterEquipmentChange(data.status, equipment), updatedAt: serverTimestamp() });
         });
     } catch (error) {
         showAlert("Failed to update price. Please try again.");
@@ -1390,9 +1457,9 @@ export async function updateServiceQuantity(quoteId, itemId, serviceId, newQty) 
             const data = docSnap.data();
             const equipment = data.equipment.map(item => {
                 if (item.id !== itemId) return item;
-                return { ...item, services: item.services.map(s => s.id === serviceId ? { ...s, quantity } : s) };
+                return { ...item, isReady: false, services: item.services.map(s => s.id === serviceId ? { ...s, quantity, isReady: false } : s) };
             });
-            await transaction.update(docRef, { equipment, updatedAt: serverTimestamp() });
+            await transaction.update(docRef, { equipment, status: statusAfterEquipmentChange(data.status, equipment), updatedAt: serverTimestamp() });
         });
     } catch (error) {
         showAlert("Failed to update quantity. Please try again.");
@@ -1409,9 +1476,9 @@ export async function toggleServiceOffered(quoteId, itemId, serviceId, notOffere
             const data = docSnap.data();
             const equipment = data.equipment.map(item => {
                 if (item.id !== itemId) return item;
-                return { ...item, services: item.services.map(s => s.id === serviceId ? { ...s, serviceOffered: !notOffered } : s) };
+                return { ...item, isReady: false, services: item.services.map(s => s.id === serviceId ? { ...s, serviceOffered: !notOffered, isReady: false } : s) };
             });
-            await transaction.update(docRef, { equipment, updatedAt: serverTimestamp() });
+            await transaction.update(docRef, { equipment, status: statusAfterEquipmentChange(data.status, equipment), updatedAt: serverTimestamp() });
         });
     } catch (error) {
         showAlert("Failed to update service. Please try again.");
@@ -1433,14 +1500,15 @@ export async function toggleOnsiteFee(quoteId, itemId, serviceId, isOnsite) {
                     if (item.id !== itemId) return item;
                     return {
                         ...item,
+                        isReady: false,
                         isOnsite: false,
                         onsiteFee: 0,
                         onsiteDays: 0,
                         within50km: null,
-                        services: item.services.map(s => s.id === serviceId ? { ...s, isOnsite: false, onsiteFee: 0 } : s)
+                        services: item.services.map(s => s.id === serviceId ? { ...s, isOnsite: false, onsiteFee: 0, isReady: false } : s)
                     };
                 });
-                await transaction.update(docRef, { equipment, updatedAt: serverTimestamp() });
+                await transaction.update(docRef, { equipment, status: statusAfterEquipmentChange(data.status, equipment), updatedAt: serverTimestamp() });
             });
         } catch (error) {
             showAlert("Failed to remove on-site fee. Please try again.");
@@ -1479,9 +1547,9 @@ export async function updateOnsiteFee(quoteId, itemId, serviceId, fee) {
             const data = docSnap.data();
             const equipment = data.equipment.map(item => {
                 if (item.id !== itemId) return item;
-                return { ...item, services: item.services.map(s => s.id === serviceId ? { ...s, onsiteFee } : s) };
+                return { ...item, isReady: false, services: item.services.map(s => s.id === serviceId ? { ...s, onsiteFee, isReady: false } : s) };
             });
-            await transaction.update(docRef, { equipment, updatedAt: serverTimestamp() });
+            await transaction.update(docRef, { equipment, status: statusAfterEquipmentChange(data.status, equipment), updatedAt: serverTimestamp() });
         });
     } catch (error) {
         showAlert("Failed to update on-site fee. Please try again.");
@@ -1523,11 +1591,12 @@ export async function deleteServiceFromItem(quoteId, itemId, serviceId) {
 
         const equipment = equipmentBefore.map(item => {
             if (item.id !== itemId) return item;
-            return { ...item, services: (item.services || []).filter(s => s.id !== serviceId) };
+            return { ...item, isReady: false, services: (item.services || []).filter(s => s.id !== serviceId) };
         });
 
         await updateDoc(docRef, {
             equipment,
+            status: statusAfterEquipmentChange(data.status, equipment),
             updatedAt: serverTimestamp(),
             logs: arrayUnion({ action: 'Service deleted from equipment item', user: state.currentUser?.email || 'Staff', timestamp: new Date().toISOString() })
         });
@@ -1554,7 +1623,7 @@ export async function deleteEquipmentItem(quoteId, itemId) {
             if (!docSnap.exists()) throw new Error("Quote not found.");
             const data = docSnap.data();
             const equipment = data.equipment.filter(item => item.id !== itemId);
-            await transaction.update(docRef, { equipment, updatedAt: serverTimestamp(),
+            await transaction.update(docRef, { equipment, status: statusAfterEquipmentChange(data.status, equipment), updatedAt: serverTimestamp(),
                 logs: arrayUnion({ action: 'Equipment item deleted by Admin', user: state.currentUser?.email || 'Admin', timestamp: new Date() })
             });
         });
@@ -1586,8 +1655,18 @@ export function openEditItemModal(quoteId, itemId) {
         setVal('edit-item-idNumber', item.id_no);
         setVal('edit-item-notes', item.notes);
         setVal('edit-item-remarks', item.remarks);
-        setVal('edit-item-imageUrl', item.imageUrl);
         setVal('edit-item-quantity', item.quantity || 1);
+        const currentImages = document.getElementById('edit-item-current-images');
+        if (currentImages) {
+            const urls = Array.isArray(item.imageUrls) && item.imageUrls.length ? item.imageUrls : (item.imageUrl ? [item.imageUrl] : []);
+            currentImages.innerHTML = urls.filter(isSafeImageUrl).map(url =>
+                `<img src="${escapeHtml(url)}" alt="Current equipment image" class="h-16 w-16 object-cover rounded-md border">`
+            ).join('') || '<span class="text-xs text-gray-400">No current images</span>';
+        }
+        const imageInput = document.getElementById('edit-item-images');
+        if (imageInput) imageInput.value = '';
+        const imagePreview = document.getElementById('edit-item-image-preview');
+        if (imagePreview) imagePreview.innerHTML = '';
         modal.classList.remove('hidden');
     });
 }
@@ -1669,6 +1748,7 @@ export async function handleSendCompletionEmail(quoteId) {
         const htmlBody = `
             <p>Dear ${quoteData.customerName},</p>
             <p>Your quotation <strong>${quoteId}</strong> has been finalized.</p>
+            ${quoteData.validUntil ? `<p>This quotation is valid until <strong>${escapeHtml(new Date(`${quoteData.validUntil}T00:00:00`).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' }))}</strong>.</p>` : ''}
             <p>You may now view and print your official quotation from the system.</p>
             ${onsiteHtml}
             <p><a href="${window.location.origin}${window.location.pathname}#/quote/${quoteId}">View & Print Quotation</a></p>
@@ -1841,15 +1921,16 @@ export async function saveEditService() {
                 if (item.id !== itemId) return item;
                 return {
                     ...item,
+                    isReady: false,
                     services: item.services.map(s => {
                         if (s.id !== serviceId) return s;
-                        const updated = { ...s, serviceName: name, range, method };
+                        const updated = { ...s, serviceName: name, range, method, isReady: false };
                         if (showNominal) updated.nominalValue = nominalValue;
                         return updated;
                     })
                 };
             });
-            await transaction.update(docRef, { equipment, updatedAt: serverTimestamp() });
+            await transaction.update(docRef, { equipment, status: statusAfterEquipmentChange(data.status, equipment), updatedAt: serverTimestamp() });
         });
     } catch (error) {
         showAlert('Failed to update service: ' + error.message);
@@ -1935,11 +2016,12 @@ export function initQuoteAddServiceModal() {
                     const data = docSnap.data();
                     const equipment = data.equipment.map(item =>
                         item.id === itemId
-                            ? { ...item, services: [...(item.services || []), ...newServices] }
+                            ? { ...item, isReady: false, services: [...(item.services || []), ...newServices] }
                             : item
                     );
                     await transaction.update(docRef, {
                         equipment,
+                        status: statusAfterEquipmentChange(data.status, equipment),
                         updatedAt: serverTimestamp(),
                         logs: arrayUnion({ action: `Added ${newServices.length} service variant(s) of "${sampleName}" to item`, user: state.currentUser?.displayName || state.currentUser?.email || 'Staff', timestamp: new Date() })
                     });
@@ -1962,11 +2044,12 @@ export function initQuoteAddServiceModal() {
                 const data = docSnap.data();
                 const equipment = data.equipment.map(item =>
                     item.id === itemId
-                        ? { ...item, services: [...(item.services || []), newService] }
+                        ? { ...item, isReady: false, services: [...(item.services || []), newService] }
                         : item
                 );
                 await transaction.update(docRef, {
                     equipment,
+                    status: statusAfterEquipmentChange(data.status, equipment),
                     updatedAt: serverTimestamp(),
                     logs: arrayUnion({ action: `Added service "${newService.serviceName}" to item`, user: state.currentUser?.displayName || state.currentUser?.email || 'Staff', timestamp: new Date() })
                 });
@@ -2022,14 +2105,15 @@ export function initOnsiteFeeModal() {
                     if (item.id !== itemId) return item;
                     return {
                         ...item,
+                        isReady: false,
                         isOnsite: true,
                         onsiteFee,
                         onsiteDays: days,
                         within50km,
-                        services: item.services.map(s => s.id === serviceId ? { ...s, isOnsite: true, onsiteFee } : s)
+                        services: item.services.map(s => s.id === serviceId ? { ...s, isOnsite: true, onsiteFee, isReady: false } : s)
                     };
                 });
-                await transaction.update(docRef, { equipment, updatedAt: serverTimestamp() });
+                await transaction.update(docRef, { equipment, status: statusAfterEquipmentChange(data.status, equipment), updatedAt: serverTimestamp() });
             });
             await addLogEntry(quoteId, `set on-site fee to ₱${onsiteFee.toLocaleString()} (${days} day/s, ${within50km ? 'within' : 'beyond'} 50km).`);
         } catch (error) {
@@ -2153,8 +2237,11 @@ export async function handleCustomerAddItem() {
             const docSnap = await transaction.get(docRef);
             if (!docSnap.exists()) throw new Error('Quote not found.');
             const data = docSnap.data();
+            if (data.creatorId !== state.currentUser?.uid || ['Completed', 'Canceled'].includes(data.status)) throw new Error('This quotation cannot be edited.');
+            const equipment = [...(data.equipment || []), newItem];
             await transaction.update(docRef, {
-                equipment: [...(data.equipment || []), newItem],
+                equipment,
+                status: statusAfterEquipmentChange(data.status, equipment),
                 updatedAt: serverTimestamp(),
                 logs: arrayUnion({ action: `Customer added equipment item: "${name}"`, user: state.currentUser?.displayName || state.currentUser?.email || 'Customer', timestamp: new Date() })
             });
@@ -2182,11 +2269,14 @@ export async function deleteCustomerItem(quoteId, itemId) {
             const docSnap = await transaction.get(docRef);
             if (!docSnap.exists()) throw new Error('Quote not found.');
             const data = docSnap.data();
+            if (data.creatorId !== state.currentUser?.uid || ['Completed', 'Canceled'].includes(data.status)) throw new Error('This quotation cannot be edited.');
             const item = (data.equipment || []).find(i => i.id === itemId);
             if (!item) throw new Error('Item not found.');
             if (item.isReady) throw new Error('This item has been marked ready by staff and cannot be removed.');
+            const equipment = data.equipment.filter(i => i.id !== itemId);
             await transaction.update(docRef, {
-                equipment: data.equipment.filter(i => i.id !== itemId),
+                equipment,
+                status: statusAfterEquipmentChange(data.status, equipment),
                 updatedAt: serverTimestamp(),
                 logs: arrayUnion({ action: `Customer removed equipment item: "${item.name}"`, user: state.currentUser?.displayName || state.currentUser?.email || 'Customer', timestamp: new Date() })
             });
@@ -2328,6 +2418,51 @@ export async function toggleItemSuspended(quoteId, itemId, isSuspended) {
     }
 }
 
+export async function toggleItemNotOffered(quoteId, itemId, isNotOffered) {
+    if (!state.isStaffUser) return;
+    if (isNotOffered) {
+        const confirmed = await showConfirm(
+            'Mark this entire item as Not Offered? All of its service charges will be excluded. Add a customer-visible remark explaining why.',
+            'Mark Item Not Offered'
+        );
+        if (!confirmed) return;
+    }
+
+    showSpinner(true, isNotOffered ? 'Marking item as not offered...' : 'Restoring item...');
+    try {
+        const docRef = doc(db, `artifacts/${state.appId}/public/data/quotations`, quoteId);
+        await runTransaction(db, async (transaction) => {
+            const docSnap = await transaction.get(docRef);
+            if (!docSnap.exists()) throw new Error('Quote not found.');
+            const data = docSnap.data();
+            const equipment = (data.equipment || []).map(item => item.id === itemId
+                ? {
+                    ...item, isNotOffered, isReady: false, readyBy: '', readyAt: null,
+                    isSuspended: isNotOffered ? false : item.isSuspended,
+                    services: (item.services || []).map(service => ({ ...service, isReady: false, readyBy: '', readyAt: null }))
+                }
+                : item);
+            if (!equipment.some(item => item.id === itemId)) throw new Error('Item not found.');
+
+            const updates = {
+                equipment,
+                updatedAt: serverTimestamp(),
+                logs: arrayUnion({
+                    action: `${isNotOffered ? 'Marked' : 'Restored'} item ${isNotOffered ? 'as Not Offered' : 'from Not Offered'}.`,
+                    user: state.currentUser?.email || 'Staff',
+                    timestamp: new Date()
+                })
+            };
+            updates.status = statusAfterEquipmentChange(data.status, equipment);
+            await transaction.update(docRef, updates);
+        });
+    } catch (error) {
+        showAlert('Failed to update the item. Please try again.');
+    } finally {
+        showSpinner(false);
+    }
+}
+
 export async function updateItemStaffRemarks(quoteId, itemId, remarks) {
     try {
         const docRef = doc(db, `artifacts/${state.appId}/public/data/quotations`, quoteId);
@@ -2344,6 +2479,7 @@ export async function updateItemStaffRemarks(quoteId, itemId, remarks) {
 }
 
 export async function markLabReady(quoteId, itemId, labName, ready) {
+    if (!state.isStaffUser) return;
     showSpinner(true, ready ? 'Marking lab ready...' : 'Unmarking lab ready...');
     try {
         const docRef = doc(db, `artifacts/${state.appId}/public/data/quotations`, quoteId);
@@ -2360,17 +2496,9 @@ export async function markLabReady(quoteId, itemId, labName, ready) {
                     ? { ...svc, isReady: ready, readyBy: ready ? (state.currentUser?.email || 'Staff') : '', readyAt: ready ? new Date() : null }
                     : svc
             );
-            equipment[idx] = { ...item, services: updatedServices };
+            equipment[idx] = { ...item, isReady: false, services: updatedServices };
             let updates = { equipment, updatedAt: serverTimestamp() };
-            if (ready) {
-                const allReady = equipment.every(i =>
-                    i.isReady || i.isNotOffered ||
-                    (i.services && i.services.length > 0 && i.services.every(s => s.isReady || s.serviceOffered === false))
-                );
-                if (allReady && data.status !== 'Quote Ready' && data.status !== 'Completed' && data.status !== 'Canceled') {
-                    updates.status = 'Quote Ready';
-                }
-            }
+            updates.status = statusAfterEquipmentChange(data.status, equipment);
             await transaction.update(docRef, updates);
         });
         await addLogEntry(quoteId, `${ready ? 'marked' : 'unmarked'} ${labName} services as Ready.`);
@@ -2390,9 +2518,9 @@ export async function updateServiceField(quoteId, itemId, serviceId, field, valu
             const data = docSnap.data();
             const equipment = data.equipment.map(item => {
                 if (item.id !== itemId) return item;
-                return { ...item, services: item.services.map(s => s.id === serviceId ? { ...s, [field]: value } : s) };
+                return { ...item, isReady: false, services: item.services.map(s => s.id === serviceId ? { ...s, [field]: value, isReady: false } : s) };
             });
-            await transaction.update(docRef, { equipment, updatedAt: serverTimestamp() });
+            await transaction.update(docRef, { equipment, status: statusAfterEquipmentChange(data.status, equipment), updatedAt: serverTimestamp() });
         });
     } catch (error) {
         showAlert('Failed to save. Please try again.');
@@ -2436,6 +2564,7 @@ export function initQuoteDetailsGlobals() {
     window.saveCustomerInfo = saveCustomerInfo;
     window.cancelCustomerInfoEdit = cancelCustomerInfoEdit;
     window.toggleItemSuspended = toggleItemSuspended;
+    window.toggleItemNotOffered = toggleItemNotOffered;
     window.updateItemStaffRemarks = updateItemStaffRemarks;
     window.markLabReady = markLabReady;
     window.updateServiceField = updateServiceField;

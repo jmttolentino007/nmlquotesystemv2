@@ -1,0 +1,10 @@
+# PWA and quotation workflow setup
+
+These changes are local until the site and server-side components are deployed.
+
+1. In the Supabase SQL Editor, run `supabase-migrations/20261008_validity_audit.sql`. This adds `validUntil`, the per-quotation `validityRequired` setting, and a server-written audit trail for future changes; it cannot reconstruct past edits. The validity date is required by default, but an Admin or Archiver can uncheck the requirement when completing a quotation. The earlier `20261006_admin_delete_quotes.sql` migration is still required for the admin Delete Request action if it has not already been applied.
+2. Redeploy `public/` so the manifest, icons, service worker, draft UI, and validity display become available over HTTPS. A completed quotation now requires a staff-selected validity date. Existing completed quotations retain no validity date until staff sets one.
+3. Replace the Google Apps Script project's code with the updated `code.gs`. In Apps Script **Project Settings → Script Properties**, set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Keep the service-role key in Script Properties; never put it in browser JavaScript or a public repository. Run `installDailyAnalystReminderTrigger()` once from the script editor and authorize it. The job sends one digest per analyst at about 8 a.m. Manila time for assigned items still pending on requests at least 48 hours old. Apps Script time-driven triggers run within an approximate time window, not an exact minute.
+4. Test with a non-production account: save and restore a draft with a photo, complete a quotation with a validity date, check the PDF and activity log, and run `sendPendingAnalystReminders()` manually with test assignments before enabling the daily trigger for real staff.
+
+Drafts are stored in IndexedDB on the current device, keyed to the signed-in user. They include selected photo files and are not synchronized across devices. The PWA caches static app files, not Supabase quotation data or Cloudinary uploads. Live quotes, uploads, and submission still need a connection.

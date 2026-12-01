@@ -2,9 +2,9 @@ import {
   Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
   HeadingLevel, AlignmentType, WidthType, BorderStyle, ShadingType,
   PageNumber, NumberFormat, Header, Footer, PageBreak, TableOfContents,
-  convertInchesToTwip, convertMillimetersToTwip,
+  ImageRun, convertInchesToTwip, convertMillimetersToTwip,
 } from 'docx';
-import { writeFileSync } from 'fs';
+import { readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
@@ -12,8 +12,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 // ─── Colour palette ──────────────────────────────────────────────────────────
 const C = {
-  navy:   '1E3A8A',
-  blue:   '1D4ED8',
+  navy:   '58783F',
+  blue:   'AB5949',
   white:  'FFFFFF',
   gray50: 'F8FAFC',
   gray200:'E5E7EB',
@@ -40,7 +40,7 @@ const inch = convertInchesToTwip;
 function run(text, opts = {}) {
   return new TextRun({
     text,
-    font: 'Calibri',
+    font: 'Century Gothic',
     size: opts.size || 22,           // half-points (22 = 11pt)
     bold: opts.bold || false,
     italics: opts.italic || false,
@@ -67,6 +67,7 @@ function h1(text) {
   return para(
     [run(text, { bold: true, size: 28, color: C.white })],
     {
+      heading: HeadingLevel.HEADING_1,
       before: 120, after: 80,
       shading: { type: ShadingType.SOLID, color: C.navy, fill: C.navy },
       border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: C.blue } },
@@ -78,6 +79,7 @@ function h2(text, number) {
   return para(
     [run(`${number}.  ${text}`, { bold: true, size: 26, color: C.navy })],
     {
+      heading: HeadingLevel.HEADING_1,
       before: 200, after: 80,
       border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: C.blue } },
     }
@@ -87,7 +89,7 @@ function h2(text, number) {
 function h3(text) {
   return para(
     [run(text, { bold: true, size: 23, color: C.navy })],
-    { before: 160, after: 60,
+    { heading: HeadingLevel.HEADING_2, before: 160, after: 60,
       border: { left: { style: BorderStyle.SINGLE, size: 10, color: C.blue } },
       indent: 4 }
   );
@@ -96,7 +98,7 @@ function h3(text) {
 function h4(text) {
   return para(
     [run(text, { bold: true, size: 22, color: C.gray700 })],
-    { before: 120, after: 40 }
+    { heading: HeadingLevel.HEADING_3, before: 120, after: 40 }
   );
 }
 
@@ -199,15 +201,36 @@ function step(n, boldLabel, text) {
   );
 }
 
+function figure(filename, caption) {
+  const data = readFileSync(join(__dirname, 'public/screenshots', filename));
+  const sourceWidth = data.readUInt32BE(16);
+  const sourceHeight = data.readUInt32BE(20);
+  const width = 570;
+  const height = Math.round(width * sourceHeight / sourceWidth);
+  return [
+    para([new ImageRun({ data, transformation: { width, height }, type: 'png' })],
+      { align: AlignmentType.CENTER, before: 100, after: 40 }),
+    para([run(caption, { size: 18, italic: true, color: C.gray700 })],
+      { align: AlignmentType.CENTER, before: 0, after: 120 }),
+  ];
+}
+
 // ─── Document sections ───────────────────────────────────────────────────────
 const children = [
 
   // ══ COVER ══════════════════════════════════════════════════════════════════
+  para([
+    new ImageRun({ data: readFileSync(join(__dirname, 'public/nml.png')), transformation: { width: 105, height: 80 }, type: 'png' }),
+    run('        '),
+    new ImageRun({ data: readFileSync(join(__dirname, 'public/presentation/itdi.png')), transformation: { width: 70, height: 70 }, type: 'png' }),
+  ], { align: AlignmentType.CENTER, before: mm(18), after: 260 }),
   para([run('NMLPhil Online Quotation System', { bold: true, size: 56, color: C.navy })],
-    { align: AlignmentType.CENTER, before: mm(40), after: 200 }),
-  para([run('Comprehensive Staff Manual', { size: 32, color: C.gray700 })],
+    { align: AlignmentType.CENTER, before: 0, after: 200 }),
+  para([run('Staff Operations Manual', { size: 32, color: C.blue })],
     { align: AlignmentType.CENTER, before: 0, after: 80 }),
-  para([run('EDITION: JULY 2026  |  FOR INTERNAL USE ONLY', { size: 18, color: C.gray400 })],
+  para([run('A practical guide to quotation processing, administration, reporting, and support', { size: 20, color: C.gray700 })],
+    { align: AlignmentType.CENTER, before: 0, after: 120 }),
+  para([run('VERSION 2.1  |  SEPTEMBER 2026  |  INTERNAL USE ONLY', { bold: true, size: 18, color: C.navy })],
     { align: AlignmentType.CENTER, before: 0, after: 400 }),
   para([run('National Metrology Laboratory (NML)', { bold: true, size: 22, color: C.navy })],
     { align: AlignmentType.CENTER, before: 0, after: 40 }),
@@ -219,6 +242,28 @@ const children = [
     { align: AlignmentType.CENTER, before: 0, after: 40 }),
   para([run('metrology@itdi.dost.gov.ph  |  (02) 8683-7750 to 69 local 2272', { size: 22, color: C.gray700 })],
     { align: AlignmentType.CENTER, before: 0, after: 0 }),
+  pageBreak(),
+
+  // ══ FOREWORD AND DOCUMENT RESPONSIBILITY ══════════════════════════════════
+  h1('Foreword'),
+  body('The National Metrology Laboratory of the Philippines uses the NMLPhil Online Quotation System to receive, evaluate, price, issue, and retain customer requests for calibration-service quotations. This manual provides a common operating reference so authorised personnel can perform those activities consistently, securely, and with an auditable record.'),
+  body('The procedures describe the roles and controls available in the current release of the system. Staff should apply them together with approved NML policies, the current schedule of fees and charges, and instructions issued by the responsible laboratory section. Where an on-screen function or approved policy has changed, the current authorised instruction takes precedence and this manual should be reviewed.'),
+  body('Careful use of the system supports accurate quotations, timely customer communication, protection of account credentials, and traceability of staff actions.'),
+  spacer(100),
+  h3('Document Responsibility'),
+  table(
+    ['Document role', 'Responsibility'],
+    [34, 66],
+    [
+      ['Document owner', 'National Metrology Laboratory, Industrial Technology Development Institute, DOST'],
+      ['Document custodian', 'Designated NMLPhil system administrator'],
+      ['Intended users', 'Authorised NML staff, Archivers, and Administrators'],
+      ['Approval', 'Authorised NML approving official'],
+      ['Classification', 'Internal use only'],
+      ['Review trigger', 'Material workflow, role, security, fee, interface, or policy change'],
+    ]
+  ),
+  callout('ℹ️', 'Document control:', 'Names, signatures, approval dates, and the next review date should be entered by the document owner when this manual is formally issued.', C.blueBg, C.blueText),
   pageBreak(),
 
   // ══ TABLE OF CONTENTS ══════════════════════════════════════════════════════
@@ -241,12 +286,81 @@ const children = [
     ['14.', 'Activity Log'],
     ['15.', 'Profile & Password Management'],
     ['16.', 'Troubleshooting'],
-    ['17.', 'Quick Reference Card'],
+    ['', 'References'],
+    ['', 'Acknowledgements'],
+    ['Annex A.', 'Quick Reference Card'],
   ].map(([n, t]) => para(
     [run(n + '  ', { bold: true, size: 22, color: C.navy }), run(t, { size: 22 })],
     { before: 40, after: 40,
       border: { bottom: { style: BorderStyle.DOTTED, size: 2, color: C.gray200 } } }
   ))),
+  pageBreak(),
+
+  // ══ LISTS, SCOPE, ABBREVIATIONS, AND TERMINOLOGY ═══════════════════════════
+  h1('List of Tables'),
+  ...([
+    'Table 1. Staff roles and permissions',
+    'Table 2. Quote status workflow',
+    'Table 3. Staff portal navigation and role access',
+    'Table 4. Dashboard indicators',
+    'Table 5. Pricing controls',
+    'Table 6. Item readiness states',
+    'Table 7. Staff alert banners',
+    'Table 8. Key operating rules',
+    'Table 9. Sidebar route reference',
+    'Table 10. Contact and support reference',
+  ].map((text) => body(text))),
+  spacer(100),
+  h1('List of Figures'),
+  ...([
+    'Figure 3.1. Staff Portal access page',
+    'Figure 4.1. Staff Portal navigation',
+    'Figure 6.1. Active Quotes table',
+    'Figure 7.1. Quote Details page overview',
+    'Figure 7.1a. Customer Information section',
+    'Figure 7.2. Staff assignment controls',
+    'Figure 7.3. Service pricing controls',
+    'Figure 7.4. Item readiness states',
+    'Figure 7.5. Quote status update panel',
+    'Figure 7.6. Customer messaging section',
+    'Figure 7.8. Completion email and PDF controls',
+  ].map((text) => body(text))),
+  pageBreak(),
+
+  h1('Scope'),
+  body('This manual covers staff use and administration of the NMLPhil Online Quotation System, including access, roles, quote processing, equipment-item assignment, service pricing, status control, customer communication, archiving, reports, backups, feedback, audit logs, and profile management.'),
+  body('It applies to authorised NML personnel who use the staff portal. It does not replace technical calibration procedures, quality-system procedures, cybersecurity policies, records-retention requirements, or the approved schedule of fees and charges.'),
+  spacer(100),
+  h1('Abbreviations'),
+  table(
+    ['Abbreviation', 'Meaning'],
+    [28, 72],
+    [
+      ['CSV', 'Comma-separated values'],
+      ['DOST', 'Department of Science and Technology'],
+      ['ITDI', 'Industrial Technology Development Institute'],
+      ['NML', 'National Metrology Laboratory of the Philippines'],
+      ['PDF', 'Portable Document Format'],
+      ['RRU', 'Requests Receiving Unit'],
+      ['URL', 'Uniform Resource Locator'],
+    ]
+  ),
+  spacer(100),
+  h1('Terminologies'),
+  table(
+    ['Term', 'Definition'],
+    [30, 70],
+    [
+      ['Active quote', 'A quotation request that has not been archived and remains available for operational action.'],
+      ['Analyst', 'A staff member assigned to review, price, or otherwise act on an equipment item.'],
+      ['Archived quote', 'A completed or canceled quote moved out of the active work queue without deleting its record.'],
+      ['Equipment item', 'A customer-submitted instrument or artefact for which one or more calibration services are requested.'],
+      ['Laboratory section', 'The NML organisational unit responsible for a calibration service.'],
+      ['Quote Ready', 'The system status reached when all required equipment items or laboratory sections are marked Ready.'],
+      ['Ready', 'Confirmation that the responsible staff member has completed the required pricing review for an item or lab section.'],
+      ['Role', 'A permission grouping, such as Staff, Archiver, or Administrator, that controls available actions.'],
+    ]
+  ),
   pageBreak(),
 
   // ══ 1. OVERVIEW ════════════════════════════════════════════════════════════
@@ -284,6 +398,7 @@ const children = [
   // ══ 3. ACCESS ══════════════════════════════════════════════════════════════
   h2('Accessing the Staff Portal', 3),
   h3('3.1  First-Time Login'),
+  ...figure('sc_0.png', 'Figure 3.1. Staff Portal access page. Select Sign in with Email to open the secure authentication form.'),
   step(1, 'Open the system URL ', 'in your browser (Chrome or Edge recommended).'),
   step(2, 'Click the Staff Portal button ', 'on the home page, or navigate directly to #/admin-login.'),
   step(3, 'Enter your assigned staff email address ', 'and the temporary password provided by your Administrator.'),
@@ -300,6 +415,7 @@ const children = [
 
   // ══ 4. NAVIGATION ══════════════════════════════════════════════════════════
   h2('Staff Portal Navigation', 4),
+  ...figure('sc_1.png', 'Figure 4.1. Staff Portal after login. The sidebar contains the navigation links available to the signed-in role.'),
   body('Once logged in, the left sidebar provides access to all staff sections. The current section is highlighted in blue.'),
   spacer(40),
   table(
@@ -373,6 +489,7 @@ const children = [
   callout('ℹ️', 'Note:', 'The Dashboard counts all quotes (including archived) to give a complete historical picture. Active Quotes (sidebar → Active Quotes) shows only non-archived quotes for day-to-day work.', C.blueBg, C.blueText),
   spacer(60),
   h3('6.1  Viewing & Searching Quotes'),
+  ...figure('sc_2.png', 'Figure 6.1. Active Quotes table showing assignment, unread item-chat, and overdue indicators.'),
   body('The Active Quotes dashboard loads all non-archived quotes when you first visit. The table shows:'),
   spacer(40),
   table(
@@ -420,6 +537,7 @@ const children = [
 
   // ══ 7. QUOTE DETAILS ═══════════════════════════════════════════════════════
   h2('Quote Details Page', 7),
+  ...figure('sc_3.png', 'Figure 7.1. Quote Details page overview with customer information, equipment items, laboratory badges, and staff alerts.'),
   body('Click the View (eye) button on any dashboard row to open the Quote Details page. This is where all staff work on a quote happens.'),
   spacer(40),
   body('The page is divided into these sections (top to bottom):'),
@@ -435,6 +553,7 @@ const children = [
   callout('ℹ️', 'Real-time updates:', 'The Quote Details page updates in real time. If another staff member makes a change while you have the page open, your view will refresh automatically without needing to reload.', C.blueBg, C.blueText),
 
   h3('7.1a  Editing Customer Information'),
+  ...figure('sc_4.png', 'Figure 7.1a. Customer Information section and quote status controls.'),
   body('If a customer\'s details need to be corrected before sending the final quotation — for example, a misspelled name, wrong email address, or updated company — staff can edit the information directly from the Quote Details page.'),
   spacer(40),
   step(1, 'Open the quote and locate the Customer Information card near the top of the page.'),
@@ -446,7 +565,25 @@ const children = [
   callout('ℹ️', 'Note:', 'The Edit button is only visible to staff and is hidden once the quote is Completed or Canceled. Locked quotes cannot have customer details changed.', C.blueBg, C.blueText),
   spacer(60),
 
+  h3('7.1b  Staff Remarks (Visible to Customer & PDF)'),
+  body('Staff can add a customer-facing Remark to an equipment item. The remark is visible on the customer quote-details page and is printed in the Remarks column of the official PDF quotation. Use it for scope limitations, submission instructions, pricing assumptions, or other information the customer needs for that item.'),
+  step(1, 'Open the item and locate Staff Controls. ', ''),
+  step(2, 'Enter the text in “Remarks (visible to customer & on PDF)”. ', 'The field has an amber border to distinguish it from internal Staff Notes.'),
+  step(3, 'Click or tab away from the field. ', 'The value saves automatically and appears in a blue Remarks callout.'),
+  callout('⚠️', 'Customer-facing content:', 'Do not place internal pricing decisions, staff-to-staff notes, credentials, or cost justifications in Remarks. Use Staff Notes for internal information.', C.yellowBg, C.yellow),
+  spacer(60),
+
+  h3('7.1c  Temporarily Suspending a Service'),
+  body('Use temporary suspension when processing for an equipment item must be placed on hold because of missing samples, pending documents, scheduling constraints, or another temporary issue. The item stays in the quote and its fees remain in the total.'),
+  step(1, 'Open the item and select Temporarily Suspend. ', ''),
+  step(2, 'Confirm that the control changes to “Resume Service”. ', 'An amber suspension banner becomes visible to staff and the customer.'),
+  step(3, 'Add a customer-facing Remark when the reason should be explained. ', ''),
+  step(4, 'Select Resume Service when the hold is resolved. ', 'The banner is removed.'),
+  callout('ℹ️', 'Pricing is unchanged:', 'Suspension is a communication state, not a pricing exclusion. Use Not Offered when a service must be excluded from the quotation total.', C.blueBg, C.blueText),
+  spacer(60),
+
   h3('7.1  Assigning Staff to Items'),
+  ...figure('sc_5.png', 'Figure 7.2. Staff assignment controls and analyst notification action.'),
   body('Each equipment item can be assigned to one or more staff members. Assignment tracks which analyst is responsible for which piece of equipment.'),
   step(1, 'Open the Quote Details page ', 'and locate the equipment item.'),
   step(2, 'Click the Assign Staff dropdown ', 'under the item.'),
@@ -463,6 +600,7 @@ const children = [
   callout('💡', 'Tip:', 'If an item is assigned to you and not yet marked Ready, the dashboard shows a pulsing red dot next to the Quote ID and your quote will be promoted toward the top of the list.', C.purpleBg, C.purple),
 
   h3('7.2  Pricing Services'),
+  ...figure('sc_6.png', 'Figure 7.3. Service pricing controls for quantity, unit fee, laboratory section, and readiness.'),
   body('Services are the individual calibration tasks within an equipment item. Staff are responsible for confirming or overriding the listed fee and quantity.'),
   spacer(40),
   table(
@@ -481,6 +619,14 @@ const children = [
   spacer(80),
   callout('⚠️', 'Note:', 'Pricing controls are disabled once an item is marked Ready. To revise pricing, first unmark the item as Not Ready, make changes, then mark Ready again.', C.yellowBg, C.yellow),
 
+  h3('7.2a  Nominal Value for Mass Standards'),
+  body('Mass Standards services for Free Nominal Test Weights and Test Weight require a Nominal Value for each selected service line, such as 1 kg, 500 g, or 200 mg. The value identifies the weight denomination, appears on the item card, and is printed beside the service name in the PDF quotation.'),
+  step(1, 'Select Mass Standards as the Calibration Type. ', ''),
+  step(2, 'Select Free Nominal Test Weights or Test Weight as the Sample Type. ', ''),
+  step(3, 'Enter the Nominal Value for every selected row before adding the services. ', ''),
+  step(4, 'Review or edit the nominal value from the service row or Edit dialog. ', ''),
+  callout('🚨', 'Required field:', 'The system blocks submission when an applicable service row has no Nominal Value. Complete the highlighted field before continuing.', C.redBg, C.red),
+
   h3('7.3  On-Site Fees'),
   body('If a service will be performed at the customer\'s location, an additional mobilisation fee applies.'),
   step(1, 'Check the On-site checkbox ', 'next to the service line.'),
@@ -490,6 +636,7 @@ const children = [
   body('To remove an on-site fee, uncheck the On-site checkbox. All on-site data is cleared immediately.'),
 
   h3('7.4  Marking Items Ready'),
+  ...figure('sc_7.png', 'Figure 7.4. Equipment-item states before and after the item is marked Ready.'),
   step(1, 'Ensure at least one service ', 'has been added to the item (or the item is marked "Not Offered").'),
   step(2, 'Click Mark Ready. ', 'The item card turns green and shows "Ready".'),
   step(3, 'When the last item ', 'in the quote is marked Ready, the system automatically changes the status to Quote Ready.'),
@@ -508,6 +655,7 @@ const children = [
   pageBreak(),
 
   h3('7.5  Updating Quote Status'),
+  ...figure('sc_8.png', 'Figure 7.5. Quote status update panel and the all-items-ready prompt.'),
   step(1, 'Use the Update Status panel ', '(just below Customer Information) to select the new status.'),
   step(2, 'Click Save Status. ', ''),
   step(3, 'For Canceled: ', 'a prompt asks for a cancellation reason. This is saved and displayed permanently.'),
@@ -515,6 +663,7 @@ const children = [
   body('Every status change is recorded in the Activity Log with your name and a timestamp.'),
 
   h3('7.6  Messaging Customers & Chat Reminder'),
+  ...figure('sc_9.png', 'Figure 7.6. Customer messaging section and reminder alert.'),
   body('Use the Messages section at the bottom of the Quote Details page to communicate with the customer about the overall quote.'),
   bullet('Type your message in the text area and click Send.'),
   bullet('Customers receive an email notification when staff send a message.'),
@@ -541,6 +690,7 @@ const children = [
   callout('💡', 'Tip:', 'Use Item Chat to ask the customer for details about a specific piece of equipment (serial number, range, readings) without cluttering the main message thread.', C.purpleBg, C.purple),
 
   h3('7.8  Sending the Completion Email & PDF'),
+  ...figure('sc_10.png', 'Figure 7.8. Completion email and PDF download controls.'),
   step(1, 'Ensure all items are marked Ready ', 'and the status is Completed.'),
   step(2, 'Click the green Email Completed Quote button ', 'at the bottom of the page.'),
   step(3, 'The system generates a PDF ', 'and sends it to the customer\'s registered email via Google Apps Script.'),
@@ -598,6 +748,7 @@ const children = [
 
   // ══ 8. MANAGE STAFF ════════════════════════════════════════════════════════
   h2('Manage Staff', 8),
+  callout('NOTE', 'Administrator access required:', 'The supplied staff account does not have permission to open this page. No administrator-only screenshot is included; the instructions below follow the controls documented in the system.', C.blueBg, C.blueText),
   body('Available to Administrators only. Access via sidebar → Manage → Staff.'),
   h3('Adding a New Staff Member'),
   step(1, 'Enter the email address ', '(must be the same email they will use to sign in).'),
@@ -627,6 +778,7 @@ const children = [
 
   // ══ 10. MANAGE SERVICES ════════════════════════════════════════════════════
   h2('Manage Services', 10),
+  callout('NOTE', 'Administrator access required:', 'The supplied staff account does not have permission to open this page. No administrator-only screenshot is included; the instructions below follow the controls documented in the system.', C.blueBg, C.blueText),
   body('Available to Administrators only. Access via sidebar → Manage → Services. The Services Management page displays the full calibration service catalogue in a read-only grouped view, organised by Calibration Type → Sample Type → Service Name with minimum fee.'),
   body('The catalogue is loaded from the Supabase calibration_services database table. To add, edit, or delete services from the catalogue, direct database access is required via the Supabase Dashboard → Table Editor.'),
   spacer(40),
@@ -782,8 +934,19 @@ const children = [
   callout('ℹ️', 'Fix:', 'If it shows a rate-limit message, wait 30 seconds and try again. If it shows an API error, the Groq API key may have expired — contact the system administrator to update it.', C.blueBg, C.blueText),
   pageBreak(),
 
-  // ══ 17. QUICK REFERENCE ════════════════════════════════════════════════════
-  h2('Quick Reference Card', 17),
+  // ══ REFERENCES, ACKNOWLEDGEMENTS, AND ANNEX ════════════════════════════════
+  h1('References'),
+  body('1. National Metrology Laboratory, ITDI-DOST. NML Schedule of Fees and Charges, current approved edition.'),
+  body('2. NMLPhil Online Quotation System. Production staff interface, role configuration, status workflow, and activity-log records.'),
+  body('3. Applicable ITDI and NML policies on information security, records management, customer communication, and quality management.'),
+  body('4. National Metrology Laboratory of the Philippines. NML Guidance Document No. B-3, Version 1.0, May 2025. Used as the structural and visual reference for this manual.'),
+  spacer(120),
+  h1('Acknowledgements'),
+  body('This manual reflects the operational workflow implemented for NML staff and the interface guidance developed from system use, administrator review, and user feedback. Formal personal acknowledgements may be added by the document owner when the manual is approved for issue.'),
+  callout('ℹ️', 'Approval note:', 'No individual author, reviewer, or approving-official names have been inserted because confirmed names and signatures were not supplied.', C.blueBg, C.blueText),
+  pageBreak(),
+
+  h2('Quick Reference Card', 'Annex A'),
   h3('Daily Workflow Summary'),
   step(1, 'Open the Dashboard page ', '— review stat cards and overdue counts for a quick system overview. Then open Active Quotes and address overdue (⚠️) and assigned-to-me (🔴) items first.'),
   step(2, 'Open new requests ', '— change status to "Pending Pricing". Contact customer if more info is needed.'),
@@ -847,55 +1010,59 @@ const children = [
   callout('✅', 'Remember:', 'Every action you take in the system is logged in the Activity Log. Work carefully, communicate through the messaging features, and always verify the customer\'s email address before sending the completion notice.', C.greenBg, C.green),
   spacer(100),
   para(
-    [run('This document is for internal NML staff use only. Do not share outside the organisation.  |  NMLPhil Online Quotation System — Staff Manual — Edition July 2026  |  National Metrology Laboratory, ITDI, DOST', { size: 16, italic: true, color: C.gray400 })],
+    [run('This document is for internal NML staff use only. Do not share outside the organisation.  |  NMLPhil Online Quotation System — Staff Operations Manual — Version 2.1, September 2026  |  National Metrology Laboratory, ITDI, DOST', { size: 16, italic: true, color: C.gray400 })],
     { align: AlignmentType.CENTER, before: 80, after: 0 }
   ),
 ];
 
 // ─── Assemble document ───────────────────────────────────────────────────────
 const doc = new Document({
-  title: 'NMLPhil Online Quotation System — Staff Manual',
-  description: 'Comprehensive staff manual for the NMLPhil Online Quotation System',
-  creator: 'NMLPhil System',
+  title: 'NMLPhil Online Quotation System — Staff Operations Manual',
+  description: 'Internal staff operations manual for the NMLPhil Online Quotation System',
+  creator: 'National Metrology Laboratory, ITDI-DOST',
+  features: { updateFields: true },
   styles: {
     default: {
       document: {
-        run: { font: 'Calibri', size: 22 },
+        run: { font: 'Century Gothic', size: 22 },
         paragraph: { spacing: { line: 280 } },
       },
     },
   },
   sections: [{
     properties: {
+      titlePage: true,
       page: {
-        margin: { top: mm(19), bottom: mm(19), left: mm(19), right: mm(19) },
+        margin: { top: mm(25), bottom: mm(20), left: mm(20), right: mm(20) },
       },
     },
     headers: {
+      first: new Header({ children: [new Paragraph('')] }),
       default: new Header({
         children: [
           para(
             [
-              run('NMLPhil Online Quotation System  —  Staff Manual', { size: 18, color: C.gray400 }),
-              run('    |    ', { size: 18, color: C.gray200 }),
-              run('National Metrology Laboratory, ITDI', { size: 18, color: C.gray400 }),
+              run('NMLPhil Online Quotation System  |  Staff Operations Manual', { bold: true, size: 16, color: C.gray700 }),
+              run('    |    NML Staff Manual No. SM-QMS-01', { bold: true, size: 16, color: C.navy }),
             ],
             { after: 0, before: 0 }
           ),
+          para([run('Version 2.1 – September 2026', { bold: true, size: 16, color: C.navy })], { align: AlignmentType.RIGHT, after: 0, before: 0 }),
         ],
       }),
     },
     footers: {
+      first: new Footer({ children: [new Paragraph('')] }),
       default: new Footer({
         children: [
           new Paragraph({
             children: [
-              new TextRun({ text: 'Page ', font: 'Calibri', size: 18, color: C.gray400 }),
-              new TextRun({ children: [PageNumber.CURRENT], font: 'Calibri', size: 18, color: C.gray400 }),
-              new TextRun({ text: ' of ', font: 'Calibri', size: 18, color: C.gray400 }),
-              new TextRun({ children: [PageNumber.TOTAL_PAGES], font: 'Calibri', size: 18, color: C.gray400 }),
+              new TextRun({ text: 'INTERNAL USE ONLY   |   Page ', font: 'Century Gothic', bold: true, size: 18, color: C.blue }),
+              new TextRun({ children: [PageNumber.CURRENT], font: 'Century Gothic', size: 18, color: C.gray700 }),
+              new TextRun({ text: ' of ', font: 'Century Gothic', size: 18, color: C.gray700 }),
+              new TextRun({ children: [PageNumber.TOTAL_PAGES], font: 'Century Gothic', size: 18, color: C.gray700 }),
             ],
-            alignment: AlignmentType.RIGHT,
+            alignment: AlignmentType.CENTER,
             spacing: { before: 0, after: 0 },
           }),
         ],
@@ -906,6 +1073,6 @@ const doc = new Document({
 });
 
 const buffer = await Packer.toBuffer(doc);
-const outPath = join(__dirname, 'public/NMLPhil_Staff_Manual_v2.docx');
+const outPath = join(__dirname, 'public/NMLPhil_Staff_Manual_v2_enhanced.docx');
 writeFileSync(outPath, buffer);
 console.log('Done →', outPath);

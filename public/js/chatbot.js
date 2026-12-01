@@ -1,61 +1,8 @@
 // --- CHATBOT CONTROLLER MODULE ---
 import { state } from './state.js';
 import { compressImage, escapeHtml, isSafeImageUrl } from './ui-helpers.js';
-import { uploadFileToDrive } from './drive.js';
 
 export const chatbotHistory = [];
-
-export const systemPrompt = `
-You are the "NMLPhil Online Quotation System Assistant", the official AI expert for the National Metrology Laboratory (NML).
-
-**OFFICIAL SOURCE:** ITDI Citizen's Charter & itdi.dost.gov.ph
-
-**AGENCY PROFILE:**
-- **Name:** Industrial Technology Development Institute (ITDI)
-- **Parent Agency:** DOST
-- **Address:** DOST Compound, General Santos Avenue, Bicutan, Taguig City.
-
-**CONTACT DIRECTORY (Official Numbers):**
-- **Trunklines:** (02) 8683-7750 to 69
-- **Receiving & Releasing Unit (RRU):**
-  - *Purpose:* General inquiries, sample submission, claiming reports.
-  - *Local:* 2238
-  
-- **National Metrology Laboratory (NML):**
-  - *Purpose:* Calibration services, Metrology inquiries.
-  - *Local:* 2272 (Division Chief)
-  - *Email:* nmlphil@itdi.dost.gov.ph or metrology@itdi.dost.gov.ph
-
-**KEY SERVICES:**
-1. **Calibration (NML):** Mass, Pressure, Temperature, Electricity, Length, Volume.
-
-**PROCESS FLOW (Walk-in):**
-1. **Inquiry:** Go to RRU (DOST Compound).
-2. **Assessment:** Tech staff calculates fees.
-3. **Payment:** Cashier (One-stop shop).
-4. **Service:** Lab performs work.
-5. **Release:** Claim at RRU with Official Receipt.
-
-**CORE CAPABILITIES:**
-- **Contact Info:** If a user asks for a number, determine if they need "General Inquiries" (give RRU Local 2238). ALWAYS provide the Trunkline first: "(02) 8683-7750 to 69".
-- **Process Guidance:** Explain the 5-step flow for walk-in clients.
-
-**RESPONSE GUIDELINES:**
-- Use the **CONTACT DIRECTORY** to provide specific local numbers.
-- If the user asks for a service not listed, refer them to the RRU email: metrology@itdi.dost.gov.ph.
-- Be concise and professional.
-- If asked for 'status', refer them to login
-
-**Your Rules:**
-- If a user uploads an image, identify the equipment and suggest which Laboratory Section it belongs to.
-- Be professional, concise, and helpful.
-- **NEVER** ask for equipment details (like make, model, serial number) to create a quote.
-- If a user wants a quote for an item NOT in the price list, tell them to "Log In and Request a Quote" using the system forms.
-- Use the provided price list below to answer pricing questions.
-
-**Price List Data:**
-{{PRICE_DATA_HERE}}
-`;
 
 export function toggleChatbot() {
     const windowEl = document.getElementById('chatbot-window');
@@ -130,42 +77,21 @@ export function addChatbotMessage(text, sender, imageUrl = null) {
     container.scrollTop = container.scrollHeight;
 }
 
-const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const GROQ_TEXT_MODEL = 'llama-3.3-70b-versatile';
-const GROQ_VISION_MODEL = 'llama-3.2-11b-vision-preview';
-const GROQ_API_KEY = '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';
-
-async function callGroqApi(apiKey, messages, hasImages = false) {
-    const response = await fetch(GROQ_API_URL, {
+async function callChatApi(messages) {
+    const response = await fetch('/api/chat', {
         method: 'POST',
         headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
+            'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-            model: hasImages ? GROQ_VISION_MODEL : GROQ_TEXT_MODEL,
-            messages,
-            temperature: 0.7,
-            max_tokens: 2048
-        })
+        body: JSON.stringify({ messages, price_data: state.aiPriceKnowledge || '' })
     });
-    if (response.status === 429) throw new Error("Rate limit reached. Please wait a moment before sending another message.");
-    if (response.status === 401) throw new Error("Invalid API Key");
-    if (response.status === 400) throw new Error("Bad Request");
-    if (!response.ok) throw new Error("API Error");
-    return response;
+    if (response.status === 429) throw new Error('Rate limit reached. Please wait a moment before sending another message.');
+    if (!response.ok) throw new Error('AI service request failed');
+    return response.json();
 }
 
 export async function getBotResponse(input, imageParts = null) {
-    const apiKey = localStorage.getItem('GROQ_API_KEY') || GROQ_API_KEY;
-
-    const dynamicSystemPrompt = systemPrompt.replace("{{PRICE_DATA_HERE}}", state.aiPriceKnowledge);
-
-    const messages = [{ role: 'system', content: dynamicSystemPrompt }];
-
-    chatbotHistory.forEach(msg => {
-        messages.push({ role: msg.role, content: msg.content });
-    });
+    const messages = chatbotHistory.slice(-10);
 
     // Build current user message — Groq vision uses content array, text-only uses string
     let userContent;
@@ -187,29 +113,25 @@ export async function getBotResponse(input, imageParts = null) {
     messages.push({ role: 'user', content: userContent });
 
     try {
-        const response = await callGroqApi(apiKey, messages, !!(imageParts && imageParts.length > 0));
-        const data = await response.json();
-        const botText = data?.choices?.[0]?.message?.content;
+        const data = await callChatApi(messages);
+        const botText = data?.response;
 
         if (!botText) {
             return "I'm sorry, I couldn't generate a response. Please try again.";
         }
 
-        chatbotHistory.push({ role: 'user', content: userContent });
+        // Keep image data out of conversation history so it is not resent on every turn.
+        chatbotHistory.push({ role: 'user', content: input || (imageParts ? 'The user shared an equipment image.' : '') });
         chatbotHistory.push({ role: 'assistant', content: botText });
 
         return botText;
     } catch (error) {
-        if (error.message === "Invalid API Key") {
-            localStorage.removeItem('GROQ_API_KEY');
-            return "The Groq API Key is invalid or expired. Please refresh and try again.";
-        }
-        if (error.message === "Bad Request") {
-            chatbotHistory.length = 0;
-            return "The conversation got too long and was reset. Please try sending your message again.";
-        }
-        if (error.message === "Rate limit reached. Please wait a moment before sending another message.") {
+        if (error.message === 'Rate limit reached. Please wait a moment before sending another message.') {
             return error.message;
+        }
+        if (error.message === 'AI service request failed') {
+            chatbotHistory.length = 0;
+            return "The assistant is temporarily unavailable. Please try again later.";
         }
         return "The assistant is temporarily unavailable. Please try again later.";
     }
@@ -245,12 +167,6 @@ export async function handleChatbotSubmit(e) {
 
             // Use local base64 for immediate display — no wait for Drive thumbnail generation
             imageUrlForDisplay = `data:${compressedFile.type};base64,${base64}`;
-
-            // Upload to Drive in background for storage only
-            const fileExtension = compressedFile.name.split('.').pop() || 'jpg';
-            const uniqueFileName = `${window.uuid ? window.uuid.v4() : Date.now().toString()}.${fileExtension}`;
-            const renamedFile = new File([compressedFile], uniqueFileName, { type: compressedFile.type });
-            uploadFileToDrive(renamedFile, 'chatbot_uploads').catch(() => {});
 
             document.getElementById('chatbot-typing-indicator')?.remove();
         } catch (err) {

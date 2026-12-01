@@ -1,6 +1,6 @@
 // --- EQUIPMENT MODULE ---
 import { state } from './state.js';
-import { showAlert, showConfirm, getAssignedStaffArray } from './ui-helpers.js';
+import { showAlert, showConfirm, getAssignedStaffArray, escapeHtml } from './ui-helpers.js';
 // uuid is available globally from the CDN script tag in index.html as window.uuid
 
 const ITEM_COLORS = [
@@ -220,7 +220,7 @@ export function populateDependentDropdowns(sourceElement, targetField) {
 
     if (sourceElement.dataset.field === 'calib-type') {
         const tableBody = itemBlock.querySelector('[data-table="services"]');
-        if (tableBody) tableBody.innerHTML = '';
+        if (tableBody && itemBlock.dataset.revisionItem !== 'true') tableBody.innerHTML = '';
     }
 
     const targetDropdown = itemBlock.querySelector(`[data-field="${targetField}"]`);
@@ -255,7 +255,7 @@ export function showServicesForSample(selectElement) {
     const sampleName = selectElement.value;
     const tableBody = itemBlock.querySelector('[data-table="services"]');
 
-    tableBody.innerHTML = '';
+    if (itemBlock.dataset.revisionItem !== 'true') tableBody.innerHTML = '';
 
     if (!type || !sampleType || !sampleName) return;
 
@@ -268,9 +268,11 @@ export function showServicesForSample(selectElement) {
         newRow.dataset.range = service.range;
         newRow.dataset.method = service.method;
         newRow.dataset.fee = service.fee;
+        newRow.dataset.laboratory = type;
+        newRow.dataset.sampleType = sampleType;
 
         newRow.innerHTML = `
-            <td class="p-2 border">${sampleName}</td>
+            <td class="p-2 border">${sampleName}${itemBlock.dataset.revisionItem === 'true' ? `<span class="block text-xs text-blue-700">${escapeHtml(type)}</span>` : ''}</td>
             <td class="p-2 border">${service.range || '-'}</td>
             <td class="p-2 border">${service.method || '-'}</td>
             <td class="p-2 border fee-cell hidden">${parseFloat(service.fee).toFixed(2)}</td>
@@ -283,6 +285,9 @@ export function showServicesForSample(selectElement) {
             </td>
         `;
         tableBody.appendChild(newRow);
+        if (itemBlock.dataset.revisionItem === 'true') {
+            newRow.querySelectorAll('.fee-cell, .total-fee-cell').forEach(cell => cell.classList.remove('hidden'));
+        }
     });
 }
 
@@ -320,12 +325,12 @@ export function addEquipmentItem(data = null, shouldFocus = true) {
     const item = document.createElement('div');
     item.className = 'equipment-item mb-4 border rounded-lg shadow-sm bg-white overflow-hidden';
 
-    const safeVal = (val) => val ? String(val).replace(/"/g, '&quot;') : '';
+    const safeVal = (val) => escapeHtml(val || '');
 
     let headerText = `Item #${itemCount + 1}`;
     if (data) {
         const details = [data.name, data.make, data.model].filter(Boolean).join(' / ');
-        if (details) headerText += ` - ${details}`;
+        if (details) headerText += ` - ${escapeHtml(details)}`;
     }
 
     item.innerHTML = `
@@ -358,6 +363,7 @@ export function addEquipmentItem(data = null, shouldFocus = true) {
                     <div class="image-preview-container flex gap-2 mt-2 overflow-x-auto"></div>
                 </div>
                 <textarea placeholder="Test or Calibration Points/Denomination" class="p-2 border rounded-md md:col-span-2" data-field="notes" rows="2">${safeVal(data?.notes)}</textarea>
+                <textarea placeholder="Additional remarks" class="p-2 border rounded-md md:col-span-2" data-field="remarks" rows="2">${safeVal(data?.remarks)}</textarea>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-2">
                 <select data-field="calib-type" class="p-2 border rounded-md" onchange="populateDependentDropdowns(this, 'calib-sample-type')">

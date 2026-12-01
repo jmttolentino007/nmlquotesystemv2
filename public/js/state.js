@@ -22,7 +22,7 @@ export const state = {
     isRendering: false,
     aiPriceKnowledge: "Price list is loading...",
     dashboardCurrentPage: 1,
-    dashboardItemsPerPage: 10,
+    dashboardItemsPerPage: 30,
     calibrationDataPromise: null,
     currentActiveQuoteTab: null,
     appId: configAppId,

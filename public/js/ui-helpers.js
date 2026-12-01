@@ -17,6 +17,7 @@ export const showAlert = (message, title = 'Alert') => {
         customAlertTitle.textContent = title;
         customAlertMessage.textContent = message;
         customAlertModal.classList.remove('hidden');
+        document.getElementById('alert-edge-tab')?.classList.add('hidden');
     } else {
         alert(`${title}: ${message}`);
     }

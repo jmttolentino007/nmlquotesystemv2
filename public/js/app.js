@@ -16,7 +16,7 @@ import { initAuthGlobals, onAuthStateChanged, checkStaffAuthorization, signOut, 
 import { router, initRouterGlobals } from './router.js';
 import { showAlert, showConfirm, showSpinner, parseServiceData, compressImage, initUiGlobals } from './ui-helpers.js';
 import { initChatbotGlobals } from './chatbot.js';
-import { initDriveGlobals } from './drive.js';
+import { initDriveGlobals, uploadFileToDrive } from './drive.js';
 import { initQuoteFormListeners, initQuoteFormGlobals } from './quote-form.js';
 import { initAdminDashboardGlobals } from './admin-dashboard.js';
 import { initCustomerGlobals, loadCustomerQuotes } from './customer-dashboard.js';
@@ -24,6 +24,7 @@ import { initStaffManagementGlobals } from './staff-management.js';
 import { initPrintingGlobals } from './printing.js';
 import { initBrochureGlobals } from './services-brochure.js';
 import { initQuoteDetailsGlobals } from './quote-details.js';
+import { isItemReady } from './quote-readiness.js';
 
 import { initEquipmentGlobals } from './equipment.js';
 import { initServicesCRUDGlobals } from './services-crud.js';
@@ -722,6 +723,31 @@ window.switchQuoteTab = (labName) => {
 // =============================================================================
 // 9. MODAL CLOSE LISTENERS (initialized after DOM ready)
 // =============================================================================
+function openGuideModal() {
+    document.getElementById('instructions-modal')?.classList.remove('hidden');
+    document.getElementById('guide-edge-tab')?.classList.add('hidden');
+}
+
+function minimizeGuideModal() {
+    document.getElementById('instructions-modal')?.classList.add('hidden');
+    document.getElementById('guide-edge-tab')?.classList.remove('hidden');
+}
+
+function minimizeAlertModal() {
+    document.getElementById('custom-alert-modal')?.classList.add('hidden');
+    document.getElementById('alert-edge-tab')?.classList.remove('hidden');
+}
+
+function restoreAlertModal() {
+    document.getElementById('custom-alert-modal')?.classList.remove('hidden');
+    document.getElementById('alert-edge-tab')?.classList.add('hidden');
+}
+
+function closeAlertModal() {
+    document.getElementById('custom-alert-modal')?.classList.add('hidden');
+    document.getElementById('alert-edge-tab')?.classList.add('hidden');
+}
+
 function initModalListeners() {
     // Close user dropdown menus when clicking outside
     document.addEventListener('click', (e) => {
@@ -748,10 +774,12 @@ function initModalListeners() {
 
     // Alert modal
     const alertCloseBtn = document.getElementById('custom-alert-close-btn');
+    const alertMinimizeBtn = document.getElementById('custom-alert-minimize-btn');
     if (alertCloseBtn) {
-        alertCloseBtn.addEventListener('click', () => {
-            document.getElementById('custom-alert-modal')?.classList.add('hidden');
-        });
+        alertCloseBtn.addEventListener('click', closeAlertModal);
+    }
+    if (alertMinimizeBtn) {
+        alertMinimizeBtn.addEventListener('click', minimizeAlertModal);
     }
 
     // Terms modal
@@ -766,7 +794,10 @@ function initModalListeners() {
     const instructionsModal = document.getElementById('instructions-modal');
     const instructionsCloseBtn = document.getElementById('instructions-close-btn');
     if (instructionsCloseBtn) {
-        instructionsCloseBtn.addEventListener('click', () => instructionsModal?.classList.add('hidden'));
+        instructionsCloseBtn.addEventListener('click', minimizeGuideModal);
+    }
+    if (instructionsModal?.classList.contains('hidden')) {
+        document.getElementById('guide-edge-tab')?.classList.remove('hidden');
     }
 
     // Edit item modal
@@ -788,6 +819,21 @@ function initModalListeners() {
                 const docSnap = await getDoc(docRef);
                 if (!docSnap.exists()) throw new Error('Quote not found.');
                 const data = docSnap.data();
+                if (['Completed', 'Canceled'].includes(data.status)) throw new Error('This quotation can no longer be edited.');
+                if (!state.isStaffUser && data.creatorId !== state.currentUser?.uid) throw new Error('You cannot edit this quotation.');
+                const selectedItem = (data.equipment || []).find(item => item.id === itemId);
+                if (!selectedItem) throw new Error('Equipment item not found.');
+                if (!state.isStaffUser && isItemReady(selectedItem)) throw new Error('This item is already marked ready.');
+
+                const files = [...(document.getElementById('edit-item-images')?.files || [])];
+                if (files.length > 3) throw new Error('Attach no more than 3 images.');
+                if (files.some(file => !file.type.startsWith('image/'))) throw new Error('Please attach image files only.');
+                const uploadedUrls = [];
+                for (const file of files) {
+                    const compressed = await compressImage(file);
+                    const renamed = new File([compressed], `${window.uuid.v4()}.jpg`, { type: compressed.type });
+                    uploadedUrls.push(await uploadFileToDrive(renamed, `quote_attachments/${quoteId}`));
+                }
                 const equipment = (data.equipment || []).map(item => {
                     if (item.id !== itemId) return item;
                     return {
@@ -800,7 +846,7 @@ function initModalListeners() {
                         notes: document.getElementById('edit-item-notes').value,
                         remarks: document.getElementById('edit-item-remarks').value,
                         quantity: parseInt(document.getElementById('edit-item-quantity').value) || 1,
-                        imageUrl: document.getElementById('edit-item-imageUrl').value,
+                        ...(uploadedUrls.length ? { imageUrls: uploadedUrls, imageUrl: uploadedUrls[0] } : {}),
                     };
                 });
                 await updateDoc(docRef, { equipment, updatedAt: serverTimestamp() });
@@ -1038,8 +1084,16 @@ initServicesCRUDGlobals();
 
 // Register calibration helpers globally
 window.ensureCalibrationDataIsLoaded = ensureCalibrationDataIsLoaded;
+window.openGuideModal = openGuideModal;
+window.minimizeGuideModal = minimizeGuideModal;
+window.minimizeAlertModal = minimizeAlertModal;
+window.restoreAlertModal = restoreAlertModal;
+window.closeAlertModal = closeAlertModal;
 
 // Run once on startup
 initModalListeners();
 initQuoteFormListeners();
 loadPricesForAI();
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}

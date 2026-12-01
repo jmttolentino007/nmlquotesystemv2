@@ -1,5 +1,15 @@
 ﻿// --- CUSTOMER DASHBOARD MODULE ---
 import { state } from './state.js';
+import { isItemReady } from './quote-readiness.js';
+
+function validityBadge(quote) {
+    if (quote.status !== 'Completed' || !quote.validUntil) return '';
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const expired = quote.validUntil < today;
+    const date = new Date(`${quote.validUntil}T00:00:00`).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+    return `<span class="block mt-1 text-xs ${expired ? 'text-red-700 font-semibold' : 'text-gray-600'}">${expired ? 'Expired' : 'Valid until'} ${date}</span>`;
+}
 
 function progressCircle(ready, total, status) {
     if (status === 'Canceled') return '<span class="text-gray-400 text-xs italic">—</span>';
@@ -82,10 +92,7 @@ export async function loadCustomerQuotes() {
             const statusClass = statusColors[quote.status] || statusColors['default'];
             const equipmentList = quote.equipment || [];
             const itemCount = equipmentList.length;
-            const readyCount = equipmentList.filter(item =>
-                item.isReady || item.isNotOffered ||
-                (item.services && item.services.length > 0 && item.services.every(s => s.isReady || s.serviceOffered === false))
-            ).length;
+            const readyCount = equipmentList.filter(isItemReady).length;
 
             let itemMsgBadge = '';
             const allItemMsgs = Object.values(quote.itemMessages || {}).flat();
@@ -108,9 +115,10 @@ export async function loadCustomerQuotes() {
                     <td class="py-3 px-4">${toDateSafe(quote.createdAt)?.toLocaleDateString() ?? 'N/A'}</td>
                     <td class="py-3 px-4 font-mono text-gray-600"><span class="inline-flex items-center gap-1">${quote.id}${itemMsgBadge}</span></td>
                     <td class="py-3 px-4">${progressCircle(readyCount, itemCount, quote.status)}</td>
-                    <td class="py-3 px-4"><span class="px-2 py-1 rounded-full text-xs font-semibold ${statusClass}">${quote.status}</span></td>
+                    <td class="py-3 px-4"><span class="px-2 py-1 rounded-full text-xs font-semibold ${statusClass}">${quote.status}</span>${validityBadge(quote)}</td>
                     <td class="py-3 px-4 text-right">
                         <button onclick="router.navigate('/quote/${quote.id}')" class="text-blue-600 hover:text-blue-800 font-medium">View Details</button>
+                        ${quote.status === 'Completed' ? `<button onclick="window.startQuoteRevision('${quote.id}')" class="ml-3 text-green-700 hover:text-green-800 font-medium">Request Revision</button>` : ''}
                     </td>
                 </tr>
             `;
@@ -171,10 +179,7 @@ export async function loadCustomerDashboard() {
             const statusClass = statusColors[quote.status] || statusColors['default'];
             const equipmentList = quote.equipment || [];
             const itemCount = equipmentList.length;
-            const readyCount = equipmentList.filter(item =>
-                item.isReady || item.isNotOffered ||
-                (item.services && item.services.length > 0 && item.services.every(s => s.isReady || s.serviceOffered === false))
-            ).length;
+            const readyCount = equipmentList.filter(isItemReady).length;
 
             let itemMsgBadge = '';
             const allItemMsgs = Object.values(quote.itemMessages || {}).flat();
@@ -197,9 +202,10 @@ export async function loadCustomerDashboard() {
                     <td class="py-3 px-4">${toDateSafe(quote.createdAt)?.toLocaleDateString() ?? 'N/A'}</td>
                     <td class="py-3 px-4 font-mono text-gray-600"><span class="inline-flex items-center gap-1">${quote.id}${itemMsgBadge}</span></td>
                     <td class="py-3 px-4">${progressCircle(readyCount, itemCount, quote.status)}</td>
-                    <td class="py-3 px-4"><span class="px-2 py-1 rounded-full text-xs font-semibold ${statusClass}">${quote.status}</span></td>
+                    <td class="py-3 px-4"><span class="px-2 py-1 rounded-full text-xs font-semibold ${statusClass}">${quote.status}</span>${validityBadge(quote)}</td>
                     <td class="py-3 px-4 text-right">
                         <button onclick="router.navigate('/quote/${quote.id}')" class="text-blue-600 hover:text-blue-800 font-medium">View Details</button>
+                        ${quote.status === 'Completed' ? `<button onclick="window.startQuoteRevision('${quote.id}')" class="ml-3 text-green-700 hover:text-green-800 font-medium">Request Revision</button>` : ''}
                     </td>
                 </tr>
             `;

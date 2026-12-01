@@ -309,4 +309,14 @@ Volume and Flow	Flow	Flow Meter	-		3360
 Volume and Flow	Density	Hydrometers	(600 to 2000) kg/cubic meter		1200
 Volume and Flow	Density	Densitymeter	(600 to 2000) kg/cubic meter		1200
 Volume and Flow	Density	Density Cup	(600 to 2000) kg/cubic meter		1200
+Metrology in Chemistry	Reference Materials	PRM 0101 Benzoic Acid in Mango Juice	1 x 50 g		7200
+Metrology in Chemistry	Reference Materials	PRM 0201 Histamine in Canned Tuna	1 x 25 g		11000
+Metrology in Chemistry	Reference Materials	PRM 0202 Histamine in Dried Fish	1 x 30 g		11000
+Metrology in Chemistry	Reference Materials	PRM 0501 Sulfite in Dried Mango	1 x 200 g		6500
+Metrology in Chemistry	Reference Materials	PRM 0601 Salbutamol in Meat	1 x 20 g		16000
+Metrology in Chemistry	Reference Materials	PRM 0502 Sulfite in Desiccated Coconut	1 x 100 g		10700
+Metrology in Chemistry	Reference Materials	PRM 0701 Chlorpyrifos and Phenthoate in Mango	1 x 20 g		13550
+Metrology in Chemistry	Reference Materials	PRM 0901 Ca, Mg and Zn in Drinking Water	1 x 120 mL		11000
+Metrology in Chemistry	Reference Materials	PRM 1001 Co, Mn and Ni in Drinking Water	1 x 120 mL		8000
+Metrology in Chemistry	Reference Materials	PRM 3001 Total Hardness in Drinking Water	1 x 250 mL		0
 `;

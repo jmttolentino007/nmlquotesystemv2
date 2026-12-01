@@ -218,3 +218,75 @@ function handleFileUpload(params) {
    }
    return folder;
  }
+
+// Run installDailyAnalystReminderTrigger() once from the Apps Script editor.
+// Script Properties required: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.
+function installDailyAnalystReminderTrigger() {
+  ScriptApp.getProjectTriggers()
+    .filter(function(trigger) { return trigger.getHandlerFunction() === 'sendPendingAnalystReminders'; })
+    .forEach(function(trigger) { ScriptApp.deleteTrigger(trigger); });
+  ScriptApp.newTrigger('sendPendingAnalystReminders').timeBased().everyDays(1)
+    .atHour(8).inTimezone('Asia/Manila').create();
+}
+
+function sendPendingAnalystReminders() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var base = props.getProperty('SUPABASE_URL');
+    var key = props.getProperty('SUPABASE_SERVICE_ROLE_KEY');
+    if (!base || !key) throw new Error('Supabase Script Properties are not configured.');
+    base = base.replace(/\/$/, '');
+    var headers = { apikey: key, Authorization: 'Bearer ' + key };
+    function readRows(path) {
+      var response = UrlFetchApp.fetch(base + '/rest/v1/' + path, { headers: headers, muteHttpExceptions: true });
+      if (response.getResponseCode() !== 200) throw new Error('Supabase query failed: ' + response.getResponseCode());
+      return JSON.parse(response.getContentText());
+    }
+    var config = readRows('staff_config?id=eq.staff_config&select=labs')[0] || {};
+    var labs = config.labs || {};
+    var byEmail = {};
+    var cutoff = Date.now() - 48 * 60 * 60 * 1000;
+    for (var offset = 0; ; offset += 500) {
+      var quotes = readRows('quotations?select=id,createdAt,customerName,equipment&isArchived=eq.false&status=not.in.%28Completed%2CCanceled%29&limit=500&offset=' + offset);
+      quotes.forEach(function(quote) {
+        if (new Date(quote.createdAt).getTime() > cutoff) return;
+        (quote.equipment || []).forEach(function(item) {
+          if (item.isNotOffered || item.isReady) return;
+          var services = item.services || [];
+          var pending = services.filter(function(service) { return !service.isReady && service.serviceOffered !== false; });
+          if (services.length && !pending.length) return;
+          var assigned = Array.isArray(item.assignedStaff) ? item.assignedStaff : (item.assignedStaff ? [item.assignedStaff] : []);
+          assigned.forEach(function(email) {
+            var lab = labs[email.toLowerCase()];
+            if (lab && services.length && !pending.some(function(service) { return (service.laboratory || item.laboratory) === lab; })) return;
+            (byEmail[email] = byEmail[email] || []).push({ quoteId: quote.id, name: item.name || 'Unnamed Item' });
+          });
+        });
+      });
+      if (quotes.length < 500) break;
+    }
+
+    function safe(value) { return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    var today = Utilities.formatDate(new Date(), 'Asia/Manila', 'yyyy-MM-dd');
+    Object.keys(byEmail).forEach(function(email) {
+      // ponytail: one property per analyst; use a DB delivery table if the staff roster grows substantially.
+      var sentKey = 'pending_reminder_' + email.toLowerCase();
+      if (props.getProperty(sentKey) === today) return;
+      var rows = byEmail[email].map(function(entry) {
+        return '<li><strong>' + safe(entry.quoteId) + '</strong>: ' + safe(entry.name) + '</li>';
+      }).join('');
+      try {
+        GmailApp.sendEmail(email, 'NMLPhil: Pending quotation items', 'You have pending quotation items.', {
+          htmlBody: '<p>These assigned items are not yet ready:</p><ul>' + rows + '</ul><p>Please open the NML quotation system to review them.</p>'
+        });
+        props.setProperty(sentKey, today);
+      } catch (error) {
+        Logger.log('Pending reminder failed for ' + email + ': ' + error.message);
+      }
+    });
+  } finally {
+    lock.releaseLock();
+  }
+}

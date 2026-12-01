@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#ffffff"/>
+  <g transform="translate(70 25) scale(.7)">
+    <path d="M325 55C190 73 107 163 107 256s83 183 218 201c-71-40-104-110-104-201S254 95 325 55Z" fill="#9ccc5a"/>
+    <path d="M405 116C303 132 246 184 246 256s57 124 159 140c-48-37-68-83-68-140s20-103 68-140Z" fill="#17245d"/>
+  </g>
+  <text x="256" y="430" text-anchor="middle" font-family="Arial,sans-serif" font-size="92" font-weight="700" letter-spacing="-8" fill="#17245d">NML</text>
+</svg>

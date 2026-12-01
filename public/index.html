@@ -3,6 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#17245d">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/icons/nml-app.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="NML Quotes">
     <title>NML Online Quotation System</title>
     <link rel="stylesheet" href="styles/tailwind.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -212,12 +220,12 @@
             <section id="services" class="py-12 bg-gray-50 rounded-2xl">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="text-center mb-12">
-                        <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">Our Calibration Services</h2>
-                        <p class="mt-4 text-lg text-gray-500">Comprehensive calibration solutions for various industries.</p>
+                        <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">Our Services</h2>
+                        <p class="mt-4 text-gray-500">Select a card to view its available services.</p>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         <!-- Service 1: Mass -->
-                        <div class="service-card-animate opacity-0 translate-y-5 transition-all duration-500 ease-out bg-white p-6 rounded-xl shadow-sm hover:shadow-md border border-gray-100">
+                        <div role="button" tabindex="0" aria-haspopup="dialog" aria-controls="service-list-dialog" data-service-category="Mass" class="service-card-animate service-card-toggle opacity-0 translate-y-5 transition-all duration-500 ease-out bg-white p-6 rounded-xl shadow-sm hover:shadow-md border border-gray-100 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <div class="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600 mb-4">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" /></svg>
                             </div>
@@ -225,7 +233,7 @@
                             <p class="text-gray-600">Calibration of weights (OIML Classes), balances, and mass standards with high precision.</p>
                         </div>
                         <!-- Service 2: Pressure -->
-                        <div class="service-card-animate opacity-0 translate-y-5 transition-all duration-500 ease-out bg-white p-6 rounded-xl shadow-sm hover:shadow-md border border-gray-100">
+                        <div role="button" tabindex="0" aria-haspopup="dialog" aria-controls="service-list-dialog" data-service-category="Pressure and Force" class="service-card-animate service-card-toggle opacity-0 translate-y-5 transition-all duration-500 ease-out bg-white p-6 rounded-xl shadow-sm hover:shadow-md border border-gray-100 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <div class="h-12 w-12 bg-indigo-100 rounded-lg flex items-center justify-center text-indigo-600 mb-4">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                             </div>
@@ -233,7 +241,7 @@
                             <p class="text-gray-600">Accurate calibration for pressure gauges, deadweight testers, and force measuring devices.</p>
                         </div>
                         <!-- Service 3: Temperature -->
-                        <div class="service-card-animate opacity-0 translate-y-5 transition-all duration-500 ease-out bg-white p-6 rounded-xl shadow-sm hover:shadow-md border border-gray-100">
+                        <div role="button" tabindex="0" aria-haspopup="dialog" aria-controls="service-list-dialog" data-service-category="Thermometry and Hygrometry" class="service-card-animate service-card-toggle opacity-0 translate-y-5 transition-all duration-500 ease-out bg-white p-6 rounded-xl shadow-sm hover:shadow-md border border-gray-100 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <div class="h-12 w-12 bg-red-100 rounded-lg flex items-center justify-center text-red-600 mb-4">
                                 <svg xmlns="http://www.w3.org/2000/svg" 
                                     class="h-6 w-6" 
@@ -252,7 +260,7 @@
                             </p>
                         </div>
                         <!-- Service 4: Electrical -->
-                        <div class="service-card-animate opacity-0 translate-y-5 transition-all duration-500 ease-out bg-white p-6 rounded-xl shadow-sm hover:shadow-md border border-gray-100">
+                        <div role="button" tabindex="0" aria-haspopup="dialog" aria-controls="service-list-dialog" data-service-category="Electrical" class="service-card-animate service-card-toggle opacity-0 translate-y-5 transition-all duration-500 ease-out bg-white p-6 rounded-xl shadow-sm hover:shadow-md border border-gray-100 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <div class="h-12 w-12 bg-yellow-100 rounded-lg flex items-center justify-center text-yellow-600 mb-4">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
                             </div>
@@ -260,12 +268,20 @@
                             <p class="text-gray-600">Calibration for multimeters, calibrators, and various electrical standards.</p>
                         </div>
                         <!-- Service 5: Volume -->
-                        <div class="service-card-animate opacity-0 translate-y-5 transition-all duration-500 ease-out bg-white p-6 rounded-xl shadow-sm hover:shadow-md border border-gray-100">
+                        <div role="button" tabindex="0" aria-haspopup="dialog" aria-controls="service-list-dialog" data-service-category="Volume and Flow" class="service-card-animate service-card-toggle opacity-0 translate-y-5 transition-all duration-500 ease-out bg-white p-6 rounded-xl shadow-sm hover:shadow-md border border-gray-100 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <div class="h-12 w-12 bg-green-100 rounded-lg flex items-center justify-center text-green-600 mb-4">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
                             </div>
                             <h3 class="text-xl font-bold text-gray-900 mb-2">Volume & Flow</h3>
                             <p class="text-gray-600">Glassware, proving tanks, and flow meters calibration services.</p>
+                        </div>
+                        <!-- Service 6: Metrology in Chemistry -->
+                        <div role="button" tabindex="0" aria-haspopup="dialog" aria-controls="service-list-dialog" data-service-category="Metrology in Chemistry" class="service-card-animate service-card-toggle opacity-0 translate-y-5 transition-all duration-500 ease-out bg-white p-6 rounded-xl shadow-sm hover:shadow-md border border-gray-100 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <div class="h-12 w-12 bg-purple-100 rounded-lg flex items-center justify-center text-purple-600 mb-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3h6m-5 0v7.5L5.5 18a2 2 0 001.7 3h9.6a2 2 0 001.7-3L14 10.5V3m-6.7 12h9.4" /></svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-2">Metrology in Chemistry</h3>
+                            <p class="text-gray-600">Reference materials for food and water analysis, supporting reliable chemical measurements.</p>
                         </div>
 
 
@@ -273,6 +289,16 @@
                     </div>
                 </div>
             </section>
+
+            <dialog id="service-list-dialog" class="w-11/12 max-w-2xl max-h-[85vh] rounded-2xl border-0 p-0 shadow-2xl backdrop:bg-slate-900/60" aria-labelledby="service-list-title">
+                <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+                    <h2 id="service-list-title" class="text-xl font-bold text-gray-900"></h2>
+                    <button type="button" id="close-service-list" class="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-800" aria-label="Close services">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+                <div id="service-list-content" class="max-h-[65vh] overflow-y-auto px-6 py-5 text-sm" aria-live="polite"></div>
+            </dialog>
             
             <!-- FAQ & Video Section -->
             <section id="faq" class="py-16 bg-gray-50 rounded-3xl mb-16">
@@ -939,7 +965,16 @@
                         How-To Guide
                     </button>
                 </div>
-                <form id="quote-form">
+                <div id="revision-banner" class="hidden mb-5 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900"></div>
+                <form id="quote-form" novalidate>
+                    <div id="quote-form-errors" class="hidden mb-5 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-800" role="alert" aria-live="assertive"></div>
+                    <div id="draft-banner" class="hidden mb-5 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
+                        A saved draft is available on this device. Files and details are stored locally, not submitted. Avoid saving drafts on a shared device.
+                        <div class="mt-2 flex gap-2">
+                            <button type="button" onclick="window.restoreQuoteDraft()" class="rounded bg-blue-600 px-3 py-1 text-white">Restore Draft</button>
+                            <button type="button" onclick="window.discardQuoteDraft()" class="rounded border border-blue-300 px-3 py-1">Discard Saved Draft</button>
+                        </div>
+                    </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                         <div>
                              <label for="salutation" class="block text-sm font-medium text-gray-700 mb-1">Salutation</label>
@@ -970,6 +1005,21 @@
 
                     <hr class="border-t-4 border-gray-100 my-8">
 
+                    <fieldset id="request-type-choice" class="mb-8 rounded-lg border border-gray-200 p-4">
+                        <legend class="px-2 text-lg font-semibold text-gray-800">What would you like to request? <span class="text-red-600">*</span></legend>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="flex items-center gap-3 rounded-lg border border-gray-300 p-4 cursor-pointer hover:border-blue-400">
+                                <input id="request-type-calibration" type="radio" name="requestType" value="Calibration/Testing" required onchange="window.setQuoteRequestType(this.value)" class="h-4 w-4 text-blue-600">
+                                <span class="font-medium">Calibration/Testing</span>
+                            </label>
+                            <label class="flex items-center gap-3 rounded-lg border border-gray-300 p-4 cursor-pointer hover:border-blue-400">
+                                <input id="request-type-reference-materials" type="radio" name="requestType" value="Reference Materials" required onchange="window.setQuoteRequestType(this.value)" class="h-4 w-4 text-blue-600">
+                                <span class="font-medium">Reference Materials</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div id="calibration-request-fields" class="hidden">
                     <div class="flex flex-col md:flex-row justify-between items-center mb-4 border-b pb-2 gap-4">
                         <h3 class="text-xl font-semibold text-gray-800">Equipment Details</h3>
                         <div class="flex flex-wrap gap-2">
@@ -998,6 +1048,20 @@
                             + Add Equipment
                         </button>
                     </div>
+                    </div>
+
+                    <div id="reference-material-request-fields" class="hidden mb-8">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Reference Materials</h3>
+                        <p class="text-sm text-gray-600 mb-4">Select the quantity for each reference material you need. Equipment details are not required.</p>
+                        <div id="reference-materials-quantity-fields" class="overflow-x-auto rounded-lg border border-gray-200">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-gray-100 text-gray-700">
+                                    <tr><th class="p-3">Reference Material</th><th class="p-3">Package</th><th class="p-3 w-36">Quantity</th></tr>
+                                </thead>
+                                <tbody id="reference-materials-list" class="divide-y divide-gray-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
 
                     <div class="mt-6 border-t pt-6">
                         <div class="flex items-start">
@@ -1012,7 +1076,9 @@
                         </div>
                     </div>
 
-                    <div class="flex justify-end mt-6">
+                    <div class="flex flex-wrap items-center justify-end gap-3 mt-6">
+                        <span id="draft-status" class="text-sm text-gray-600" role="status"></span>
+                        <button type="button" onclick="window.saveQuoteDraft()" class="border border-blue-300 text-blue-700 font-bold py-2 px-5 rounded-lg hover:bg-blue-50">Save Draft</button>
                         <button type="submit" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition duration-300">
                             Submit Request
                         </button>
@@ -1135,8 +1201,9 @@
                                 <span class="text-sm text-gray-600">Rows per page:</span>
                                 <select id="dashboard-per-page" class="border border-gray-300 rounded p-1 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                                     <option value="5">5</option>
-                                    <option value="10" selected>10</option>
+                                    <option value="10">10</option>
                                     <option value="20">20</option>
+                                    <option value="30" selected>30</option>
                                     <option value="50">50</option>
                                 </select>
                             </div>
@@ -1477,10 +1544,23 @@
         </div>
 
     </div>
+
+    <!-- Minimized edge tabs -->
+    <div id="edge-tabs" class="fixed right-0 top-1/2 -translate-y-1/2 z-40 no-print flex flex-col gap-2 items-end">
+        <button id="guide-edge-tab" type="button" onclick="window.openGuideModal && window.openGuideModal()" class="edge-tab edge-tab-guide" aria-label="Open how-to guide">
+            How To Guide
+        </button>
+        <button id="alert-edge-tab" type="button" onclick="window.restoreAlertModal && window.restoreAlertModal()" class="edge-tab edge-tab-alert hidden" aria-label="Open minimized alert">
+            Alert
+        </button>
+    </div>
     
     <!-- Custom Alert Modal -->
     <div id="custom-alert-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center hidden z-50 no-print">
-        <div class="bg-white p-8 rounded-lg shadow-lg text-center max-w-sm">
+        <div class="bg-white p-8 rounded-lg shadow-lg text-center max-w-sm relative">
+            <button id="custom-alert-minimize-btn" type="button" class="absolute top-3 right-3 text-gray-400 hover:text-gray-700 rounded-md p-1 transition-colors" aria-label="Minimize alert">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14"/></svg>
+            </button>
             <h2 id="custom-alert-title" class="text-xl font-bold mb-4">Alert</h2>
             <p id="custom-alert-message" class="text-gray-700 mb-6"></p>
             <button id="custom-alert-close-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition duration-300">
@@ -1488,6 +1568,20 @@
             </button>
         </div>
     </div>
+
+    <dialog id="delete-quote-dialog" class="w-full max-w-md rounded-xl border border-red-200 p-6 shadow-xl no-print backdrop:bg-gray-900/70">
+        <form id="delete-quote-form">
+            <h2 class="text-xl font-bold text-red-700">Delete request permanently?</h2>
+            <p class="mt-2 text-sm text-gray-700">This removes the quotation and its messages from the system. It cannot be undone.</p>
+            <label for="delete-quote-confirmation" class="mt-4 block text-sm font-medium text-gray-700">Type <strong id="delete-quote-number" class="font-mono"></strong> to confirm</label>
+            <input id="delete-quote-confirmation" type="text" autocomplete="off" spellcheck="false" class="mt-2 w-full rounded-md border border-gray-300 p-2" aria-describedby="delete-quote-error">
+            <p id="delete-quote-error" class="mt-2 hidden text-sm text-red-700" role="alert">Quotation number does not match.</p>
+            <div class="mt-6 flex justify-end gap-3">
+                <button id="delete-quote-cancel" type="button" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium">Cancel</button>
+                <button id="delete-quote-submit" type="submit" disabled class="rounded-md bg-red-600 px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">Delete Request</button>
+            </div>
+        </form>
+    </dialog>
 
     <!-- Custom Confirm Modal -->
     <div id="custom-confirm-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center hidden z-50 no-print">
@@ -1569,7 +1663,7 @@
                         <p class="text-blue-100 text-xs mt-0.5">Follow these 3 easy steps</p>
                     </div>
                 </div>
-                <button id="instructions-close-btn" class="text-white/70 hover:text-white hover:bg-white/10 rounded-lg p-1.5 transition-colors">
+                <button id="instructions-close-btn" class="text-white/70 hover:text-white hover:bg-white/10 rounded-lg p-1.5 transition-colors" aria-label="Minimize guide">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
@@ -1637,7 +1731,7 @@
                 </div>
 
                 <!-- Close Button -->
-                <button onclick="document.getElementById('instructions-modal').classList.add('hidden')" class="mt-5 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-sm">
+                <button onclick="window.minimizeGuideModal && window.minimizeGuideModal()" class="mt-5 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-sm">
                     Got It — Start My Request
                 </button>
             </div>
@@ -1710,17 +1804,20 @@
                             <label for="edit-item-model" class="block text-sm font-medium text-gray-700">Model</label>
                             <input type="text" id="edit-item-model" class="mt-1 w-full p-2 border rounded-md">
                         </div>
-                         <div>
+                        <div>
+                            <label for="edit-item-serialNumber" class="block text-sm font-medium text-gray-700">Serial Number</label>
+                            <input type="text" id="edit-item-serialNumber" class="mt-1 w-full p-2 border rounded-md">
+                        </div>
+                        <div>
                             <label for="edit-item-idNumber" class="block text-sm font-medium text-gray-700">ID No.</label>
                             <input type="text" id="edit-item-idNumber" class="mt-1 w-full p-2 border rounded-md">
                         </div>
-                        <div>
-                            <label for="edit-item-serialNumber" class="block text-sm font-medium text-gray-700">Range/Specifications</label>
-                            <input type="text" id="edit-item-serialNumber" class="mt-1 w-full p-2 border rounded-md">
-                        </div>
                         <div class="md:col-span-2">
-                            <label for="edit-item-imageUrl" class="block text-sm font-medium text-gray-700">Image Link</label>
-                            <input type="url" id="edit-item-imageUrl" class="mt-1 w-full p-2 border rounded-md">
+                            <label for="edit-item-images" class="block text-sm font-medium text-gray-700">Attach replacement images (up to 3)</label>
+                            <div id="edit-item-current-images" class="flex gap-2 my-2"></div>
+                            <input type="file" id="edit-item-images" accept="image/*" multiple class="block w-full text-sm text-gray-500" onchange="window.handleImagePreview(this)">
+                            <div id="edit-item-image-preview" class="flex gap-2 mt-2"></div>
+                            <p class="text-xs text-gray-500 mt-1">Leave this empty to keep the current images.</p>
                         </div>
                          <div class="md:col-span-2">
                              <label for="edit-item-notes" class="block text-sm font-medium text-gray-700">Test or Calibration Points</label>
@@ -2436,6 +2533,54 @@
 
                 serviceCards.forEach(card => observer.observe(card));
             }
+
+            const serviceDialog = document.getElementById('service-list-dialog');
+            const serviceDialogTitle = document.getElementById('service-list-title');
+            const serviceDialogContent = document.getElementById('service-list-content');
+            const showServiceDetails = async (card) => {
+                serviceDialogTitle.textContent = card.querySelector('h3')?.textContent || 'Available Services';
+                serviceDialogContent.textContent = 'Loading services…';
+                serviceDialog.showModal();
+                try {
+                    await window.ensureCalibrationDataIsLoaded?.();
+                    const categories = window.calibrationData?.[card.dataset.serviceCategory] || {};
+                    serviceDialogContent.replaceChildren();
+                    const groups = Object.entries(categories);
+                    if (!groups.length) {
+                        serviceDialogContent.textContent = 'No listed services are available at this time.';
+                        return;
+                    }
+                    groups.forEach(([groupName, items]) => {
+                        const group = document.createElement('div');
+                        group.className = 'mb-5 last:mb-0';
+                        const heading = document.createElement('h4');
+                        heading.className = 'mb-2 border-b border-gray-100 pb-1 font-semibold text-gray-800';
+                        heading.textContent = groupName;
+                        const list = document.createElement('ul');
+                        list.className = 'space-y-2 text-gray-600';
+                        Object.entries(items).forEach(([name, entries]) => {
+                            const row = document.createElement('li');
+                            const ranges = [...new Set((entries || []).map(entry => entry.range).filter(Boolean))];
+                            row.textContent = ranges.length ? `${name} — ${ranges.join('; ')}` : name;
+                            list.appendChild(row);
+                        });
+                        group.append(heading, list);
+                        serviceDialogContent.appendChild(group);
+                    });
+                } catch {
+                    serviceDialogContent.textContent = 'Could not load the service list. Please try again.';
+                }
+            };
+            document.querySelectorAll('.service-card-toggle').forEach(card => {
+                card.addEventListener('click', () => showServiceDetails(card));
+                card.addEventListener('keydown', event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        showServiceDetails(card);
+                    }
+                });
+            });
+            document.getElementById('close-service-list').addEventListener('click', () => serviceDialog.close());
         });
     </script>
 
@@ -2652,6 +2797,6 @@
     </script>
 
     <!-- Main App Logic -->
-    <script type="module" src="js/app.js?v=4"></script>
+    <script type="module" src="js/app.js?v=9"></script>
 </body>
 </html>

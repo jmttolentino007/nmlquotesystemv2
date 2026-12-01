@@ -99,11 +99,13 @@ export async function sendQuoteReadyNotificationEmail(quoteId, quoteData) {
 
 export async function sendStaffNewQuoteNotification(quoteId, quoteData) {
     const itemCount = (quoteData.equipment || []).length;
+    const requestType = quoteData.requestType || 'Calibration/Testing';
     const subject = `New Quote Request: ${quoteId}`;
     const htmlBody = `
-        <p>A new calibration quote request has been submitted.</p>
+        <p>A new ${requestType} quotation request has been submitted.</p>
         <table cellpadding="6" style="border-collapse:collapse; font-family:sans-serif; font-size:14px;">
             <tr><td><strong>Quote ID:</strong></td><td>${quoteId}</td></tr>
+            <tr><td><strong>Request Type:</strong></td><td>${requestType}</td></tr>
             <tr><td><strong>Customer:</strong></td><td>${quoteData.salutation || ''} ${quoteData.customerName || ''}</td></tr>
             <tr><td><strong>Company:</strong></td><td>${quoteData.companyName || '—'}</td></tr>
             <tr><td><strong>Email:</strong></td><td>${quoteData.customerEmail || '—'}</td></tr>

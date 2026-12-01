@@ -1,5 +1,6 @@
 ﻿// --- ADMIN DASHBOARD & REPORTS MODULE ---
 import { state } from './state.js';
+import { isItemReady } from './quote-readiness.js';
 
 function progressCircle(ready, total, status) {
     if (status === 'Canceled') return '<span class="text-gray-400 text-xs italic">—</span>';
@@ -25,6 +26,35 @@ function progressCircle(ready, total, status) {
 import { showSpinner, showAlert, showConfirm, getAssignedStaffArray, escapeHtml } from './ui-helpers.js';
 import { query, collection, db, supabase, getDocs, updateDoc, doc, where, arrayUnion, serverTimestamp } from './db.js';
 import { sendEmailViaGAS } from './email.js';
+
+export function describeQuotationAudit(row) {
+    if (row.action === 'delete') return `Deleted request (last status: ${row.before_data?.status || 'unknown'})`;
+    const before = row.before_data || {};
+    const after = row.after_data || {};
+    const changes = [];
+    for (const key of ['status', 'validUntil', 'isArchived']) {
+        if (String(before[key] ?? '') !== String(after[key] ?? '')) changes.push(`${key}: ${before[key] ?? '—'} → ${after[key] ?? '—'}`);
+    }
+    const oldItems = new Map((before.equipment || []).map(item => [item.id, item]));
+    for (const item of after.equipment || []) {
+        const old = oldItems.get(item.id);
+        if (!old) { changes.push(`Added item: ${item.name || item.id}`); continue; }
+        oldItems.delete(item.id);
+        if (old.isReady !== item.isReady) changes.push(`${item.name}: ready ${Boolean(old.isReady)} → ${Boolean(item.isReady)}`);
+        const oldServices = new Map((old.services || []).map(service => [service.id, service]));
+        for (const service of item.services || []) {
+            const previous = oldServices.get(service.id);
+            if (!previous) { changes.push(`${item.name}: added ${service.serviceName}`); continue; }
+            oldServices.delete(service.id);
+            for (const field of ['price', 'quantity', 'isReady', 'serviceOffered']) {
+                if (previous[field] !== service[field]) changes.push(`${item.name} / ${service.serviceName} ${field}: ${previous[field] ?? '—'} → ${service[field] ?? '—'}`);
+            }
+        }
+        for (const service of oldServices.values()) changes.push(`${item.name}: removed ${service.serviceName}`);
+    }
+    for (const item of oldItems.values()) changes.push(`Removed item: ${item.name || item.id}`);
+    return changes.join('; ') || 'Equipment details changed';
+}
 
 export function filterAndRenderQuotes() {
     const filterEl = document.getElementById('dashboard-lab-filter');
@@ -224,10 +254,7 @@ export function renderQuotesTable(quotes) {
 
         const equipmentList = quote.equipment || [];
         const itemCount = equipmentList.length;
-        const readyCount = equipmentList.filter(item =>
-            item.isReady || item.isNotOffered ||
-            (item.services && item.services.length > 0 && item.services.every(s => s.isReady || s.serviceOffered === false))
-        ).length;
+        const readyCount = equipmentList.filter(isItemReady).length;
 
         const analysts = new Set();
         equipmentList.forEach(item => {
@@ -250,6 +277,9 @@ export function renderQuotesTable(quotes) {
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z" /><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.022 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" /></svg>
                     </button>
                     ${archiveButtonHtml}
+                    ${state.isAdmin ? `<button type="button" data-delete-quote-id="${escapeHtml(q.id)}" title="Delete Request" class="p-2 text-red-600 rounded-full hover:bg-red-100 transition-colors" aria-label="Delete request ${escapeHtml(q.id)}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-6 4v7m4-7v7" /></svg>
+                    </button>` : ''}
                 </div>
             </td>
         `;
@@ -427,10 +457,7 @@ export async function loadAdminInsights() {
                         const updatedAt = q.data.updatedAt?.toDate?.() || q.data.createdAt?.toDate?.() || null;
                         const timeStr = updatedAt ? updatedAt.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
                         const totalItems = (q.data.equipment || []).length;
-                        const readyItems = (q.data.equipment || []).filter(i =>
-                            i.isReady || i.isNotOffered ||
-                            (i.services?.length > 0 && i.services.every(s => s.isReady || s.serviceOffered === false))
-                        ).length;
+                        const readyItems = (q.data.equipment || []).filter(isItemReady).length;
                         return `<div class="flex items-center gap-3 py-2.5">
                             <div class="flex-1 min-w-0">
                                 <button onclick="router.navigate('/quote/${q.id}')" class="text-sm font-semibold text-blue-600 hover:underline truncate block">${q.id}</button>
@@ -658,7 +685,10 @@ export function exportReportsToCSV(quotes) {
             quote.equipment.forEach(item => {
                 const assignedStaffEmails = getAssignedStaffArray(item);
                 const assignedStaffName = assignedStaffEmails.length > 0 ? assignedStaffEmails.map(e => e.split('@')[0]).join('; ') : 'Unassigned';
-                const itemFee = (item.services || []).reduce((sum, s) => sum + ((s.price || 0) * (s.quantity || 1)), 0) + (item.onsiteFee || 0);
+                const itemFee = item.isNotOffered ? 0 : (item.services || []).reduce((sum, service) => {
+                    if (service.serviceOffered === false) return sum;
+                    return sum + ((service.price || 0) * (service.quantity || 1)) + (service.isOnsite ? (service.onsiteFee || 0) : 0);
+                }, 0);
                 const row = [
                     `"${quote.id}"`,
                     quote.status,
@@ -1187,9 +1217,9 @@ export async function loadAdminActivityLog() {
             const ts = ev.timestamp
                 ? ev.timestamp.toLocaleString('en-PH', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
                 : '----/--/-- --:--:--';
-            const typeLabel = ev.type === 'login' ? 'LOGIN' : 'QUOTE';
-            const typeColor = ev.type === 'login' ? 'text-green-400' : 'text-amber-400';
-            const quoteRef = ev.quoteId
+            const typeLabel = ev.type === 'login' ? 'LOGIN' : ev.type === 'audit' ? 'AUDIT' : 'QUOTE';
+            const typeColor = ev.type === 'login' ? 'text-green-400' : ev.type === 'audit' ? 'text-cyan-400' : 'text-amber-400';
+            const quoteRef = ev.quoteId && /^[a-zA-Z0-9-]+$/.test(ev.quoteId)
                 ? ` <span class="text-blue-400 hover:underline cursor-pointer" onclick="router.navigate('/quote/${ev.quoteId}')">#${ev.quoteId}</span>`
                 : '';
             return `<div class="flex flex-wrap gap-x-2 hover:bg-white/5 py-0.5 px-1 rounded">
@@ -1204,7 +1234,7 @@ export async function loadAdminActivityLog() {
     const applyFilter = () => {
         const val = document.getElementById('activity-log-filter')?.value || 'all';
         filteredEvents = val === 'login' ? allEvents.filter(e => e.type === 'login')
-            : val === 'quote' ? allEvents.filter(e => e.type === 'quote')
+            : val === 'quote' ? allEvents.filter(e => e.type !== 'login')
             : [...allEvents];
         logCurrentPage = 1;
         renderPage();
@@ -1247,9 +1277,16 @@ export async function loadAdminActivityLog() {
                 actor: row.staff_email,
                 action: row.action_type === 'login' ? 'Logged in to staff portal' : (row.details || row.action_type),
                 quoteId: row.target_id || null,
-                type: 'login'
+                type: row.action_type === 'login' ? 'login' : 'quote'
             }));
         }
+
+        const { data: auditRows } = await supabase.from('quotation_audit')
+            .select('*').order('changed_at', { ascending: false }).limit(500);
+        (auditRows || []).forEach(row => allEvents.push({
+            timestamp: new Date(row.changed_at), actor: row.actor_email,
+            action: describeQuotationAudit(row), quoteId: row.quote_id, type: 'audit'
+        }));
 
         const quotesSource = (state.dashboardQuotes && state.dashboardQuotes.length > 0)
             ? state.dashboardQuotes
@@ -1294,6 +1331,59 @@ export function initAdminDashboardGlobals() {
     window.loadAdminActivityLog = loadAdminActivityLog;
     window.loadReports = loadReports;
     window.exportReportsToCSV = exportReportsToCSV;
+
+    const deleteDialog = document.getElementById('delete-quote-dialog');
+    const deleteInput = document.getElementById('delete-quote-confirmation');
+    const deleteButton = document.getElementById('delete-quote-submit');
+    document.getElementById('quote-table-body')?.addEventListener('click', event => {
+        const button = event.target.closest('[data-delete-quote-id]');
+        if (!button || !state.isAdmin) return;
+        deleteDialog.dataset.quoteId = button.dataset.deleteQuoteId;
+        document.getElementById('delete-quote-number').textContent = button.dataset.deleteQuoteId;
+        deleteInput.value = '';
+        deleteButton.disabled = true;
+        document.getElementById('delete-quote-error').classList.add('hidden');
+        deleteDialog.showModal();
+        deleteInput.focus();
+    });
+    deleteInput?.addEventListener('input', () => {
+        deleteButton.disabled = deleteInput.value !== deleteDialog.dataset.quoteId;
+        document.getElementById('delete-quote-error').classList.add('hidden');
+    });
+    document.getElementById('delete-quote-cancel')?.addEventListener('click', () => deleteDialog.close());
+    document.getElementById('delete-quote-form')?.addEventListener('submit', async event => {
+        event.preventDefault();
+        const quoteId = deleteDialog.dataset.quoteId;
+        if (!state.isAdmin || !quoteId || deleteInput.value !== quoteId) {
+            document.getElementById('delete-quote-error').classList.remove('hidden');
+            return;
+        }
+        deleteButton.disabled = true;
+        showSpinner(true, 'Deleting request...');
+        try {
+            const { data, error } = await supabase.from('quotations').delete().eq('id', quoteId).select('id');
+            if (error) throw error;
+            if (data?.length !== 1) throw new Error('Request was not deleted. Check admin permissions.');
+            deleteDialog.close();
+            state.dashboardQuotes = (state.dashboardQuotes || []).filter(quote => quote.id !== quoteId);
+            filterAndRenderQuotes();
+            let logError;
+            try {
+                ({ error: logError } = await supabase.from('admin_activity_log').insert({
+                    staff_email: state.currentUser?.email || 'Admin', action_type: 'quote_delete',
+                    target_id: quoteId, details: 'Request permanently deleted'
+                }));
+            } catch (error) {
+                logError = error;
+            }
+            showAlert(logError ? 'Request deleted, but the activity log could not be saved.' : 'Request deleted permanently.', logError ? 'Warning' : 'Deleted');
+        } catch (error) {
+            showAlert(`Could not delete request: ${error.message}`, 'Delete Failed');
+            deleteButton.disabled = deleteInput.value !== quoteId;
+        } finally {
+            showSpinner(false);
+        }
+    });
 
     // Wire dashboard event listeners
     const searchBar = document.getElementById('search-bar');

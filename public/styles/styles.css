@@ -54,7 +54,26 @@ body {
         margin: 0;
     }
     .print-table-wrapper table {
+        page-break-inside: auto;
+        break-inside: auto;
+    }
+    .quotation-table thead {
+        display: table-header-group;
+    }
+    .quotation-table tfoot {
+        display: table-footer-group;
+    }
+    .quotation-table tr {
         page-break-inside: avoid;
+        break-inside: avoid;
+    }
+    .quotation-table .pdf-equipment-header {
+        page-break-after: avoid;
+        break-after: avoid;
+    }
+    .quotation-terms {
+        page-break-inside: avoid;
+        break-inside: avoid;
     }
     .no-print {
         display: none !important;
@@ -87,4 +106,53 @@ body {
 .scrollbar-hide {
     -ms-overflow-style: none;  /* IE and Edge */
     scrollbar-width: none;  /* Firefox */
+}
+
+.edge-tab {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    min-height: 112px;
+    min-width: 38px;
+    padding: 14px 8px;
+    border-radius: 0 10px 10px 0;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    border-left: 0;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+
+.edge-tab:hover,
+.edge-tab:focus-visible {
+    transform: rotate(180deg) translateX(3px);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.24);
+    filter: saturate(1.08);
+    outline: none;
+}
+
+.edge-tab-guide {
+    background: #2563eb;
+}
+
+.edge-tab-alert {
+    background: #dc2626;
+}
+
+@media (max-width: 767px) {
+    #edge-tabs {
+        top: auto;
+        bottom: 5rem;
+        transform: none;
+    }
+
+    .edge-tab {
+        min-height: 92px;
+        min-width: 34px;
+        padding: 12px 7px;
+        font-size: 11px;
+    }
 }
