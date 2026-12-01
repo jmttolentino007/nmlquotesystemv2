@@ -156,3 +156,15 @@ body {
         font-size: 11px;
     }
 }
+
+/* Item cards: stack the Item Chat panel below the item details on phones */
+@media (max-width: 767px) {
+    .item-card-row {
+        flex-direction: column;
+    }
+    .item-chat-panel {
+        width: 100%;
+        border-left-width: 0;
+        border-top-width: 1px;
+    }
+}

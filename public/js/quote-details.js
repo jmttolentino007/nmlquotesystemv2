@@ -829,7 +829,7 @@ function buildEquipmentHtml(quoteId, equipment, isStaff, isAdmin, isLocked, item
 
         const itemHtml = `
             <div class="border rounded-lg mb-3 overflow-hidden ${accentColor ? `border-l-4 ${accentColor.borderClass}` : ''} ${item.isNotOffered ? 'border-red-300 bg-red-50' : itemReady ? 'border-green-300 bg-green-50' : 'border-gray-200 bg-white'}">
-                <div class="flex">
+                <div class="flex item-card-row">
                     <div class="flex-1 p-4 min-w-0">
                         <div class="flex justify-between items-start mb-2">
                             <div>
@@ -990,7 +990,7 @@ function buildItemChatHtml(quoteId, itemId, messages, isLocked, accentColor) {
         </div>` : '';
 
     return `
-        <div class="w-80 border-l shrink-0 flex flex-col bg-gray-50">
+        <div class="w-80 border-l shrink-0 flex flex-col bg-gray-50 item-chat-panel">
             <div class="px-3 py-2 border-b text-xs font-semibold flex items-center gap-1.5 ${headerColor}">
                 <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
