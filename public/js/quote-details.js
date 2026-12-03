@@ -8,6 +8,7 @@ import { uploadFileToDrive } from './drive.js';
 import { generateQuotePDF } from './printing.js';
 import { isItemReady, isQuoteReady, statusAfterEquipmentChange } from './quote-readiness.js';
 import { reportError } from './error-log.js';
+import { statusBadge } from './status-styles.js';
 
 const MASS_NOMINAL_TYPES = ['Free Nominal Test Weights', 'Test Weight'];
 const needsNominal = (svc) => svc.laboratory === 'Mass Standards' && MASS_NOMINAL_TYPES.includes(svc.sampleType);
@@ -121,15 +122,6 @@ export function renderQuoteDetails(quoteId, quoteData) {
     const assignedAnalysts = Object.keys(analystItemMap);
 
     // Status badge styling
-    const statusStyles = {
-        'Completed': 'bg-green-100 text-green-800 border-green-300',
-        'New Request': 'bg-blue-100 text-blue-800 border-blue-300',
-        'Pending Customer Info': 'bg-yellow-100 text-yellow-800 border-yellow-300',
-        'Pending Pricing': 'bg-yellow-100 text-yellow-800 border-yellow-300',
-        'Quote Ready': 'bg-indigo-100 text-indigo-800 border-indigo-300',
-        'Canceled': 'bg-red-100 text-red-800 border-red-300',
-    };
-    const statusClass = statusStyles[status] || 'bg-gray-100 text-gray-800 border-gray-300';
 
     // Calculate total
     let totalPrice = 0;
@@ -221,7 +213,7 @@ export function renderQuoteDetails(quoteId, quoteData) {
                         ${revisionSourceId ? `<p class="text-sm text-blue-700 mt-1">Revised request based on <a class="underline" href="#/quote/${escapeHtml(revisionSourceId)}">${escapeHtml(revisionSourceId)}</a>. Copied prices await staff confirmation.</p>` : ''}
                     </div>
                     <div class="flex flex-col items-end gap-2">
-                        <span class="px-4 py-2 rounded-full font-semibold border ${statusClass}">${status}</span>
+                        ${statusBadge(status, 'lg')}
                         ${archiveBtnHtml}
                     </div>
                 </div>

@@ -34,6 +34,7 @@ function progressCircle(ready, total, status) {
 }
 import { query, collection, db, where, getDocs } from './db.js';
 import { reportError } from './error-log.js';
+import { statusBadge } from './status-styles.js';
 
 // Safely converts a Supabase/Firebase timestamp or raw ISO string to a JS Date.
 function toDateSafe(val) {
@@ -82,15 +83,7 @@ export async function loadCustomerQuotes() {
         const quotes = querySnapshot.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
         quotes.sort((a, b) => (toDateSafe(b.createdAt) || 0) - (toDateSafe(a.createdAt) || 0));
 
-        const statusColors = {
-            'Completed': 'bg-green-100 text-green-800',
-            'Canceled': 'bg-red-100 text-red-800',
-            'New Request': 'bg-blue-100 text-blue-800',
-            'default': 'bg-yellow-100 text-yellow-800'
-        };
-
         quotes.forEach(quote => {
-            const statusClass = statusColors[quote.status] || statusColors['default'];
             const equipmentList = quote.equipment || [];
             const itemCount = equipmentList.length;
             const readyCount = equipmentList.filter(isItemReady).length;
@@ -116,7 +109,7 @@ export async function loadCustomerQuotes() {
                     <td class="py-3 px-4">${toDateSafe(quote.createdAt)?.toLocaleDateString() ?? 'N/A'}</td>
                     <td class="py-3 px-4 font-mono text-gray-600"><span class="inline-flex items-center gap-1">${quote.id}${itemMsgBadge}</span></td>
                     <td class="py-3 px-4">${progressCircle(readyCount, itemCount, quote.status)}</td>
-                    <td class="py-3 px-4"><span class="px-2 py-1 rounded-full text-xs font-semibold ${statusClass}">${quote.status}</span>${validityBadge(quote)}</td>
+                    <td class="py-3 px-4">${statusBadge(quote.status)}${validityBadge(quote)}</td>
                     <td class="py-3 px-4 text-right">
                         <button onclick="router.navigate('/quote/${quote.id}')" class="text-blue-600 hover:text-blue-800 font-medium">View Details</button>
                         ${quote.status === 'Completed' ? `<button onclick="window.startQuoteRevision('${quote.id}')" class="ml-3 text-green-700 hover:text-green-800 font-medium">Request Revision</button>` : ''}
@@ -170,15 +163,7 @@ export async function loadCustomerDashboard() {
         const quotes = querySnapshot.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
         quotes.sort((a, b) => (toDateSafe(b.createdAt) || 0) - (toDateSafe(a.createdAt) || 0));
 
-        const statusColors = {
-            'Completed': 'bg-green-100 text-green-800',
-            'Canceled': 'bg-red-100 text-red-800',
-            'New Request': 'bg-blue-100 text-blue-800',
-            'default': 'bg-yellow-100 text-yellow-800'
-        };
-
         quotes.forEach(quote => {
-            const statusClass = statusColors[quote.status] || statusColors['default'];
             const equipmentList = quote.equipment || [];
             const itemCount = equipmentList.length;
             const readyCount = equipmentList.filter(isItemReady).length;
@@ -204,7 +189,7 @@ export async function loadCustomerDashboard() {
                     <td class="py-3 px-4">${toDateSafe(quote.createdAt)?.toLocaleDateString() ?? 'N/A'}</td>
                     <td class="py-3 px-4 font-mono text-gray-600"><span class="inline-flex items-center gap-1">${quote.id}${itemMsgBadge}</span></td>
                     <td class="py-3 px-4">${progressCircle(readyCount, itemCount, quote.status)}</td>
-                    <td class="py-3 px-4"><span class="px-2 py-1 rounded-full text-xs font-semibold ${statusClass}">${quote.status}</span>${validityBadge(quote)}</td>
+                    <td class="py-3 px-4">${statusBadge(quote.status)}${validityBadge(quote)}</td>
                     <td class="py-3 px-4 text-right">
                         <button onclick="router.navigate('/quote/${quote.id}')" class="text-blue-600 hover:text-blue-800 font-medium">View Details</button>
                         ${quote.status === 'Completed' ? `<button onclick="window.startQuoteRevision('${quote.id}')" class="ml-3 text-green-700 hover:text-green-800 font-medium">Request Revision</button>` : ''}

@@ -27,6 +27,7 @@ import { showSpinner, showAlert, showConfirm, getAssignedStaffArray, escapeHtml 
 import { query, collection, db, supabase, getDocs, updateDoc, doc, where, arrayUnion, serverTimestamp } from './db.js';
 import { sendEmailViaGAS } from './email.js';
 import { reportError } from './error-log.js';
+import { statusBadge, statusStyle } from './status-styles.js';
 
 export function describeQuotationAudit(row) {
     if (row.action === 'delete') return `Deleted request (last status: ${row.before_data?.status || 'unknown'})`;
@@ -161,15 +162,6 @@ export function renderQuotesTable(quotes) {
     const tableBody = document.getElementById('quote-table-body');
     if (!tableBody) return;
 
-    const statusStyles = {
-        'Completed': 'bg-green-100 text-green-800',
-        'New Request': 'bg-blue-100 text-blue-800',
-        'Pending Customer Info': 'bg-yellow-100 text-yellow-800',
-        'Pending Pricing': 'bg-yellow-100 text-yellow-800',
-        'Quote Ready': 'bg-indigo-100 text-indigo-800',
-        'Canceled': 'bg-red-100 text-red-800',
-        'default': 'bg-gray-100 text-gray-800'
-    };
     const pendingStatuses = ['New Request', 'Pending Customer Info', 'Pending Pricing'];
 
     if (quotes.length === 0) {
@@ -195,7 +187,6 @@ export function renderQuotesTable(quotes) {
             }
         }
 
-        const statusClass = statusStyles[quote.status] || statusStyles.default;
 
         let unreadMessageHtml = '';
         if (quote.messages && quote.messages.length > 0) {
@@ -270,7 +261,7 @@ export function renderQuotesTable(quotes) {
             <td class="py-3 px-4"><div class="truncate max-w-[150px]" title="${quote.companyName || ''}">${quote.companyName || ''}</div></td>
             <td class="py-3 px-4 text-sm text-gray-600">${analystsStr}</td>
             <td class="py-3 px-4">${progressCircle(readyCount, itemCount, quote.status)}</td>
-            <td class="py-3 px-4"><span class="px-2 py-1 font-semibold leading-tight rounded-full ${statusClass}">${quote.status}</span></td>
+            <td class="py-3 px-4">${statusBadge(quote.status)}</td>
             <td class="py-3 px-4 flex items-center">${quote.createdAt ? quote.createdAt.toDate().toLocaleDateString() : 'N/A'} ${overdueWarningHtml}</td>
             <td class="py-3 px-4">
                 <div class="flex items-center justify-start gap-1">
@@ -342,11 +333,11 @@ export async function loadAdminInsights() {
         const pct = (n, t) => t > 0 ? ((n / t) * 100).toFixed(1) : 0;
 
         const statusSegments = [
-            { label: 'New Request',  count: counts.new,        color: 'bg-blue-500',   hex: '#3b82f6' },
-            { label: 'In Progress',  count: counts.inProgress, color: 'bg-yellow-400', hex: '#facc15' },
-            { label: 'Quote Ready',  count: counts.ready,      color: 'bg-purple-500', hex: '#a855f7' },
-            { label: 'Completed',    count: counts.completed,  color: 'bg-green-500',  hex: '#22c55e' },
-            { label: 'Canceled',     count: counts.canceled,   color: 'bg-red-400',    hex: '#f87171' },
+            { label: 'New Request',  count: counts.new,        color: statusStyle('New Request').dot, hex: statusStyle('New Request').hex },
+            { label: 'In Progress',  count: counts.inProgress, color: statusStyle('Pending Pricing').dot, hex: statusStyle('Pending Pricing').hex },
+            { label: 'Quote Ready',  count: counts.ready,      color: statusStyle('Quote Ready').dot, hex: statusStyle('Quote Ready').hex },
+            { label: 'Completed',    count: counts.completed,  color: statusStyle('Completed').dot, hex: statusStyle('Completed').hex },
+            { label: 'Canceled',     count: counts.canceled,   color: statusStyle('Canceled').dot, hex: statusStyle('Canceled').hex },
         ].filter(s => s.count > 0);
 
         const labEntries = Object.entries(labCounts).sort((a, b) => b[1] - a[1]);
@@ -359,18 +350,6 @@ export async function loadAdminInsights() {
                 return tb - ta;
             })
             .slice(0, 6);
-
-        const statusBadge = (s) => {
-            const styles = {
-                'Completed': 'bg-green-100 text-green-800',
-                'New Request': 'bg-blue-100 text-blue-800',
-                'Pending Customer Info': 'bg-yellow-100 text-yellow-800',
-                'Pending Pricing': 'bg-yellow-100 text-yellow-800',
-                'Quote Ready': 'bg-purple-100 text-purple-800',
-                'Canceled': 'bg-red-100 text-red-800',
-            };
-            return `<span class="text-xs px-2 py-0.5 rounded-full font-semibold ${styles[s] || 'bg-gray-100 text-gray-700'}">${s}</span>`;
-        };
 
         container.innerHTML = `
             <div class="mb-6 flex items-center justify-between">
@@ -386,15 +365,15 @@ export async function loadAdminInsights() {
 
             <!-- Stat cards -->
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
-                ${statCard('Total Active', total, 'bg-blue-50', 'text-blue-700',
-                    `<svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/></svg>`,
+                ${statCard('Total Active', total, 'bg-gray-50', 'text-gray-700',
+                    `<svg class="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/></svg>`,
                     `${archived.length} archived`)}
-                ${statCard('New Requests', counts.new, 'bg-indigo-50', 'text-indigo-700',
-                    `<svg class="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>`)}
+                ${statCard('New Requests', counts.new, 'bg-blue-50', 'text-blue-700',
+                    `<svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>`)}
                 ${statCard('In Progress', counts.inProgress, 'bg-yellow-50', 'text-yellow-700',
                     `<svg class="h-6 w-6 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`)}
-                ${statCard('Quote Ready', counts.ready, 'bg-purple-50', 'text-purple-700',
-                    `<svg class="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`)}
+                ${statCard('Quote Ready', counts.ready, 'bg-purple-50', 'text-purple-800',
+                    `<svg class="h-6 w-6 text-purple-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`)}
                 ${statCard('Overdue', counts.overdue,
                     counts.overdue > 0 ? 'bg-red-50' : 'bg-gray-50',
                     counts.overdue > 0 ? 'text-red-700' : 'text-gray-400',
