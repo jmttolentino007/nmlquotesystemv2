@@ -1,6 +1,7 @@
 ﻿// --- PRINTING & PDF EXPORT MODULE ---
 import { showSpinner, showAlert } from './ui-helpers.js';
 import { uploadFileToDrive } from './drive.js';
+import { reportError } from './error-log.js';
 
 /**
  * Fetches remote images within a cloned element and replaces them with
@@ -406,6 +407,7 @@ export async function generateQuotePDF(element, quoteId = '') {
         return pdf.output('blob');
 
     } catch (e) {
+        reportError('printing:generateQuotePDF', e);
         return null;
     } finally {
         if (document.body.contains(clone)) document.body.removeChild(clone);
@@ -433,6 +435,7 @@ export async function handleDownloadPDF(quoteId) {
         URL.revokeObjectURL(url);
 
     } catch (error) {
+        reportError('printing:handleDownloadPDF', error);
         showAlert(`Could not download the PDF. Error. Please try again.`, 'Error');
     } finally {
         showSpinner(false);

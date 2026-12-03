@@ -2,6 +2,7 @@
 import { GAS_ENDPOINT, appId, GAS_AUTH_TOKEN } from './config.js';
 import { state } from './state.js'; // Import state for currentUser
 import { updateDoc, doc, db, arrayUnion } from './db.js';
+import { reportError } from './error-log.js';
 
 export async function sendEmailViaGAS(to, subject, htmlBody, attachments = []) {
     // console.log("Attempting to send email via GAS to URL:", GAS_ENDPOINT);
@@ -158,5 +159,5 @@ export async function addLogEntry(quoteId, action) {
                 timestamp: new Date()
             })
         });
-    } catch (e) { /* non-critical log write */ }
+    } catch (e) { reportError('email:activityLog', e); }
 }

@@ -1,5 +1,6 @@
 import { state } from './state.js';
 import { escapeHtml, showAlert } from './ui-helpers.js';
+import { reportError } from './error-log.js';
 
 const DB_NAME = 'nml-quotation-drafts';
 
@@ -65,6 +66,7 @@ export async function saveQuoteDraft() {
         const status = document.getElementById('draft-status');
         if (status) status.textContent = 'Draft saved on this device.';
     } catch (error) {
+        reportError('quote-draft:saveQuoteDraft', error);
         showAlert(`Could not save draft: ${error.message}`, 'Draft Not Saved');
     }
 }
@@ -77,7 +79,7 @@ function setSelectValue(select, value) {
 
 export async function restoreQuoteDraft() {
     try { await restoreQuoteDraftContents(); }
-    catch (error) { showAlert(`Could not restore draft: ${error.message}`, 'Draft Not Restored'); }
+    catch (error) { reportError('quote-draft:restoreQuoteDraft', error); showAlert(`Could not restore draft: ${error.message}`, 'Draft Not Restored'); }
 }
 
 async function restoreQuoteDraftContents() {
@@ -151,6 +153,7 @@ export async function discardQuoteDraft() {
         const status = document.getElementById('draft-status');
         if (status) status.textContent = 'Saved draft discarded.';
     } catch (error) {
+        reportError('quote-draft:discardQuoteDraft', error);
         showAlert(`Could not discard draft: ${error.message}`);
     }
 }

@@ -1,8 +1,8 @@
-const CACHE = 'nml-shell-v2';
+const CACHE = 'nml-shell-v3';
 const SHELL = ['/', '/index.html', '/offline.html', '/manifest.webmanifest', '/styles/tailwind.css', '/styles/styles.css', '/icons/nml-app-192.png', '/icons/nml-app-512.png', '/icons/nml-app-maskable-192.png', '/icons/nml-app-maskable-512.png', '/icons/apple-touch-icon-180.png'];
 const OPTIONAL = [
     '/initial-services-data.js',
-    ...['admin-dashboard', 'app', 'auth', 'chatbot', 'config', 'customer-dashboard', 'db', 'drive', 'email', 'equipment', 'printing', 'quote-details', 'quote-draft', 'quote-form', 'quote-readiness', 'router', 'services-brochure', 'services-crud', 'staff-management', 'state', 'ui-helpers'].map(name => `/js/${name}.js`),
+    ...['admin-dashboard', 'app', 'auth', 'chatbot', 'config', 'customer-dashboard', 'db', 'drive', 'email', 'error-log', 'equipment', 'printing', 'quote-details', 'quote-draft', 'quote-form', 'quote-readiness', 'router', 'services-brochure', 'services-crud', 'staff-management', 'state', 'ui-helpers'].map(name => `/js/${name}.js`),
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm',
     'https://cdnjs.cloudflare.com/ajax/libs/uuid/8.3.2/uuid.min.js'
 ];

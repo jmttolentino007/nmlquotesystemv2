@@ -33,6 +33,7 @@ function progressCircle(ready, total, status) {
     </div>`;
 }
 import { query, collection, db, where, getDocs } from './db.js';
+import { reportError } from './error-log.js';
 
 // Safely converts a Supabase/Firebase timestamp or raw ISO string to a JS Date.
 function toDateSafe(val) {
@@ -128,6 +129,7 @@ export async function loadCustomerQuotes() {
         container.innerHTML = html;
 
     } catch (error) {
+        reportError('customer-dashboard:loadCustomerQuotes', error);
         container.innerHTML = '<div class="p-8 text-center text-red-500">Failed to load quotes. Please try refreshing the page.</div>';
     }
 }
@@ -215,6 +217,7 @@ export async function loadCustomerDashboard() {
         container.innerHTML = html;
 
     } catch (error) {
+        reportError('customer-dashboard:loadCustomerDashboard', error);
         container.innerHTML = '<div class="p-8 text-center text-red-500">Failed to load quotes. Please try refreshing the page.</div>';
     }
 }

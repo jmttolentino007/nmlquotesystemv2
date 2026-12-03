@@ -1,6 +1,7 @@
 // --- CHATBOT CONTROLLER MODULE ---
 import { state } from './state.js';
 import { compressImage, escapeHtml, isSafeImageUrl } from './ui-helpers.js';
+import { reportError } from './error-log.js';
 
 export const chatbotHistory = [];
 
@@ -126,6 +127,7 @@ export async function getBotResponse(input, imageParts = null) {
 
         return botText;
     } catch (error) {
+        reportError('chatbot:getBotResponse', error);
         if (error.message === 'Rate limit reached. Please wait a moment before sending another message.') {
             return error.message;
         }
@@ -170,6 +172,7 @@ export async function handleChatbotSubmit(e) {
 
             document.getElementById('chatbot-typing-indicator')?.remove();
         } catch (err) {
+            reportError('chatbot:handleChatbotSubmit', err);
             document.getElementById('chatbot-typing-indicator')?.remove();
             addChatbotMessage("Failed to process image. Sending text only...", 'bot');
         }
@@ -188,6 +191,7 @@ export async function handleChatbotSubmit(e) {
         document.getElementById('chatbot-typing-indicator')?.remove();
         addChatbotMessage(response, 'bot');
     } catch (error) {
+        reportError('chatbot:handleChatbotSubmit', error);
         document.getElementById('chatbot-typing-indicator')?.remove();
         addChatbotMessage("I'm sorry, I encountered an issue. Please try again.", 'bot');
     }

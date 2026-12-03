@@ -7,6 +7,7 @@ import { sendQuoteReadyNotificationEmail, sendChatMessageNotification, sendChatR
 import { uploadFileToDrive } from './drive.js';
 import { generateQuotePDF } from './printing.js';
 import { isItemReady, isQuoteReady, statusAfterEquipmentChange } from './quote-readiness.js';
+import { reportError } from './error-log.js';
 
 const MASS_NOMINAL_TYPES = ['Free Nominal Test Weights', 'Test Weight'];
 const needsNominal = (svc) => svc.laboratory === 'Mass Standards' && MASS_NOMINAL_TYPES.includes(svc.sampleType);
@@ -1096,6 +1097,7 @@ export async function updateStatus(quoteId) {
                 logs: arrayUnion({ action: `Status changed to ${newStatus}. Reason: ${reason}`, user: state.currentUser.displayName || state.currentUser.email, timestamp: new Date() })
             });
         } catch (error) {
+            reportError('quote-details:updateStatus', error);
             showAlert("Failed to update status. Please try again.");
         } finally {
             showSpinner(false);
@@ -1126,6 +1128,7 @@ export async function updateStatus(quoteId) {
 
         showAlert(`Status updated to "${newStatus}" successfully.`, 'Success');
     } catch (error) {
+        reportError('quote-details:updateStatus', error);
         showAlert("Failed to update status. Please try again.");
     } finally {
         showSpinner(false);
@@ -1166,6 +1169,7 @@ export async function toggleArchiveStatus(quoteId, archive) {
             if (window.loadAdminDashboard) window.loadAdminDashboard(true);
         }
     } catch (error) {
+        reportError('quote-details:toggleArchiveStatus', error);
         showAlert("Failed to update archive status. Please try again.");
     } finally {
         showSpinner(false);
@@ -1197,8 +1201,9 @@ export async function sendMessage(quoteId) {
             if (docSnap.exists()) {
                 await sendChatMessageNotification(quoteId, docSnap.data(), message);
             }
-        } catch (emailErr) { /* non-critical — message was saved */ }
+        } catch (emailErr) { reportError('quote-details:messageEmail (message was saved)', emailErr); }
     } catch (error) {
+        reportError('quote-details:sendMessage', error);
         showAlert("Failed to send message. Please try again.");
     }
 }
@@ -1217,6 +1222,7 @@ export async function sendChatReminder(quoteId) {
         await addLogEntry(quoteId, `Chat reminder email sent to ${quoteData.customerEmail}`);
         showAlert(`Reminder sent to ${quoteData.customerEmail}.`, 'Reminder Sent');
     } catch (e) {
+        reportError('quote-details:sendChatReminder', e);
         showAlert('Failed to send reminder. Please try again.', 'Error');
     } finally {
         showSpinner(false);
@@ -1249,6 +1255,7 @@ export async function notifyAllAnalysts(quoteId) {
         await addLogEntry(quoteId, `Assignment notification sent to ${analysts.length} analyst(s): ${analysts.join(', ')}`);
         showAlert(`Notifications sent to ${analysts.length} analyst(s).`, 'Notifications Sent');
     } catch (e) {
+        reportError('quote-details:notifyAllAnalysts', e);
         showAlert('Failed to send analyst notifications. Please try again.', 'Error');
     } finally {
         showSpinner(false);
@@ -1299,6 +1306,7 @@ export async function sendItemMessage(quoteId, itemId) {
             if (scrollEl) scrollEl.scrollTop = scrollEl.scrollHeight;
         }, 400);
     } catch (error) {
+        reportError('quote-details:sendItemMessage', error);
         showSpinner(false);
         showAlert("Failed to send message. Please try again.");
     } finally {
@@ -1366,6 +1374,7 @@ export async function toggleItemReady(quoteId, itemId, isReady) {
         await addLogEntry(quoteId, `${isReady ? 'marked' : 'unmarked'} item as Ready.`);
 
     } catch (error) {
+        reportError('quote-details:toggleItemReady', error);
         showAlert("Failed to update item. Please try again.");
     } finally {
         showSpinner(false);
@@ -1393,6 +1402,7 @@ export async function assignStaff(quoteId, itemId, email) {
             }
         });
     } catch (error) {
+        reportError('quote-details:assignStaff', error);
         showAlert("Failed to assign staff. Please try again.");
     } finally {
         showSpinner(false);
@@ -1420,6 +1430,7 @@ export async function unassignStaff(quoteId, itemId, email) {
             });
         });
     } catch (error) {
+        reportError('quote-details:unassignStaff', error);
         showAlert("Failed to remove assignment. Please try again.");
     } finally {
         showSpinner(false);
@@ -1442,6 +1453,7 @@ export async function updateServicePrice(quoteId, itemId, serviceId, newPrice) {
             await transaction.update(docRef, { equipment, status: statusAfterEquipmentChange(data.status, equipment), updatedAt: serverTimestamp() });
         });
     } catch (error) {
+        reportError('quote-details:updateServicePrice', error);
         showAlert("Failed to update price. Please try again.");
     }
 }
@@ -1462,6 +1474,7 @@ export async function updateServiceQuantity(quoteId, itemId, serviceId, newQty) 
             await transaction.update(docRef, { equipment, status: statusAfterEquipmentChange(data.status, equipment), updatedAt: serverTimestamp() });
         });
     } catch (error) {
+        reportError('quote-details:updateServiceQuantity', error);
         showAlert("Failed to update quantity. Please try again.");
     }
 }
@@ -1481,6 +1494,7 @@ export async function toggleServiceOffered(quoteId, itemId, serviceId, notOffere
             await transaction.update(docRef, { equipment, status: statusAfterEquipmentChange(data.status, equipment), updatedAt: serverTimestamp() });
         });
     } catch (error) {
+        reportError('quote-details:toggleServiceOffered', error);
         showAlert("Failed to update service. Please try again.");
     }
 }
@@ -1511,6 +1525,7 @@ export async function toggleOnsiteFee(quoteId, itemId, serviceId, isOnsite) {
                 await transaction.update(docRef, { equipment, status: statusAfterEquipmentChange(data.status, equipment), updatedAt: serverTimestamp() });
             });
         } catch (error) {
+            reportError('quote-details:toggleOnsiteFee', error);
             showAlert("Failed to remove on-site fee. Please try again.");
             // recheck the checkbox since it failed
             const cb = document.getElementById(`onsite-checkbox-${serviceId}`);
@@ -1552,6 +1567,7 @@ export async function updateOnsiteFee(quoteId, itemId, serviceId, fee) {
             await transaction.update(docRef, { equipment, status: statusAfterEquipmentChange(data.status, equipment), updatedAt: serverTimestamp() });
         });
     } catch (error) {
+        reportError('quote-details:updateOnsiteFee', error);
         showAlert("Failed to update on-site fee. Please try again.");
     }
 }
@@ -1568,6 +1584,7 @@ export async function updateItemStaffNotes(quoteId, itemId, notes) {
             await transaction.update(docRef, { equipment, updatedAt: serverTimestamp() });
         });
     } catch (error) {
+        reportError('quote-details:updateItemStaffNotes', error);
         showAlert("Failed to update notes. Please try again.");
     }
 }
@@ -1602,6 +1619,7 @@ export async function deleteServiceFromItem(quoteId, itemId, serviceId) {
         });
         showAlert('Service deleted successfully.', 'Done');
     } catch (error) {
+        reportError('quote-details:deleteServiceFromItem', error);
         showAlert("Failed to delete service. Please try again.");
     } finally {
         showSpinner(false);
@@ -1628,6 +1646,7 @@ export async function deleteEquipmentItem(quoteId, itemId) {
             });
         });
     } catch (error) {
+        reportError('quote-details:deleteEquipmentItem', error);
         showAlert("Failed to delete item. Please try again.");
     } finally {
         showSpinner(false);
@@ -1760,6 +1779,7 @@ export async function handleSendCompletionEmail(quoteId) {
         showAlert('Email sent to the customer successfully!', 'Success');
 
     } catch (error) {
+        reportError('quote-details:handleSendCompletionEmail', error);
         showAlert(`Could not send the email. ${error.message || 'Please try again.'}`, 'Error');
     } finally {
         showSpinner(false);
@@ -1780,6 +1800,7 @@ export async function sendQuoteReadyEmail(quoteId) {
         await addLogEntry(quoteId, 'sent "Quote Ready" email notification to customer.');
         showAlert('Email sent successfully to ' + quoteData.customerEmail, 'Email Sent!');
     } catch (error) {
+        reportError('quote-details:sendQuoteReadyEmail', error);
         showAlert('Failed to send email: ' + error.message, 'Error');
     } finally {
         showSpinner(false);
@@ -1933,6 +1954,7 @@ export async function saveEditService() {
             await transaction.update(docRef, { equipment, status: statusAfterEquipmentChange(data.status, equipment), updatedAt: serverTimestamp() });
         });
     } catch (error) {
+        reportError('quote-details:saveEditService', error);
         showAlert('Failed to update service: ' + error.message);
     } finally {
         showSpinner(false);
@@ -2027,6 +2049,7 @@ export function initQuoteAddServiceModal() {
                     });
                 });
             } catch (error) {
+                reportError('quote-details:addServiceForm', error);
                 showAlert('Failed to add service: ' + error.message);
             } finally {
                 showSpinner(false);
@@ -2055,6 +2078,7 @@ export function initQuoteAddServiceModal() {
                 });
             });
         } catch (error) {
+            reportError('quote-details:addServiceForm', error);
             showAlert('Failed to add service: ' + error.message);
         } finally {
             showSpinner(false);
@@ -2117,6 +2141,7 @@ export function initOnsiteFeeModal() {
             });
             await addLogEntry(quoteId, `set on-site fee to ₱${onsiteFee.toLocaleString()} (${days} day/s, ${within50km ? 'within' : 'beyond'} 50km).`);
         } catch (error) {
+            reportError('quote-details:onsiteFeeForm', error);
             showAlert('Failed to update on-site fee: ' + error.message);
             const cb = document.getElementById(`onsite-checkbox-${serviceId}`);
             if (cb) cb.checked = false;
@@ -2250,6 +2275,7 @@ export async function handleCustomerAddItem() {
         modal.classList.add('hidden');
         showAlert(`"${name}" has been added to your quote.`, 'Item Added');
     } catch (error) {
+        reportError('quote-details:handleCustomerAddItem', error);
         showAlert('Failed to add item. Please try again.');
     } finally {
         showSpinner(false);
@@ -2282,6 +2308,7 @@ export async function deleteCustomerItem(quoteId, itemId) {
             });
         });
     } catch (error) {
+        reportError('quote-details:deleteCustomerItem', error);
         showAlert(error.message || 'Failed to remove item. Please try again.');
     } finally {
         showSpinner(false);
@@ -2391,6 +2418,7 @@ export async function saveCustomerInfo(quoteId) {
         });
         // onSnapshot re-render closes the form automatically
     } catch (error) {
+        reportError('quote-details:saveCustomerInfo', error);
         showAlert('Failed to save customer information. Please try again.', 'Save Failed');
     } finally {
         showSpinner(false);
@@ -2412,6 +2440,7 @@ export async function toggleItemSuspended(quoteId, itemId, isSuspended) {
             });
         });
     } catch (error) {
+        reportError('quote-details:toggleItemSuspended', error);
         showAlert('Failed to update. Please try again.');
     } finally {
         showSpinner(false);
@@ -2457,6 +2486,7 @@ export async function toggleItemNotOffered(quoteId, itemId, isNotOffered) {
             await transaction.update(docRef, updates);
         });
     } catch (error) {
+        reportError('quote-details:toggleItemNotOffered', error);
         showAlert('Failed to update the item. Please try again.');
     } finally {
         showSpinner(false);
@@ -2474,6 +2504,7 @@ export async function updateItemStaffRemarks(quoteId, itemId, remarks) {
             await transaction.update(docRef, { equipment, updatedAt: serverTimestamp() });
         });
     } catch (error) {
+        reportError('quote-details:updateItemStaffRemarks', error);
         showAlert('Failed to save remarks. Please try again.');
     }
 }
@@ -2503,6 +2534,7 @@ export async function markLabReady(quoteId, itemId, labName, ready) {
         });
         await addLogEntry(quoteId, `${ready ? 'marked' : 'unmarked'} ${labName} services as Ready.`);
     } catch (error) {
+        reportError('quote-details:markLabReady', error);
         showAlert('Failed to update. Please try again.');
     } finally {
         showSpinner(false);
@@ -2523,6 +2555,7 @@ export async function updateServiceField(quoteId, itemId, serviceId, field, valu
             await transaction.update(docRef, { equipment, status: statusAfterEquipmentChange(data.status, equipment), updatedAt: serverTimestamp() });
         });
     } catch (error) {
+        reportError('quote-details:updateServiceField', error);
         showAlert('Failed to save. Please try again.');
     }
 }

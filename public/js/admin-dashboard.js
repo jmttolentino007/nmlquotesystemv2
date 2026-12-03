@@ -26,6 +26,7 @@ function progressCircle(ready, total, status) {
 import { showSpinner, showAlert, showConfirm, getAssignedStaffArray, escapeHtml } from './ui-helpers.js';
 import { query, collection, db, supabase, getDocs, updateDoc, doc, where, arrayUnion, serverTimestamp } from './db.js';
 import { sendEmailViaGAS } from './email.js';
+import { reportError } from './error-log.js';
 
 export function describeQuotationAudit(row) {
     if (row.action === 'delete') return `Deleted request (last status: ${row.before_data?.status || 'unknown'})`;
@@ -473,6 +474,7 @@ export async function loadAdminInsights() {
                 </div>`}
             </div>`;
     } catch (err) {
+        reportError('admin-dashboard:loadAdminInsights', err);
         container.innerHTML = `<p class="p-8 text-center text-red-500">Failed to load insights: ${escapeHtml(err.message || 'Unknown error')}</p>`;
     }
 }
@@ -508,6 +510,7 @@ export async function loadAdminDashboard(archived = false) {
         filterAndRenderQuotes();
 
     } catch (error) {
+        reportError('admin-dashboard:loadAdminDashboard', error);
         tableBody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-red-500">Failed to load quotes. Please try refreshing.</td></tr>';
     }
 }
@@ -576,6 +579,7 @@ export async function loadNotOfferedItemsPage() {
         `).join('');
 
     } catch (e) {
+        reportError('admin-dashboard:loadNotOfferedItemsPage', e);
         tableBody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-red-500">Failed to load data.</td></tr>';
     }
 }
@@ -806,6 +810,7 @@ export async function initializeReportsPage() {
             loadReports(null, 'all');
         }
     } catch (error) {
+        reportError('admin-dashboard:initializeReportsPage', error);
         const reportsContent = document.getElementById('reports-content');
         if (reportsContent) reportsContent.innerHTML = '<p class="text-red-500">Could not initialize report data.</p>';
     } finally {
@@ -874,6 +879,7 @@ export async function backupQuotesToPDF() {
             const snap = await getDocs(q);
             state.allQuotesDataCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         } catch (e) {
+            reportError('admin-dashboard:backupQuotesToPDF', e);
             showAlert('Could not load quotations.', 'Error');
             showSpinner(false);
             return;
@@ -1106,6 +1112,7 @@ export async function loadFeedbackPage() {
             window._feedbackData = data || [];
             window._renderFeedbackTable(window._feedbackData);
         } catch (err) {
+            reportError('admin-dashboard:_applyFeedbackFilter', err);
             if (wrapper) wrapper.innerHTML = `<p class="p-8 text-center text-red-500">Failed to load feedback: ${err.message || 'Unknown error'}</p>`;
         }
     };
@@ -1314,6 +1321,7 @@ export async function loadAdminActivityLog() {
         filteredEvents = [...allEvents];
         renderPage();
     } catch (err) {
+        reportError('admin-dashboard:activityLog', err);
         const body = document.getElementById('activity-log-body');
         if (body) body.innerHTML = `<span class="text-red-400">$ error: ${escapeHtml(err.message || 'Unknown error')}</span>`;
     }
@@ -1374,10 +1382,12 @@ export function initAdminDashboardGlobals() {
                     target_id: quoteId, details: 'Request permanently deleted'
                 }));
             } catch (error) {
+                reportError('admin-dashboard:deleteQuote (activity log)', error);
                 logError = error;
             }
             showAlert(logError ? 'Request deleted, but the activity log could not be saved.' : 'Request deleted permanently.', logError ? 'Warning' : 'Deleted');
         } catch (error) {
+            reportError('admin-dashboard:deleteQuote', error);
             showAlert(`Could not delete request: ${error.message}`, 'Delete Failed');
             deleteButton.disabled = deleteInput.value !== quoteId;
         } finally {

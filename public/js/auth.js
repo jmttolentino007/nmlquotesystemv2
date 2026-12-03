@@ -2,6 +2,7 @@
 import { supabase, db, doc, getDoc, updateDoc, serverTimestamp, auth } from './db.js';
 import { state } from './state.js';
 import { ENABLE_STAFF_RPC_FUNCTIONS } from './config.js';
+import { reportError } from './error-log.js';
 
 export function _updateAuth(sessionUser) {
     if (sessionUser) {
@@ -146,7 +147,7 @@ export async function checkStaffAuthorization(user) {
                     staff_email: userEmail,
                     action_type: 'login',
                     details: 'Staff portal login'
-                }).then(() => {}).catch(() => {});
+                }).then(({ error }) => { if (error) reportError('auth:staffLoginLog', error); }, e => reportError('auth:staffLoginLog', e));
                 return {
                     labName: labName || 'Administration',
                     isArchiver: archiverEmails.includes(userEmail),
@@ -156,6 +157,7 @@ export async function checkStaffAuthorization(user) {
         }
         return null;
     } catch (error) {
+        reportError('auth:checkStaffAuthorization', error);
         return null;
     }
 }

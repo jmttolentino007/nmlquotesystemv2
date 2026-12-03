@@ -2,6 +2,7 @@
 import { state } from './state.js';
 import { showSpinner, showAlert, showConfirm, escapeHtml } from './ui-helpers.js';
 import { supabase } from './db.js';
+import { reportError } from './error-log.js';
 
 function renderVariantRows(count) {
     const container = document.getElementById('add-service-variants-list');
@@ -220,6 +221,7 @@ export async function deleteServiceRow(calibType, sampleType, sampleName, idx) {
         renderServicesCRUD();
         showServiceDetails(calibType, sampleType, sampleName);
     } catch (err) {
+        reportError('services-crud:deleteServiceRow', err);
         showAlert('Failed to delete: ' + err.message);
     } finally {
         showSpinner(false);
@@ -340,6 +342,7 @@ export async function saveServiceForm(e) {
             renderServicesCRUD();
             showServiceDetails(document.getElementById('edit-calib-type').value, document.getElementById('edit-sample-type').value, sampleName);
         } catch (err) {
+            reportError('services-crud:saveServiceForm', err);
             showAlert('Failed to update: ' + err.message);
         } finally { showSpinner(false); }
 
@@ -365,6 +368,7 @@ export async function saveServiceForm(e) {
             renderServicesCRUD();
             showServiceDetails(calibType, sampleType, sampleName);
         } catch (err) {
+            reportError('services-crud:saveServiceForm', err);
             showAlert('Failed to add variant: ' + err.message);
         } finally { showSpinner(false); }
 
@@ -399,6 +403,7 @@ export async function saveServiceForm(e) {
             await window.ensureCalibrationDataIsLoaded();
             renderServicesCRUD();
         } catch (err) {
+            reportError('services-crud:saveServiceForm', err);
             showAlert('Failed to save: ' + err.message);
         } finally { showSpinner(false); }
     }
@@ -434,6 +439,7 @@ export async function deleteService(calibType, sampleType, sampleName) {
             detailsContainer.innerHTML = '<p class="text-gray-500 text-center pt-10">Select a sample name from the tree to view or edit its details.</p>';
         }
     } catch (err) {
+        reportError('services-crud:deleteService', err);
         showAlert('Failed to delete: ' + err.message);
     } finally { showSpinner(false); }
 }
@@ -638,6 +644,7 @@ export async function applyServicesImport() {
         await window.ensureCalibrationDataIsLoaded();
         renderServicesCRUD();
     } catch (err) {
+        reportError('services-crud:applyServicesImport', err);
         showAlert('Import failed: ' + err.message, 'Error');
     } finally {
         showSpinner(false);
@@ -703,6 +710,7 @@ export async function restoreServicesFromJSON(fileInput) {
         await window.ensureCalibrationDataIsLoaded();
         renderServicesCRUD();
     } catch (err) {
+        reportError('services-crud:restoreServicesFromJSON', err);
         showAlert('Restore failed: ' + err.message, 'Error');
     } finally {
         showSpinner(false);
@@ -749,6 +757,7 @@ export async function migrateFallbackData() {
         await window.ensureCalibrationDataIsLoaded();
         renderServicesCRUD();
     } catch (err) {
+        reportError('services-crud:migrateFallbackData', err);
         showAlert('Migration failed: ' + err.message);
     } finally {
         showSpinner(false);

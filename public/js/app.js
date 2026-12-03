@@ -28,6 +28,7 @@ import { isItemReady } from './quote-readiness.js';
 
 import { initEquipmentGlobals } from './equipment.js';
 import { initServicesCRUDGlobals } from './services-crud.js';
+import { reportError } from './error-log.js';
 
 // =============================================================================
 // 1. CALIBRATION DATA LOADER (Supabase-backed with fallback)
@@ -66,7 +67,7 @@ async function loadCalibrationData() {
             state.calibrationData = parsed;
             return state.calibrationData;
         }
-    } catch (e) { /* use local fallback */ }
+    } catch (e) { reportError('app:loadServices (using local fallback)', e); }
     
     state.calibrationData = parseServiceData(rawData);
     return state.calibrationData;
@@ -87,6 +88,7 @@ async function loadPricesForAI() {
     try {
         await ensureCalibrationDataIsLoaded();
     } catch (e) {
+        reportError('app:loadPricesForAI', e);
     }
 
     if (!state.calibrationData || Object.keys(state.calibrationData).length === 0) {
@@ -248,6 +250,7 @@ window.handleForgotPassword = async () => {
             alert("Password reset email sent! Please check your inbox and spam/junk folder.");
             document.getElementById('email-auth-modal')?.classList.add('hidden');
         } catch (error) {
+            reportError('app:handleForgotPassword', error);
             alert(error.message);
         }
     }
@@ -342,6 +345,7 @@ window.handleEmailAuthSubmit = async (event) => {
 
             showAlert('Password set successfully! Welcome to the NML System.', 'Password Updated');
         } catch (err) {
+            reportError('app:submitForcePasswordChange', err);
             if (errorDiv) { errorDiv.textContent = err.message; errorDiv.classList.remove('hidden'); }
         } finally {
             showSpinner(false);
@@ -456,6 +460,7 @@ window.handleEmailAuthSubmit = async (event) => {
             }
         }
     } catch (error) {
+        reportError('app:signInOrSignUp', error);
         if (errorMsg) {
             errorMsg.textContent = error.message.replace('Firebase: ', '');
             errorMsg.classList.remove('hidden');
@@ -472,6 +477,7 @@ window.resendVerificationEmail = async () => {
         await sendEmailVerification(state.currentUser);
         showAlert(`Verification email sent to ${state.currentUser.email}. Please check your inbox and spam folder.`, 'Email Sent');
     } catch (error) {
+        reportError('app:resendVerificationEmail', error);
         if (error.code === 'auth/too-many-requests') {
             showAlert("Too many requests. Please wait a while before trying again.");
         } else {
@@ -507,6 +513,7 @@ window.handlePasswordChange = async (event) => {
         showAlert("Password updated successfully!", "Success");
         document.getElementById('change-password-form')?.reset();
     } catch (error) {
+        reportError('app:handlePasswordChange', error);
         if (error.code === 'auth/requires-recent-login') {
             showAlert("For security, please sign out and sign back in before changing your password.", "Re-authentication Required");
         } else {
@@ -524,6 +531,7 @@ window.signOutUser = async () => {
         state.staffAuthDetails = null;
         await signOut(auth);
     } catch (error) {
+        reportError('app:signOutUser', error);
     }
 };
 
@@ -852,6 +860,7 @@ function initModalListeners() {
                 await updateDoc(docRef, { equipment, updatedAt: serverTimestamp() });
                 editItemModal?.classList.add('hidden');
             } catch (error) {
+                reportError('app:editItemForm', error);
                 showAlert('Failed to save changes: ' + error.message);
             } finally {
                 showSpinner(false);
@@ -994,7 +1003,7 @@ onAuthStateChanged(auth, async (user) => {
                     if (error) return updateLastLoginDirectly();
                 })
                 : updateLastLoginDirectly();
-            lastLoginUpdate.catch(() => {});
+            lastLoginUpdate.catch(e => reportError('app:recordStaffLogin', e));
 
             const savedRole = sessionStorage.getItem('userRole');
 
@@ -1037,6 +1046,7 @@ onAuthStateChanged(auth, async (user) => {
         }
 
     } catch (error) {
+        reportError('app:onAuthStateChanged', error);
         showAlert("An error occurred during authentication. Please try again.");
         await window.signOutUser();
     } finally {

@@ -1,6 +1,7 @@
 ﻿// --- DATABASE UTILITIES MODULE ---
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+import { reportError } from './error-log.js';
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -102,6 +103,14 @@ export async function setDoc(docRef, data, options) {
     }
 }
 
+// Inserts a new row and fails (error code 23505) if the id already exists,
+// unlike setDoc, which would overwrite it.
+export async function createDoc(docRef, data) {
+    const table = getTableName(docRef.path);
+    const { error } = await supabase.from(table).insert(withPrimaryKey(table, docRef.id, unwrapTimestamps(data)));
+    if (error) throw error;
+}
+
 export async function addDoc(colRef, data) {
     const table = getTableName(colRef.path);
     const id = Date.now().toString(); // Fallback ID if not provided
@@ -114,8 +123,7 @@ export async function getDoc(docRef) {
     const table = getTableName(docRef.path);
     const pk = getPrimaryKey(table);
     const { data, error } = await supabase.from(table).select('*').eq(pk, docRef.id).limit(1);
-    if (error) {
-    }
+    if (error) reportError(`db:getDoc ${table}`, error);
     const row = data && data.length > 0 ? data[0] : null;
     const wrapped = row ? wrapTimestamps(row) : null;
     return {
@@ -225,6 +233,7 @@ export function onSnapshot(ref, callback) {
                 callback(result);
             }
         } catch (err) {
+            reportError('db:onSnapshot poll', err);
         }
     };
 

@@ -1,5 +1,6 @@
 ﻿// --- NEW QUOTE FORM MODULE ---
-import { db, doc, getDoc, setDoc, runTransaction, serverTimestamp } from './db.js';
+import { supabase, db, doc, getDoc, createDoc, serverTimestamp } from './db.js';
+import { reportError } from './error-log.js';
 import { state, appId } from './state.js';
 import { router } from './router.js';
 import { showAlert, showSpinner, showConfirm, compressImage, escapeHtml } from './ui-helpers.js';
@@ -7,34 +8,40 @@ import { uploadFileToDrive } from './drive.js';
 import { sendNewQuoteNotificationEmail, sendStaffNewQuoteNotification } from './email.js';
 import { getQuoteDraft, deleteQuoteDraft, saveQuoteDraft, restoreQuoteDraft, discardQuoteDraft } from './quote-draft.js';
 
+// Returns the next Transaction ID (NMLQ + yyyymmdd + 4-digit series that runs
+// through the year), or null if no number could be reserved.
 export async function generateNewQuoteId() {
     const today = new Date();
     const yyyy = today.getFullYear();
     const mm = String(today.getMonth() + 1).padStart(2, '0');
     const dd = String(today.getDate()).padStart(2, '0');
     const dateString = `${yyyy}${mm}${dd}`;
-
-    const counterRef = doc(db, `counters`, String(yyyy));
+    const counterKey = String(yyyy); // daily_counters.date holds the year
 
     try {
-        const newId = await runTransaction(db, async (transaction) => {
-            const counterDoc = await transaction.get(counterRef);
-
-            let newCount = 1;
-            if (counterDoc.exists()) {
-                const data = counterDoc.data();
-                if (data.year === yyyy) {
-                    newCount = data.count + 1;
-                }
-            }
-
-            await transaction.set(counterRef, { year: yyyy, count: newCount });
-
-            const series = String(newCount).padStart(4, '0');
-            return `NMLQ${dateString}${series}`;
-        });
-        return newId;
+        let count;
+        // Preferred: one atomic increment in the database, so two submits at
+        // the same moment can never get the same number.
+        const { data, error } = await supabase.rpc('next_quote_number', { p_key: counterKey });
+        if (!error) {
+            count = data;
+        } else if (error.code === 'PGRST202' || error.code === '42883') {
+            // Function not installed yet (migration 20261203 not run): fall back to
+            // read-then-write. A duplicate here is still caught when the quote is inserted.
+            const { data: rows, error: readError } = await supabase
+                .from('daily_counters').select('count').eq('date', counterKey).limit(1);
+            if (readError) throw readError;
+            count = (Number(rows?.[0]?.count) || 0) + 1;
+            const { error: writeError } = await supabase
+                .from('daily_counters').upsert({ date: counterKey, id: counterKey, count });
+            if (writeError) throw writeError;
+        } else {
+            throw error;
+        }
+        if (!Number.isInteger(count) || count < 1) throw new Error(`Counter returned ${JSON.stringify(count)}`);
+        return `NMLQ${dateString}${String(count).padStart(4, '0')}`;
     } catch (error) {
+        reportError('generateNewQuoteId', error);
         return null;
     }
 }
@@ -122,6 +129,7 @@ export async function startQuoteRevision(quoteId) {
         state.revisionSource = { id: quoteId, ...source };
         router.navigate('/new-quote');
     } catch (error) {
+        reportError('quote-form:startQuoteRevision', error);
         showAlert(error.message || 'Could not copy this quotation.');
     }
 }
@@ -355,7 +363,7 @@ export function initQuoteFormListeners() {
             }
 
             showSpinner(true, 'Generating Transaction ID...');
-            const quoteId = await generateNewQuoteId();
+            let quoteId = await generateNewQuoteId();
             if (!quoteId) {
                 showAlert("Could not generate a Transaction ID. Please try again.");
                 showSpinner(false);
@@ -509,23 +517,38 @@ export function initQuoteFormListeners() {
                     totalPrice: 0,
                 };
 
-                await setDoc(doc(db, `artifacts/${appId}/public/data/quotations`, quoteId), quoteData);
+                // Insert (never upsert) so a duplicate Transaction ID can't overwrite
+                // another request; if the ID is taken, reserve a new one and retry.
+                for (let attempt = 1; ; attempt++) {
+                    try {
+                        await createDoc(doc(db, `artifacts/${appId}/public/data/quotations`, quoteId), quoteData);
+                        break;
+                    } catch (insertError) {
+                        if (insertError?.code !== '23505' || attempt >= 3) throw insertError;
+                        reportError('submitQuote: duplicate Transaction ID', insertError);
+                        const retryId = await generateNewQuoteId();
+                        if (!retryId) throw insertError;
+                        quoteId = retryId;
+                    }
+                }
 
                 // The request is saved even if email delivery fails.
                 let emailFailed = false;
                 try {
                     await sendNewQuoteNotificationEmail(quoteId, quoteData);
-                } catch {
+                } catch (emailError) {
+                    reportError('quote-form:newQuoteEmail', emailError);
                     emailFailed = true;
                 }
                 // Notify metrology inbox — non-blocking, failure must not affect submission
-                sendStaffNewQuoteNotification(quoteId, quoteData).catch(() => {});
+                sendStaffNewQuoteNotification(quoteId, quoteData).catch(e => reportError('quote-form:staffNewQuoteEmail', e));
 
                 sessionStorage.setItem('showSuccessMessage', emailFailed ? 'emailFailed' : 'true');
-                await deleteQuoteDraft().catch(() => {});
+                await deleteQuoteDraft().catch(e => reportError('quote-form:deleteQuoteDraft', e));
                 delete quoteForm.dataset.revisedFromQuoteId;
                 router.navigate(`/quote/${quoteId}`);
             } catch (error) {
+                reportError('quote-form:submitQuote', error);
                 showAlert(error.message || "Error submitting quote. Please try again.", "Submission Failed");
             } finally {
                 showSpinner(false);

@@ -2,6 +2,7 @@
 import { state } from './state.js';
 import { showSpinner, showAlert, showConfirm } from './ui-helpers.js';
 import { doc, db, getDoc, runTransaction } from './db.js';
+import { reportError } from './error-log.js';
 
 export async function loadStaffManagementPage() {
     const contentContainer = document.getElementById('staff-manage-staff-content');
@@ -104,6 +105,7 @@ export async function loadStaffManagementPage() {
             currentStaffList.innerHTML = '<p class="text-sm text-gray-500">Staff configuration not found.</p>';
         }
     } catch (error) {
+        reportError('staff-management:loadStaffManagementPage', error);
         showAlert("Could not load staff list.");
     } finally {
         showSpinner(false);
@@ -143,6 +145,7 @@ export async function loadStaffManagementPage() {
             addStaffForm.reset();
             loadStaffManagementPage();
         } catch (error) {
+            reportError('staff-management:addStaff', error);
             showAlert("Failed to add new staff member.");
         } finally {
             showSpinner(false);
@@ -187,6 +190,7 @@ export async function loadStaffManagementPage() {
                     });
                     loadStaffManagementPage();
                 } catch (error) {
+                    reportError('staff-management:removeStaff', error);
                     showAlert("Failed to remove staff member.");
                 } finally {
                     showSpinner(false);
@@ -254,6 +258,7 @@ export async function loadLabsManagementPage() {
                     });
                     loadLabsManagementPage();
                 } catch (e) {
+                    reportError('staff-management:addLaboratory', e);
                     showAlert("Failed to add laboratory.");
                 } finally {
                     showSpinner(false);
@@ -288,6 +293,7 @@ export async function loadLabsManagementPage() {
                     showAlert(`Successfully saved ${window._tempUpdatedLength} laboratories to database!`, 'Success');
                     loadLabsManagementPage();
                 } catch (e) {
+                    reportError('staff-management:populateLaboratories', e);
                     showAlert("Failed to populate laboratories: " + e.message);
                 } finally {
                     showSpinner(false);
@@ -323,6 +329,7 @@ export async function loadLabsManagementPage() {
                 });
                 loadLabsManagementPage();
             } catch (e) {
+                reportError('staff-management:editLaboratory', e);
                 showAlert("Error renaming lab: " + e.message);
             } finally {
                 showSpinner(false);
@@ -352,6 +359,7 @@ export async function loadLabsManagementPage() {
             });
             loadLabsManagementPage();
         } catch (e) {
+            reportError('staff-management:removeLaboratory', e);
             showAlert(e.message || "Failed to remove laboratory.");
         } finally {
             showSpinner(false);
@@ -367,6 +375,7 @@ export async function loadLabsManagementPage() {
             renderLabs([]);
         }
     } catch (error) {
+        reportError('staff-management:removeLaboratory', error);
         showAlert("Could not load laboratories.");
     } finally {
         showSpinner(false);
